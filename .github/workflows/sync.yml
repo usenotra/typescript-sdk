@@ -110,14 +110,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          BRANCH="chore/sync-$(date -u +%Y-%m-%d)"
+          # One branch, so a sync PR nobody merged yet gets updated instead of
+          # a new PR opening every day.
+          BRANCH="chore/sync"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add spec src/generated src/tracking/script/releases.ts docs/API.md package.json src/version.ts CHANGELOG.md
           git commit -m "chore: release ${{ steps.diff.outputs.version }} with the synced API spec and notra.js pins"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
-          # Only an open PR counts: a closed or merged one from earlier today needs a new PR.
+          # Only an open PR counts: a closed or merged one needs a new PR.
           OPEN="$(gh pr list --head "$BRANCH" --state open --json number --jq length)"
           [ "$OPEN" != "0" ] || gh pr create --base main --head "$BRANCH" \
             --title "chore: release ${{ steps.diff.outputs.version }} with the synced API spec and notra.js pins" \
