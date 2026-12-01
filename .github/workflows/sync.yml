@@ -105,20 +105,37 @@ jobs:
           bun run test
           bun run build
 
-      - name: Open pull request
+      - name: Open or update the pull request
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.diff.outputs.version }}
         run: |
-          BRANCH="chore/sync-$(date -u +%Y-%m-%d)"
+          # One branch, so a sync PR nobody merged yet gets updated instead of
+          # a new PR opening every day.
+          BRANCH="chore/sync"
+          TITLE="chore: release $VERSION with the synced API spec and notra.js pins"
+          BODY="Daily sync from https://api.usenotra.com/openapi.json and usenotra/notra's packages/web-tracker, released as $VERSION. Merging stages the release on npm; approve it with npm stage approve. Typecheck, lint, tests and build passed in the sync run."
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add spec src/generated src/tracking/script/releases.ts docs/API.md package.json src/version.ts CHANGELOG.md
-          git commit -m "chore: release ${{ steps.diff.outputs.version }} with the synced API spec and notra.js pins"
+          git commit -m "$TITLE"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
-          # Only an open PR counts: a closed or merged one from earlier today needs a new PR.
-          OPEN="$(gh pr list --head "$BRANCH" --state open --json number --jq length)"
-          [ "$OPEN" != "0" ] || gh pr create --base main --head "$BRANCH" \
-            --title "chore: release ${{ steps.diff.outputs.version }} with the synced API spec and notra.js pins" \
-            --body "Daily sync from https://api.usenotra.com/openapi.json and usenotra/notra's packages/web-tracker, released as ${{ steps.diff.outputs.version }}. Merging stages the release on npm; approve it with npm stage approve. Typecheck, lint, tests and build passed in the sync run."
+          # Only an open PR counts: a closed or merged one needs a new PR.
+          OPEN="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$OPEN" ]; then
+            gh pr edit "$OPEN" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
+          fi
+
+      # Nothing to release any more, e.g. an upstream change was reverted: an
+      # open sync PR would ship stale data, so close it.
+      - name: Close a stale pull request
+        if: steps.diff.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPEN="$(gh pr list --repo "$GITHUB_REPOSITORY" --head chore/sync --state open --json number --jq '.[0].number // empty')"
+          [ -z "$OPEN" ] || gh pr close "$OPEN" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Closed by the sync: main already matches the API spec and notra.js pins."

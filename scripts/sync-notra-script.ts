@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 
 import { SCRIPT_HOST } from "../src/tracking/script/constants.js";
 import type { NotraScriptRelease } from "../src/tracking/script/types.js";
+import { fetchWithRetry } from "./fetch-with-retry.js";
 
 const RELEASES_FILE = new URL("../src/tracking/script/releases.ts", import.meta.url);
 const ref = process.argv[2] ?? "main";
@@ -21,7 +22,7 @@ async function readSource(): Promise<string> {
   if (!token) {
     throw new Error("Set GH_TOKEN to a token that can read usenotra/notra, e.g. GH_TOKEN=$(gh auth token)");
   }
-  const source = await fetch(SOURCE_URL, {
+  const source = await fetchWithRetry(SOURCE_URL, {
     headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" },
   });
   if (!source.ok) {
@@ -43,7 +44,7 @@ function constant(name: (typeof NAMES)[number]): string {
 
 async function pin(file: string, integrity: string): Promise<NotraScriptRelease> {
   const url = `${SCRIPT_HOST}/${file}`;
-  const response = await fetch(url);
+  const response = await fetchWithRetry(url);
   if (!response.ok) {
     throw new Error(`${url}: HTTP ${response.status}; is that build deployed yet?`);
   }
