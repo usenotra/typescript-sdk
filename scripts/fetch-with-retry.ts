@@ -1,5 +1,6 @@
 // fetch with retries for the sync scripts: a dropped connection or a 5xx from
-// the API or the script host shouldn't fail the daily sync.
+// the API or the script host shouldn't fail the daily sync. The body is read
+// inside the retry, so a connection that drops mid-download is retried too.
 const ATTEMPTS = 4;
 
 export async function fetchWithRetry(url: string, init?: RequestInit): Promise<Response> {
@@ -7,7 +8,8 @@ export async function fetchWithRetry(url: string, init?: RequestInit): Promise<R
     try {
       const response = await fetch(url, init);
       if (response.status < 500 || attempt === ATTEMPTS) {
-        return response;
+        const { status, statusText, headers } = response;
+        return new Response(await response.arrayBuffer(), { status, statusText, headers });
       }
       console.warn(`${url}: HTTP ${response.status}, retrying (${attempt}/${ATTEMPTS - 1})`);
     } catch (error) {
