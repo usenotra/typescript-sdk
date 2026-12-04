@@ -39,6 +39,9 @@ const OWNS_INTENT = 1;
 const OWNS_MODEL = 2;
 const AMBIGUOUS = -1;
 
+/** Ids of the tracker's own `tools/list` requests. */
+const LOOKUP_ID_PREFIX = "notra-tools-list-";
+
 /**
  * Which context parameters each listed tool declares itself, by tool name.
  * Module-wide because a server without sessions lists its tools on one
@@ -535,14 +538,15 @@ export function trackMcpTransport<T extends McpTransportLike>(
   const listTools = (
     cursor: string | undefined,
     meta: Record<string, unknown>,
-    extra: unknown
+    extra: unknown,
+    timeoutMs: number
   ) =>
     new Promise<Record<string, unknown> | undefined>((resolve) => {
-      const id = `notra-tools-list-${crypto.randomUUID()}`;
+      const id = `${LOOKUP_ID_PREFIX}${crypto.randomUUID()}`;
       const timer = setTimeout(() => {
         lookups.delete(id);
         resolve(undefined);
-      }, MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS);
+      }, timeoutMs);
       lookups.set(id, (result) => {
         clearTimeout(timer);
         lookups.delete(id);
@@ -583,9 +587,14 @@ export function trackMcpTransport<T extends McpTransportLike>(
   const lookUpOwnership = async (message: Record<string, unknown>, extra: unknown) => {
     const params = isRecord(message["params"]) ? message["params"] : {};
     const tool = readString(params["name"]) ?? "";
+    const deadline = performance.now() + MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS;
     let cursor: string | undefined;
     for (let page = 0; page < MCP_OWNERSHIP_LOOKUP_MAX_PAGES; page++) {
-      const result = await listTools(cursor, readMeta(params), extra);
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) {
+        break;
+      }
+      const result = await listTools(cursor, readMeta(params), extra, remaining);
       if (!result) {
         break;
       }
@@ -659,9 +668,9 @@ export function trackMcpTransport<T extends McpTransportLike>(
     writable: true,
     value: async (message: unknown, sendOptions?: unknown) => {
       const lookupId = isRecord(message) ? readString(message["id"]) : undefined;
-      const lookup = lookupId === undefined ? undefined : lookups.get(lookupId);
-      if (lookup && isRecord(message) && !("method" in message)) {
-        lookup(isRecord(message["result"]) ? message["result"] : undefined);
+      // Answers to our own lookups never reach the client, even after they timed out.
+      if (lookupId?.startsWith(LOOKUP_ID_PREFIX) && isRecord(message) && !("method" in message)) {
+        lookups.get(lookupId)?.(isRecord(message["result"]) ? message["result"] : undefined);
         return;
       }
       // Requests to the client are registered first: its answer can arrive before send() resolves.
