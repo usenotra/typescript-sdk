@@ -1,0 +1,28 @@
+src/tracking/mcp/transport.ts
+  s_c64a1ec328121c::t_c38c60bed9fa2b 322-325,330-331,406-407
+docs/tracking/README.md
+  s_c64a1ec328121c::t_c38c60bed9fa2b 433
+src/tracking/mcp/types.ts
+  s_c64a1ec328121c::t_c38c60bed9fa2b 104-110
+tests/mcp.test.ts
+  s_c64a1ec328121c::t_c38c60bed9fa2b 247
+src/tracking/mcp/capture.ts
+  s_c64a1ec328121c::t_c38c60bed9fa2b 47,99-109
+  s_c64a1ec328121c::t_d5db414762a02a 78-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "7bef36e344ea57c16afd85b126e9c75c20612d31",
+  "prompts": {},
+  "sessions": {
+    "s_c64a1ec328121c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "acd6c82f-154e-440b-9fe2-b8f779db97e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jan Burzinski <156842394+janburzinski@users.noreply.github.com>"
+    }
+  }
+}
