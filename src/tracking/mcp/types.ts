@@ -101,7 +101,13 @@ export interface McpPendingRequest {
   client?: McpPeerInfo | undefined;
   protocolVersion?: string | undefined;
   /** The caller's session on a server without MCP sessions; shared across transports. */
-  shared?: { server?: McpPeerInfo | undefined; protocolVersion?: string | undefined } | undefined;
+  shared?:
+    | {
+        client?: McpPeerInfo | undefined;
+        server?: McpPeerInfo | undefined;
+        protocolVersion?: string | undefined;
+      }
+    | undefined;
   method: string;
   target?: string | undefined;
   startedAt: number;

@@ -244,6 +244,7 @@ test("intents lose personal data but keep dates, times, versions and ids", () =>
   ).toBe("Emailing [redacted] from [redacted] or [redacted], card [redacted], SSN [redacted], call [redacted]");
   // Two numbers side by side match as one longer number and are still redacted.
   expect(redactPersonalData("Call 555-123-4567 555-987-6543 today")).toBe("Call [redacted] today");
+  expect(redactPersonalData("Called 555-123-4567 2026-12-04 about it")).toBe("Called [redacted] 2026-12-04 about it");
   const kept = "Report for 2026-11-01 2026-11-30 at 12:30:45 on v1.2.3, order 1234567890123, 30000 ms";
   expect(redactPersonalData(kept)).toBe(kept);
 });

@@ -319,13 +319,16 @@ export function trackMcpTransport<T extends McpTransportLike>(
         : undefined;
     if (shared) {
       shared.client = requestClient ?? shared.client;
-      shared.protocolVersion = requestProtocol ?? shared.protocolVersion;
+      // `initialize` carries the client's offer; its response sets the negotiated version.
+      if (method !== "initialize") {
+        shared.protocolVersion = requestProtocol ?? shared.protocolVersion;
+      }
     }
     remember(pending, id, {
       sequence: sequence++,
       sessionId: sessionId ?? shared?.id,
-      client: shared?.client ?? requestClient,
-      protocolVersion: shared?.protocolVersion ?? requestProtocol,
+      client: requestClient ?? shared?.client,
+      protocolVersion: requestProtocol,
       shared,
       method,
       target,
@@ -400,7 +403,8 @@ export function trackMcpTransport<T extends McpTransportLike>(
 
     report({
       ...event,
-      protocolVersion: protocolVersion ?? request.protocolVersion,
+      // Read at the response, so a request in flight during `initialize` gets the negotiated version.
+      protocolVersion: protocolVersion ?? request.protocolVersion ?? request.shared?.protocolVersion,
       server: server ?? request.shared?.server,
       client: client ?? request.client,
     });
