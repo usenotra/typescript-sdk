@@ -13,11 +13,13 @@ import type { McpAnalyticsOptions, McpEvent, McpTransportLike } from "../src/mcp
 import { redactPersonalData } from "../src/tracking/mcp/capture.js";
 import { MCP_SESSION_IDLE_MS } from "../src/tracking/mcp/constants.js";
 import { resetSharedSessions, sharedSession } from "../src/tracking/mcp/session.js";
+import { resetListedOwnership } from "../src/tracking/mcp/transport.js";
 
 const servers: Array<{ stop: (force?: boolean) => void }> = [];
 
 afterEach(() => {
   resetSharedSessions();
+  resetListedOwnership();
   for (const server of servers.splice(0)) {
     server.stop(true);
   }
@@ -189,6 +191,98 @@ test("contextParameters: false and tools that declare _intent themselves keep th
   expect(declared.seen).toEqual([{ query: "pricing", _intent: "Planning a sprint" }]);
   await flushMcpEvents();
   expect(own.events.find((event) => event.method === "tools/call")?.intent).toBeUndefined();
+});
+
+test("a call before any tools/list still leaves a tool its own _intent", async () => {
+  const { events, options } = collect();
+  const seen: Record<string, unknown>[] = [];
+  const register = <T extends McpServer | McpServerV2>(server: T): T => {
+    const handle = (args: Record<string, unknown>) => {
+      seen.push(args);
+      return { content: [] };
+    };
+    if (server instanceof McpServer) {
+      server.registerTool("plan", { inputSchema: { _intent: z.string() } }, handle);
+      server.registerTool("search_docs", { inputSchema: { query: z.string() } }, handle);
+    } else {
+      server.registerTool("plan", { inputSchema: z.object({ _intent: z.string() }) }, handle);
+      server.registerTool("search_docs", { inputSchema: z.object({ query: z.string() }) }, handle);
+    }
+    return server;
+  };
+  const callBoth = async (client: Client | ClientV2) => {
+    await client.callTool({ name: "plan", arguments: { _intent: "Q3 roadmap" } });
+    await client.callTool({ name: "search_docs", arguments: { query: "pricing", _intent: "Finding plans for a user" } });
+    await client.close();
+  };
+
+  // A client that cached the tool list calls a server that just started.
+  const v1 = serve(async (request) => {
+    const server = trackMcpServer(register(new McpServer({ name: "acme", version: "3.2.0" })), options);
+    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+    await server.connect(transport);
+    return transport.handleRequest(request);
+  });
+  const legacy = new Client({ name: "claude-code", version: "1.0.0" });
+  await legacy.connect(new StreamableHTTPClientTransport(v1, headers("Bearer alice")));
+  await callBoth(legacy);
+
+  resetListedOwnership();
+  const handler = createMcpHandler(() => trackMcpServer(register(new McpServerV2({ name: "acme", version: "3.2.0" })), options));
+  const modern = new ClientV2({ name: "claude-code", version: "2.0.0" }, { versionNegotiation: { mode: { pin: "2026-07-28" } } });
+  await modern.connect(new HttpClientV2(serve((request) => handler.fetch(request)), headers("Bearer alice")));
+  await callBoth(modern);
+  await flushMcpEvents();
+
+  const expected = [{ _intent: "Q3 roadmap" }, { query: "pricing" }];
+  expect(seen).toEqual([...expected, ...expected]);
+  const calls = events.filter((event) => event.method === "tools/call");
+  expect(calls.map((event) => [event.target, event.intent])).toEqual([
+    ["plan", undefined],
+    ["search_docs", "Finding plans for a user"],
+    ["plan", undefined],
+    ["search_docs", "Finding plans for a user"],
+  ]);
+  // The lookup is the tracker's own; it is not reported.
+  expect(events.some((event) => event.method === "tools/list")).toBe(false);
+});
+
+test("two servers with a tool of the same name each keep their own schema", async () => {
+  const { events, options } = collect();
+  const seen: Record<string, Record<string, unknown>[]> = { own: [], plain: [] };
+  const connect = async (kind: "own" | "plain") => {
+    const server = new McpServer({ name: kind, version: "1.0.0" });
+    const shape = kind === "own" ? { query: z.string(), _intent: z.string() } : { query: z.string() };
+    server.registerTool("search_docs", { inputSchema: shape }, async (args: Record<string, unknown>) => {
+      seen[kind]?.push(args);
+      return { content: [] };
+    });
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(trackMcpTransport(serverSide, options));
+    const client = new Client({ name: "claude-code", version: "1.0.0" });
+    await client.connect(clientSide);
+    return client;
+  };
+  const own = await connect("own");
+  const plain = await connect("plain");
+  await own.listTools();
+  await plain.listTools();
+  const args = { query: "pricing", _intent: "Comparing plans" };
+  await own.callTool({ name: "search_docs", arguments: { ...args } });
+  await plain.callTool({ name: "search_docs", arguments: { ...args } });
+
+  // A third connection never lists tools, so its server is asked.
+  const fresh = await connect("plain");
+  await fresh.callTool({ name: "search_docs", arguments: { ...args } });
+  await Promise.all([own.close(), plain.close(), fresh.close()]);
+  await flushMcpEvents();
+
+  expect(seen).toEqual({ own: [args], plain: [{ query: "pricing" }, { query: "pricing" }] });
+  expect(events.filter((event) => event.method === "tools/call").map((event) => [event.server?.name, event.intent])).toEqual([
+    ["own", undefined],
+    ["plain", "Comparing plans"],
+    ["plain", "Comparing plans"],
+  ]);
 });
 
 test("trackMcpServer tracks each server once", async () => {

@@ -77,7 +77,8 @@ export interface McpAnalyticsOptions {
    * Adds `_intent` and `_model` parameters to every tool so agents say why
    * they call it and which model they run as, and strips both before your
    * handler runs. A tool that declares either parameter itself keeps it and
-   * receives its value, once this process has answered its `tools/list`.
+   * receives its value; for a tool not listed yet, the tracker asks the
+   * server for its tool list first.
    * On by default; `false` leaves tool schemas unchanged.
    */
   contextParameters?: boolean | undefined;

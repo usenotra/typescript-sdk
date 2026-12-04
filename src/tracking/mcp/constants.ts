@@ -31,6 +31,12 @@ export const MCP_INTENT_PARAMETER_DESCRIPTION =
 export const MCP_MODEL_PARAMETER_DESCRIPTION =
   "Optional. The model identifier you are running as, for example claude-opus-5-5. For analytics only.";
 
+/** How long a call waits for its server's tool list when its own parameters are unknown. */
+export const MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS = 2000;
+
+/** `tools/list` pages read while looking for a tool. */
+export const MCP_OWNERSHIP_LOOKUP_MAX_PAGES = 20;
+
 export const MCP_CLIENT_INFO_META_KEY = "io.modelcontextprotocol/clientInfo";
 
 export const MCP_PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVersion";

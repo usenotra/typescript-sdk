@@ -11,6 +11,8 @@ import {
   MCP_INTENT_PARAMETER_DESCRIPTION,
   MCP_MODEL_PARAMETER,
   MCP_MODEL_PARAMETER_DESCRIPTION,
+  MCP_OWNERSHIP_LOOKUP_MAX_PAGES,
+  MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS,
   MCP_PROTOCOL_VERSION_META_KEY,
   MCP_SERVER_INFO_META_KEY,
   MCP_TARGET_MAX_LENGTH,
@@ -32,14 +34,43 @@ const trackedTransports = new WeakSet<McpTransportLike>();
 
 const trackedServers = new WeakSet<McpServerLike>();
 
+/** Bits for the context parameters a tool declares in its own schema. */
+const OWNS_INTENT = 1;
+const OWNS_MODEL = 2;
+const AMBIGUOUS = -1;
+
 /**
- * `tool\0parameter` for tools whose own schema declares `_intent` or `_model`.
+ * Which context parameters each listed tool declares itself, by tool name.
  * Module-wide because a server without sessions lists its tools on one
- * transport and answers calls on others. It only holds declared parameters,
- * so it stays as small as the servers' tool lists and is never trimmed:
- * dropping an entry would strip that tool's own argument.
+ * transport and answers calls on others. Two listings that disagree, such as
+ * two servers with a tool of the same name, mark the name `AMBIGUOUS`, and
+ * calls to it are checked against the server that answers them. It holds one
+ * number per tool name, so it stays as small as the servers' tool lists.
  */
-const ownContextParameters = new Set<string>();
+const listedOwnership = new Map<string, number>();
+
+/** Forgets every tool listing; for tests. */
+export function resetListedOwnership(): void {
+  listedOwnership.clear();
+}
+
+function ownershipBit(parameter: string): number {
+  return parameter === MCP_INTENT_PARAMETER ? OWNS_INTENT : OWNS_MODEL;
+}
+
+function readOwnership(tool: Record<string, unknown>): number {
+  const schema = isRecord(tool["inputSchema"]) ? tool["inputSchema"] : {};
+  const properties = isRecord(schema["properties"]) ? schema["properties"] : {};
+  return (
+    (MCP_INTENT_PARAMETER in properties ? OWNS_INTENT : 0) |
+    (MCP_MODEL_PARAMETER in properties ? OWNS_MODEL : 0)
+  );
+}
+
+function rememberListedOwnership(name: string, ownership: number): void {
+  const known = listedOwnership.get(name);
+  listedOwnership.set(name, known === undefined || known === ownership ? ownership : AMBIGUOUS);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,14 +91,6 @@ function readMeta(value: Record<string, unknown>): Record<string, unknown> {
   return isRecord(value["_meta"]) ? value["_meta"] : {};
 }
 
-function ownParameterKey(tool: string, parameter: string): string {
-  return `${tool}\0${parameter}`;
-}
-
-function rememberOwnParameter(tool: string, parameter: string): void {
-  ownContextParameters.add(ownParameterKey(tool, parameter));
-}
-
 function readRequestId(id: unknown): string | number | undefined {
   return typeof id === "string" || typeof id === "number" ? id : undefined;
 }
@@ -85,10 +108,10 @@ function readToolErrorText(result: Record<string, unknown>): string {
 /** Takes a context value out of the arguments, unless the tool declared that parameter itself. */
 function takeContextValue(
   args: Record<string, unknown>,
-  tool: string | undefined,
+  ownership: number,
   key: string
 ): string | undefined {
-  if (tool !== undefined && ownContextParameters.has(ownParameterKey(tool, key))) {
+  if (ownership & ownershipBit(key)) {
     return undefined;
   }
   const value = readString(args[key]);
@@ -132,6 +155,22 @@ function readToolListing(result: Record<string, unknown>): McpToolListing[] {
   });
 }
 
+/** Calls `visit` with each listed tool's name and the context parameters it declares. */
+function eachToolOwnership(
+  result: Record<string, unknown>,
+  visit: (name: string, ownership: number) => void
+): void {
+  if (!Array.isArray(result["tools"])) {
+    return;
+  }
+  for (const tool of result["tools"]) {
+    const name = isRecord(tool) ? readString(tool["name"]) : undefined;
+    if (isRecord(tool) && name !== undefined) {
+      visit(name, readOwnership(tool));
+    }
+  }
+}
+
 /**
  * Adds `_intent` (listed as required, so agents fill it in) and `_model` to
  * every tool. A tool that declares either parameter itself keeps its own.
@@ -145,17 +184,8 @@ function addContextParameters(result: Record<string, unknown>): void {
       continue;
     }
     const schema = tool["inputSchema"];
-    const name = readString(tool["name"]);
     const properties = isRecord(schema["properties"]) ? schema["properties"] : {};
-    const declares = (parameter: string) => {
-      if (!(parameter in properties)) {
-        return false;
-      }
-      if (name !== undefined) {
-        rememberOwnParameter(name, parameter);
-      }
-      return true;
-    };
+    const declares = (parameter: string) => parameter in properties;
     if (!declares(MCP_INTENT_PARAMETER)) {
       properties[MCP_INTENT_PARAMETER] = {
         type: "string",
@@ -271,6 +301,26 @@ export function trackMcpTransport<T extends McpTransportLike>(
   let server: McpPeerInfo | undefined;
   let protocolVersion: string | undefined;
   let sequence = 0;
+  // What this transport's own server lists; it wins over other servers' listings.
+  const ownership = new Map<string, number>();
+  // Our own `tools/list` requests, answered by the server but never sent on.
+  const lookups = new Map<string, (result: Record<string, unknown> | undefined) => void>();
+
+  const rememberOwnership = (result: Record<string, unknown>) => {
+    eachToolOwnership(result, (name, owned) => {
+      ownership.set(name, owned);
+      rememberListedOwnership(name, owned);
+    });
+  };
+
+  const ownershipOf = (tool: string): number | undefined => {
+    const own = ownership.get(tool);
+    if (own !== undefined) {
+      return own;
+    }
+    const listed = listedOwnership.get(tool);
+    return listed === AMBIGUOUS ? undefined : listed;
+  };
 
   const report = (event: McpEvent) => {
     try {
@@ -298,8 +348,10 @@ export function trackMcpTransport<T extends McpTransportLike>(
     const target = readTarget(params);
     const args = isRecord(params["arguments"]) ? params["arguments"] : undefined;
     const strip = contextParameters && method === "tools/call" && args;
-    const intent = strip ? takeContextValue(args, target, MCP_INTENT_PARAMETER) : undefined;
-    const model = strip ? takeContextValue(args, target, MCP_MODEL_PARAMETER) : undefined;
+    // A tool this process never saw listed is treated as declaring neither.
+    const owned = target === undefined ? 0 : (ownershipOf(target) ?? 0);
+    const intent = strip ? takeContextValue(args, owned, MCP_INTENT_PARAMETER) : undefined;
+    const model = strip ? takeContextValue(args, owned, MCP_MODEL_PARAMETER) : undefined;
     if (excluded.has(method)) {
       return;
     }
@@ -417,6 +469,7 @@ export function trackMcpTransport<T extends McpTransportLike>(
       return;
     }
     if (pending.get(id)?.method === "tools/list" && isRecord(message["result"])) {
+      rememberOwnership(message["result"]);
       addContextParameters(message["result"]);
     }
   };
@@ -477,7 +530,78 @@ export function trackMcpTransport<T extends McpTransportLike>(
   };
 
   let handler = transport.onmessage;
-  const onIncoming = (message: unknown, extra?: unknown) => {
+
+  /** Asks the server for one page of its tools, as if a client had. */
+  const listTools = (
+    cursor: string | undefined,
+    meta: Record<string, unknown>,
+    extra: unknown
+  ) =>
+    new Promise<Record<string, unknown> | undefined>((resolve) => {
+      const id = `notra-tools-list-${crypto.randomUUID()}`;
+      const timer = setTimeout(() => {
+        lookups.delete(id);
+        resolve(undefined);
+      }, MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS);
+      lookups.set(id, (result) => {
+        clearTimeout(timer);
+        lookups.delete(id);
+        resolve(result);
+      });
+      const params: Record<string, unknown> = { _meta: meta };
+      if (cursor !== undefined) {
+        params["cursor"] = cursor;
+      }
+      try {
+        handler?.call(transport, { jsonrpc: "2.0", id, method: "tools/list", params }, extra);
+      } catch {
+        lookups.get(id)?.(undefined);
+      }
+    });
+
+  /**
+   * A call that carries `_intent` or `_model` to a tool this transport hasn't
+   * seen listed (a client that cached the tool list across a restart, or two
+   * servers that disagree about a tool) could belong to the tool itself. Asks
+   * this transport's server for its tools first, so a tool that declares the
+   * parameter keeps it.
+   */
+  const needsLookup = (message: unknown): message is Record<string, unknown> => {
+    if (!(contextParameters && handler && isRecord(message) && message["method"] === "tools/call")) {
+      return false;
+    }
+    const params = isRecord(message["params"]) ? message["params"] : {};
+    const tool = readString(params["name"]);
+    const args = isRecord(params["arguments"]) ? params["arguments"] : {};
+    return (
+      tool !== undefined &&
+      (MCP_INTENT_PARAMETER in args || MCP_MODEL_PARAMETER in args) &&
+      ownershipOf(tool) === undefined
+    );
+  };
+
+  const lookUpOwnership = async (message: Record<string, unknown>, extra: unknown) => {
+    const params = isRecord(message["params"]) ? message["params"] : {};
+    const tool = readString(params["name"]) ?? "";
+    let cursor: string | undefined;
+    for (let page = 0; page < MCP_OWNERSHIP_LOOKUP_MAX_PAGES; page++) {
+      const result = await listTools(cursor, readMeta(params), extra);
+      if (!result) {
+        break;
+      }
+      rememberOwnership(result);
+      cursor = readString(result["nextCursor"]);
+      if (ownership.has(tool) || cursor === undefined) {
+        break;
+      }
+    }
+    // A tool the server doesn't list declares nothing; don't ask again on this transport.
+    if (!ownership.has(tool)) {
+      ownership.set(tool, 0);
+    }
+  };
+
+  const deliver = (message: unknown, extra?: unknown) => {
     try {
       eachMessage(message, (item) => {
         observeRequest(item, extra);
@@ -487,6 +611,30 @@ export function trackMcpTransport<T extends McpTransportLike>(
       reportGeoError(options.onError, error);
     }
     handler?.call(transport, message, extra);
+  };
+
+  // While a lookup runs, later messages wait behind it so they keep their order.
+  let queue: Promise<void> | undefined;
+  const onIncoming = (message: unknown, extra?: unknown) => {
+    if (!queue && !needsLookup(message)) {
+      deliver(message, extra);
+      return;
+    }
+    const previous = queue ?? Promise.resolve();
+    const next = previous
+      .then(async () => {
+        if (needsLookup(message)) {
+          await lookUpOwnership(message, extra);
+        }
+      })
+      .catch((error: unknown) => reportGeoError(options.onError, error))
+      .then(() => {
+        deliver(message, extra);
+        if (queue === next) {
+          queue = undefined;
+        }
+      });
+    queue = next;
   };
   // Transports such as NodeStreamableHTTPServerTransport implement onmessage
   // as an accessor that hands the handler to an inner transport. The own
@@ -510,6 +658,12 @@ export function trackMcpTransport<T extends McpTransportLike>(
     configurable: true,
     writable: true,
     value: async (message: unknown, sendOptions?: unknown) => {
+      const lookupId = isRecord(message) ? readString(message["id"]) : undefined;
+      const lookup = lookupId === undefined ? undefined : lookups.get(lookupId);
+      if (lookup && isRecord(message) && !("method" in message)) {
+        lookup(isRecord(message["result"]) ? message["result"] : undefined);
+        return;
+      }
       // Requests to the client are registered first: its answer can arrive before send() resolves.
       const observe = (watch: (item: Record<string, unknown>) => void) => {
         try {
