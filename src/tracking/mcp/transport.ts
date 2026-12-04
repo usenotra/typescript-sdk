@@ -11,6 +11,7 @@ import {
   MCP_INTENT_PARAMETER_DESCRIPTION,
   MCP_MODEL_PARAMETER,
   MCP_MODEL_PARAMETER_DESCRIPTION,
+  MCP_EXPIRED_LOOKUPS_MAX,
   MCP_OWNERSHIP_LOOKUP_MAX_PAGES,
   MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS,
   MCP_PROTOCOL_VERSION_META_KEY,
@@ -308,6 +309,8 @@ export function trackMcpTransport<T extends McpTransportLike>(
   const ownership = new Map<string, number>();
   // Our own `tools/list` requests, answered by the server but never sent on.
   const lookups = new Map<string, (result: Record<string, unknown> | undefined) => void>();
+  // Lookups that timed out, so a late answer is still kept from the client.
+  const expiredLookups = new Set<string>();
 
   const rememberOwnership = (result: Record<string, unknown>) => {
     eachToolOwnership(result, (name, owned) => {
@@ -545,6 +548,10 @@ export function trackMcpTransport<T extends McpTransportLike>(
       const id = `${LOOKUP_ID_PREFIX}${crypto.randomUUID()}`;
       const timer = setTimeout(() => {
         lookups.delete(id);
+        expiredLookups.add(id);
+        if (expiredLookups.size > MCP_EXPIRED_LOOKUPS_MAX) {
+          expiredLookups.delete(expiredLookups.values().next().value ?? id);
+        }
         resolve(undefined);
       }, timeoutMs);
       lookups.set(id, (result) => {
@@ -669,7 +676,12 @@ export function trackMcpTransport<T extends McpTransportLike>(
     value: async (message: unknown, sendOptions?: unknown) => {
       const lookupId = isRecord(message) ? readString(message["id"]) : undefined;
       // Answers to our own lookups never reach the client, even after they timed out.
-      if (lookupId?.startsWith(LOOKUP_ID_PREFIX) && isRecord(message) && !("method" in message)) {
+      if (
+        lookupId !== undefined &&
+        (lookups.has(lookupId) || expiredLookups.delete(lookupId)) &&
+        isRecord(message) &&
+        !("method" in message)
+      ) {
         lookups.get(lookupId)?.(isRecord(message["result"]) ? message["result"] : undefined);
         return;
       }

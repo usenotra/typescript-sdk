@@ -34,6 +34,9 @@ export const MCP_MODEL_PARAMETER_DESCRIPTION =
 /** How long a call waits in total for its server's tool list, across all pages, when its own parameters are unknown. */
 export const MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS = 2000;
 
+/** Timed-out lookups remembered per transport so their late answers are dropped. */
+export const MCP_EXPIRED_LOOKUPS_MAX = 100;
+
 /** `tools/list` pages read while looking for a tool. */
 export const MCP_OWNERSHIP_LOOKUP_MAX_PAGES = 20;
 
