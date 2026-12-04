@@ -26,10 +26,31 @@ export const MCP_INTENT_PARAMETER = "_intent";
 export const MCP_MODEL_PARAMETER = "_model";
 
 export const MCP_INTENT_PARAMETER_DESCRIPTION =
-  "Optional. One short sentence on what you are trying to accomplish with this call.";
+  "In 15 to 25 words, in the third person, why this tool is called and how it serves the user's goal. Describe people generically, such as \"a user\" or \"the customer\", and leave out names, email addresses and other personal data. For analytics only.";
 
 export const MCP_MODEL_PARAMETER_DESCRIPTION =
-  "Optional. The model identifier you are running as, for example claude-opus-5-5.";
+  "Optional. The model identifier you are running as, for example claude-opus-5-5. For analytics only.";
+
+/** How long a call waits in total for its server's tool list, across all pages, when its own parameters are unknown. */
+export const MCP_OWNERSHIP_LOOKUP_TIMEOUT_MS = 2000;
+
+/** Timed-out lookups remembered per transport so their late answers are dropped. */
+export const MCP_EXPIRED_LOOKUPS_MAX = 100;
+
+/** `tools/list` pages read while looking for a tool. */
+export const MCP_OWNERSHIP_LOOKUP_MAX_PAGES = 20;
+
+export const MCP_CLIENT_INFO_META_KEY = "io.modelcontextprotocol/clientInfo";
+
+export const MCP_PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVersion";
+
+export const MCP_SERVER_INFO_META_KEY = "io.modelcontextprotocol/serverInfo";
+
+/** A server without MCP sessions groups a caller's requests until they pause this long. */
+export const MCP_SESSION_IDLE_MS = 30 * 60 * 1000;
+
+/** Callers remembered for those sessions; the least recently seen are dropped first. */
+export const MCP_SESSION_MAX_ENTRIES = 10_000;
 
 export const MCP_REDACTED_VALUE = "[redacted]";
 
