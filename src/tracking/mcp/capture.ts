@@ -38,12 +38,13 @@ export function byteLength(value: unknown): number {
     : new TextEncoder().encode(JSON.stringify(value)).length;
 }
 
-const EMAIL_PATTERN = /[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}/gi;
+const EMAIL_PATTERN = /(?<![\w.%+-])[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}/gi;
 const IPV6_PATTERN = /(?<![\w:])(?:[\da-f]{0,4}:){2,7}[\da-f]{0,4}(?![\w:])/gi;
 const IPV4_PATTERN = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
 const SSN_PATTERN = /\b\d{3}-\d{2}-\d{4}\b/g;
 const CARD_PATTERN = /(?<!\+)\b\d(?:[ -]?\d){12,18}\b/g;
 const PHONE_PATTERN = /(?:\+|\b)\d[\d\s().-]{7,}\d\b/g;
+const ISO_DATE_PATTERN = /\b\d{4}-\d{2}-\d{2}\b/g;
 
 function passesLuhn(digits: string): boolean {
   let sum = 0;
@@ -78,10 +79,11 @@ export function redactPersonalData(text: string): string {
       passesLuhn(match.replace(/\D/g, "")) ? MCP_REDACTED_VALUE : match
     )
     .replace(PHONE_PATTERN, (match) => {
-      const digits = match.replace(/\D/g, "").length;
-      // Needs a `+` or a separator, so plain ids and counts are kept; dates
-      // like 2026-12-04 have only eight digits.
+      // Dates such as 2026-12-04 aren't phone numbers, alone or in a range.
+      const digits = match.replace(ISO_DATE_PATTERN, " ").replace(/\D/g, "").length;
+      // Needs a `+` or a separator, so plain ids and counts are kept. No upper
+      // bound: two numbers next to each other match as one.
       const formatted = match.startsWith("+") || /[\s().-]/.test(match);
-      return formatted && digits >= 9 && digits <= 15 ? MCP_REDACTED_VALUE : match;
+      return formatted && digits >= 9 ? MCP_REDACTED_VALUE : match;
     });
 }

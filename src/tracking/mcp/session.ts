@@ -6,6 +6,12 @@ import type { McpPeerInfo } from "./types.js";
 
 export type HeaderReader = (name: string) => string | undefined;
 
+export interface HttpRequestInfo {
+  header: HeaderReader;
+  /** The URL path, so two MCP routes in one process keep separate sessions. */
+  path: string;
+}
+
 export interface SharedSession {
   id: string;
   lastSeen: number;
@@ -14,10 +20,9 @@ export interface SharedSession {
   protocolVersion?: string | undefined;
 }
 
-export interface SessionCaller {
+export interface SessionCaller extends HttpRequestInfo {
   /** The `identify` result or the OAuth client id. */
   userId?: string | undefined;
-  header: HeaderReader;
 }
 
 const sessions = new Map<string, SharedSession>();
@@ -40,46 +45,65 @@ function hash(value: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
+function readPath(url: unknown): string {
+  if (typeof URL !== "undefined" && url instanceof URL) {
+    return url.pathname;
+  }
+  if (typeof url !== "string") {
+    return "";
+  }
+  try {
+    return new URL(url, "http://localhost").pathname;
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Reads request headers from the `extra` an HTTP transport passes to
- * `onmessage`: `requestInfo.headers` on MCP SDK 1.x, a `Request` on 2.x.
- * Returns undefined for transports without HTTP, such as stdio.
+ * Reads the headers and path from the `extra` an HTTP transport passes to
+ * `onmessage`: `requestInfo` on MCP SDK 1.x, a `Request` on 2.x. Returns
+ * undefined for transports without HTTP, such as stdio.
  */
-export function readHeaders(extra: unknown): HeaderReader | undefined {
+export function readHttpRequest(extra: unknown): HttpRequestInfo | undefined {
   if (!isRecord(extra)) {
     return undefined;
   }
   const request = extra["request"];
   if (typeof Request !== "undefined" && request instanceof Request) {
-    return (name) => request.headers.get(name) ?? undefined;
+    return {
+      header: (name) => request.headers.get(name) ?? undefined,
+      path: readPath(request.url),
+    };
   }
-  const info = extra["requestInfo"];
-  const headers = isRecord(info) ? info["headers"] : undefined;
+  const info = isRecord(extra["requestInfo"]) ? extra["requestInfo"] : undefined;
+  const headers = info?.["headers"];
+  const path = readPath(info?.["url"]);
   if (typeof Headers !== "undefined" && headers instanceof Headers) {
-    return (name) => headers.get(name) ?? undefined;
+    return { header: (name) => headers.get(name) ?? undefined, path };
   }
   if (isRecord(headers)) {
-    return (name) => {
+    const header: HeaderReader = (name) => {
       const value = headers[name] ?? headers[name.toLowerCase()];
       if (Array.isArray(value)) {
         return typeof value[0] === "string" ? value[0] : undefined;
       }
       return typeof value === "string" ? value : undefined;
     };
+    return { header, path };
   }
   return undefined;
 }
 
-function callerKey({ userId, header }: SessionCaller): string {
+function callerKey({ userId, header, path }: SessionCaller): string {
   const authorization = header("authorization") ?? "";
-  // Without any credential, the address keeps anonymous callers that share a
-  // user agent apart.
+  // Without any credential, the address a proxy forwards keeps anonymous
+  // callers that share a user agent apart. A transport never sees the socket.
   const address =
     userId || authorization
       ? ""
       : (header("x-forwarded-for")?.split(",")[0]?.trim() ?? header("x-real-ip") ?? "");
   return hash(
-    JSON.stringify([userId ?? "", authorization, address, header("user-agent") ?? ""])
+    JSON.stringify([path, userId ?? "", authorization, address, header("user-agent") ?? ""])
   );
 }
 
@@ -87,7 +111,7 @@ function callerKey({ userId, header }: SessionCaller): string {
  * The session for a request on a server that keeps no MCP session: clients
  * on 2026-07-28 send no `Mcp-Session-Id`, and stateless 2025-era servers
  * build a fresh transport for every request. Requests from the same caller
- * (user, credential and user agent) share an id until
+ * (route, user, credential and user agent) share an id until
  * `MCP_SESSION_IDLE_MS` passes without one. The session also remembers the
  * client and server from `initialize`, which happens only once.
  */
@@ -95,10 +119,13 @@ export function sharedSession(caller: SessionCaller, now = Date.now()): SharedSe
   const key = callerKey(caller);
   const existing = sessions.get(key);
   sessions.delete(key);
+  // Reused in place: requests still in flight hold this object and record
+  // the server on it when their response arrives.
   const session: SharedSession =
     existing && now - existing.lastSeen <= MCP_SESSION_IDLE_MS
-      ? { ...existing, lastSeen: now }
+      ? existing
       : { id: crypto.randomUUID(), lastSeen: now };
+  session.lastSeen = now;
   sessions.set(key, session);
   // Every hit re-inserts its key, so the first key is the least recently seen.
   while (sessions.size > MCP_SESSION_MAX_ENTRIES) {

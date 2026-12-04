@@ -11,13 +11,12 @@ import {
   MCP_INTENT_PARAMETER_DESCRIPTION,
   MCP_MODEL_PARAMETER,
   MCP_MODEL_PARAMETER_DESCRIPTION,
-  MCP_OWN_CONTEXT_TOOLS_MAX_ENTRIES,
   MCP_PROTOCOL_VERSION_META_KEY,
   MCP_SERVER_INFO_META_KEY,
   MCP_TARGET_MAX_LENGTH,
   MCP_TOOL_DESCRIPTION_MAX_LENGTH,
 } from "./constants.js";
-import { readHeaders, sharedSession } from "./session.js";
+import { readHttpRequest, sharedSession } from "./session.js";
 import type {
   McpAnalyticsOptions,
   McpEvent,
@@ -36,7 +35,9 @@ const trackedServers = new WeakSet<McpServerLike>();
 /**
  * `tool\0parameter` for tools whose own schema declares `_intent` or `_model`.
  * Module-wide because a server without sessions lists its tools on one
- * transport and answers calls on others.
+ * transport and answers calls on others. It only holds declared parameters,
+ * so it stays as small as the servers' tool lists and is never trimmed:
+ * dropping an entry would strip that tool's own argument.
  */
 const ownContextParameters = new Set<string>();
 
@@ -64,17 +65,7 @@ function ownParameterKey(tool: string, parameter: string): string {
 }
 
 function rememberOwnParameter(tool: string, parameter: string): void {
-  const key = ownParameterKey(tool, parameter);
-  if (ownContextParameters.has(key)) {
-    return;
-  }
-  if (ownContextParameters.size >= MCP_OWN_CONTEXT_TOOLS_MAX_ENTRIES) {
-    const oldest = ownContextParameters.values().next();
-    if (!oldest.done) {
-      ownContextParameters.delete(oldest.value);
-    }
-  }
-  ownContextParameters.add(key);
+  ownContextParameters.add(ownParameterKey(tool, parameter));
 }
 
 function readRequestId(id: unknown): string | number | undefined {
@@ -102,9 +93,14 @@ function takeContextValue(
   }
   const value = readString(args[key]);
   delete args[key];
+  // Clipped before redacting so a huge value can't slow the patterns down,
+  // with room so an address at the cut is still recognised whole.
   return value === undefined
     ? undefined
-    : redactPersonalData(value).slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH);
+    : redactPersonalData(value.slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH * 2)).slice(
+        0,
+        MCP_CONTEXT_VALUE_MAX_LENGTH
+      );
 }
 
 function readUiResource(tool: Record<string, unknown>): string | undefined {
@@ -309,7 +305,8 @@ export function trackMcpTransport<T extends McpTransportLike>(
     }
     const context = readRequestContext(extra);
     const userId = options.identify?.(context)?.slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH);
-    const header = readHeaders(extra);
+    const http = readHttpRequest(extra);
+    const header = http?.header;
     const requestClient = readPeer(meta[MCP_CLIENT_INFO_META_KEY]) ?? client;
     const requestProtocol =
       readString(meta[MCP_PROTOCOL_VERSION_META_KEY]) ??
@@ -317,8 +314,8 @@ export function trackMcpTransport<T extends McpTransportLike>(
       header?.("mcp-protocol-version");
     const sessionId = transport.sessionId ?? header?.("mcp-session-id");
     const shared =
-      sessionId === undefined && header
-        ? sharedSession({ userId: userId ?? context.authInfo?.clientId, header })
+      sessionId === undefined && http
+        ? sharedSession({ ...http, userId: userId ?? context.authInfo?.clientId })
         : undefined;
     if (shared) {
       shared.client = requestClient ?? shared.client;
@@ -372,6 +369,10 @@ export function trackMcpTransport<T extends McpTransportLike>(
       if (request.method === "initialize") {
         server = readPeer(result["serverInfo"]);
         protocolVersion = readString(result["protocolVersion"]) ?? protocolVersion;
+        // The server's answer is the negotiated version, not the client's offer.
+        if (request.shared && protocolVersion) {
+          request.shared.protocolVersion = protocolVersion;
+        }
       }
       // On 2026-07-28 there is no initialize; results name the server in `_meta`.
       server ??= readPeer(readMeta(result)[MCP_SERVER_INFO_META_KEY]);

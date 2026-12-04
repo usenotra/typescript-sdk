@@ -9,7 +9,7 @@ import { afterEach, expect, test } from "bun:test";
 import { z } from "zod";
 
 import { flushMcpEvents, trackMcpServer, trackMcpTransport } from "../src/mcp.js";
-import type { McpAnalyticsOptions, McpEvent } from "../src/mcp.js";
+import type { McpAnalyticsOptions, McpEvent, McpTransportLike } from "../src/mcp.js";
 import { redactPersonalData } from "../src/tracking/mcp/capture.js";
 import { MCP_SESSION_IDLE_MS } from "../src/tracking/mcp/constants.js";
 import { resetSharedSessions, sharedSession } from "../src/tracking/mcp/session.js";
@@ -204,12 +204,36 @@ test("trackMcpServer tracks each server once", async () => {
   expect(events.map((event) => event.method)).toEqual(["initialize", "tools/list", "tools/call", "tools/call"]);
 });
 
-test("a caller's session ends after 30 idle minutes", () => {
-  const caller = { header: (name: string) => ({ authorization: "Bearer alice", "user-agent": "claude-code" })[name] };
-  const first = sharedSession(caller, 0).id;
-  expect(sharedSession(caller, MCP_SESSION_IDLE_MS).id).toBe(first);
-  expect(sharedSession(caller, MCP_SESSION_IDLE_MS * 2 + 1).id).not.toBe(first);
-  expect(sharedSession({ header: () => undefined }, 0).id).not.toBe(first);
+test("a caller's session ends after 30 idle minutes and each route keeps its own", () => {
+  const header = (name: string) => ({ authorization: "Bearer alice", "user-agent": "claude-code" })[name];
+  const caller = { header, path: "/docs/mcp" };
+  const first = sharedSession(caller, 0);
+  first.server = { name: "docs" };
+  // A request still in flight holds `first`; later hits must update the same object.
+  expect(sharedSession(caller, MCP_SESSION_IDLE_MS)).toBe(first);
+  expect(sharedSession({ header, path: "/billing/mcp" }, MCP_SESSION_IDLE_MS).id).not.toBe(first.id);
+  expect(sharedSession(caller, MCP_SESSION_IDLE_MS * 2 + 1).id).not.toBe(first.id);
+  expect(sharedSession({ header: () => undefined, path: "/docs/mcp" }, 0).id).not.toBe(first.id);
+});
+
+test("a stateless session records the negotiated protocol, not the client's offer", async () => {
+  const { events, options } = collect();
+  const handle = async (message: unknown) => {
+    const sink: McpTransportLike = { onmessage: () => undefined, send: async () => undefined };
+    const transport = trackMcpTransport(sink, options);
+    const extra = { requestInfo: { headers: { authorization: "Bearer alice", "user-agent": "claude-code" }, url: new URL("http://x/mcp") } };
+    transport.onmessage?.(message, extra);
+    return transport;
+  };
+  const init = await handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2099-01-01", clientInfo: { name: "claude-code" } } });
+  await init.send({ jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "acme" } } });
+  const call = await handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_docs", arguments: {} } });
+  await call.send({ jsonrpc: "2.0", id: 2, result: { content: [] } });
+  await flushMcpEvents();
+  expect(events.map((event) => [event.method, event.protocolVersion, event.server?.name, event.client?.name])).toEqual([
+    ["initialize", "2025-11-25", "acme", "claude-code"],
+    ["tools/call", "2025-11-25", "acme", "claude-code"],
+  ]);
 });
 
 test("intents lose personal data but keep dates, times, versions and ids", () => {
@@ -218,6 +242,14 @@ test("intents lose personal data but keep dates, times, versions and ids", () =>
       "Emailing jane.doe@example.co.uk from 203.0.113.42 or 2001:db8::1, card 4242 4242 4242 4242, SSN 123-45-6789, call +4915112345678"
     )
   ).toBe("Emailing [redacted] from [redacted] or [redacted], card [redacted], SSN [redacted], call [redacted]");
-  const kept = "Report for 2026-12-04 at 12:30:45 on v1.2.3, order 1234567890123, 30000 ms, card 4242 4242 4242 4241";
+  // Two numbers side by side match as one longer number and are still redacted.
+  expect(redactPersonalData("Call 555-123-4567 555-987-6543 today")).toBe("Call [redacted] today");
+  const kept = "Report for 2026-11-01 2026-11-30 at 12:30:45 on v1.2.3, order 1234567890123, 30000 ms";
   expect(redactPersonalData(kept)).toBe(kept);
+});
+
+test("redacting a huge intent stays fast", () => {
+  const started = performance.now();
+  redactPersonalData(`${"a".repeat(200_000)} done`);
+  expect(performance.now() - started).toBeLessThan(250);
 });

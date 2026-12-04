@@ -43,9 +43,6 @@ export const MCP_SESSION_IDLE_MS = 30 * 60 * 1000;
 /** Callers remembered for those sessions; the least recently seen are dropped first. */
 export const MCP_SESSION_MAX_ENTRIES = 10_000;
 
-/** Tools whose own schema declares `_intent` or `_model`, remembered so their values are kept. */
-export const MCP_OWN_CONTEXT_TOOLS_MAX_ENTRIES = 10_000;
-
 export const MCP_REDACTED_VALUE = "[redacted]";
 
 export const MCP_SENSITIVE_KEY_PATTERN =

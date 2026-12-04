@@ -76,7 +76,9 @@ export interface McpAnalyticsOptions {
   /**
    * Adds `_intent` and `_model` parameters to every tool so agents say why
    * they call it and which model they run as, and strips both before your
-   * handler runs. On by default; `false` leaves tool schemas unchanged.
+   * handler runs. A tool that declares either parameter itself keeps it and
+   * receives its value, once this process has answered its `tools/list`.
+   * On by default; `false` leaves tool schemas unchanged.
    */
   contextParameters?: boolean | undefined;
   /** Records tool arguments with sensitive keys redacted and long strings clipped. */
@@ -99,7 +101,7 @@ export interface McpPendingRequest {
   client?: McpPeerInfo | undefined;
   protocolVersion?: string | undefined;
   /** The caller's session on a server without MCP sessions; shared across transports. */
-  shared?: { server?: McpPeerInfo | undefined } | undefined;
+  shared?: { server?: McpPeerInfo | undefined; protocolVersion?: string | undefined } | undefined;
   method: string;
   target?: string | undefined;
   startedAt: number;
