@@ -1,0 +1,21 @@
+src/tracking/mcp/transport.ts
+  s_c64a1ec328121c::t_8878918152aebc 42-44,541-542,545,549,590,593-597,671-673
+src/tracking/mcp/constants.ts
+  s_c64a1ec328121c::t_8878918152aebc 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "862e71c8355973de43c3ccff1c2c9ade5a8b1c83",
+  "prompts": {},
+  "sessions": {
+    "s_c64a1ec328121c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "acd6c82f-154e-440b-9fe2-b8f779db97e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jan Burzinski <156842394+janburzinski@users.noreply.github.com>"
+    }
+  }
+}
