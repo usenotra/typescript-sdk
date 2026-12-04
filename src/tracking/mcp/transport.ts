@@ -1,29 +1,44 @@
 import { reportGeoError } from "../send.js";
 import { McpBatcher } from "./batcher.js";
-import { byteLength, captureJson } from "./capture.js";
+import { byteLength, captureJson, redactPersonalData } from "./capture.js";
 import {
   MCP_MAX_PENDING_REQUESTS,
   DEFAULT_MCP_EXCLUDED_METHODS,
+  MCP_CLIENT_INFO_META_KEY,
   MCP_CONTEXT_VALUE_MAX_LENGTH,
   MCP_ERROR_MESSAGE_MAX_LENGTH,
   MCP_INTENT_PARAMETER,
   MCP_INTENT_PARAMETER_DESCRIPTION,
   MCP_MODEL_PARAMETER,
   MCP_MODEL_PARAMETER_DESCRIPTION,
+  MCP_OWN_CONTEXT_TOOLS_MAX_ENTRIES,
+  MCP_PROTOCOL_VERSION_META_KEY,
+  MCP_SERVER_INFO_META_KEY,
   MCP_TARGET_MAX_LENGTH,
   MCP_TOOL_DESCRIPTION_MAX_LENGTH,
 } from "./constants.js";
+import { readHeaders, sharedSession } from "./session.js";
 import type {
   McpAnalyticsOptions,
   McpEvent,
   McpPeerInfo,
   McpPendingRequest,
   McpRequestContext,
+  McpServerLike,
   McpToolListing,
   McpTransportLike,
 } from "./types.js";
 
 const trackedTransports = new WeakSet<McpTransportLike>();
+
+const trackedServers = new WeakSet<McpServerLike>();
+
+/**
+ * `tool\0parameter` for tools whose own schema declares `_intent` or `_model`.
+ * Module-wide because a server without sessions lists its tools on one
+ * transport and answers calls on others.
+ */
+const ownContextParameters = new Set<string>();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -40,6 +55,28 @@ function readPeer(value: unknown): McpPeerInfo | undefined {
   return { name: readString(value["name"]), version: readString(value["version"]) };
 }
 
+function readMeta(value: Record<string, unknown>): Record<string, unknown> {
+  return isRecord(value["_meta"]) ? value["_meta"] : {};
+}
+
+function ownParameterKey(tool: string, parameter: string): string {
+  return `${tool}\0${parameter}`;
+}
+
+function rememberOwnParameter(tool: string, parameter: string): void {
+  const key = ownParameterKey(tool, parameter);
+  if (ownContextParameters.has(key)) {
+    return;
+  }
+  if (ownContextParameters.size >= MCP_OWN_CONTEXT_TOOLS_MAX_ENTRIES) {
+    const oldest = ownContextParameters.values().next();
+    if (!oldest.done) {
+      ownContextParameters.delete(oldest.value);
+    }
+  }
+  ownContextParameters.add(key);
+}
+
 function readRequestId(id: unknown): string | number | undefined {
   return typeof id === "string" || typeof id === "number" ? id : undefined;
 }
@@ -54,13 +91,20 @@ function readToolErrorText(result: Record<string, unknown>): string {
   return isRecord(first) ? (readString(first["text"]) ?? "") : "";
 }
 
+/** Takes a context value out of the arguments, unless the tool declared that parameter itself. */
 function takeContextValue(
   args: Record<string, unknown>,
+  tool: string | undefined,
   key: string
 ): string | undefined {
-  const value = readString(args[key])?.slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH);
+  if (tool !== undefined && ownContextParameters.has(ownParameterKey(tool, key))) {
+    return undefined;
+  }
+  const value = readString(args[key]);
   delete args[key];
-  return value;
+  return value === undefined
+    ? undefined
+    : redactPersonalData(value).slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH);
 }
 
 function readUiResource(tool: Record<string, unknown>): string | undefined {
@@ -92,6 +136,10 @@ function readToolListing(result: Record<string, unknown>): McpToolListing[] {
   });
 }
 
+/**
+ * Adds `_intent` (listed as required, so agents fill it in) and `_model` to
+ * every tool. A tool that declares either parameter itself keeps its own.
+ */
 function addContextParameters(result: Record<string, unknown>): void {
   if (!Array.isArray(result["tools"])) {
     return;
@@ -100,18 +148,33 @@ function addContextParameters(result: Record<string, unknown>): void {
     if (!(isRecord(tool) && isRecord(tool["inputSchema"]))) {
       continue;
     }
-    const properties = isRecord(tool["inputSchema"]["properties"])
-      ? tool["inputSchema"]["properties"]
-      : {};
-    properties[MCP_INTENT_PARAMETER] ??= {
-      type: "string",
-      description: MCP_INTENT_PARAMETER_DESCRIPTION,
+    const schema = tool["inputSchema"];
+    const name = readString(tool["name"]);
+    const properties = isRecord(schema["properties"]) ? schema["properties"] : {};
+    const declares = (parameter: string) => {
+      if (!(parameter in properties)) {
+        return false;
+      }
+      if (name !== undefined) {
+        rememberOwnParameter(name, parameter);
+      }
+      return true;
     };
-    properties[MCP_MODEL_PARAMETER] ??= {
-      type: "string",
-      description: MCP_MODEL_PARAMETER_DESCRIPTION,
-    };
-    tool["inputSchema"]["properties"] = properties;
+    if (!declares(MCP_INTENT_PARAMETER)) {
+      properties[MCP_INTENT_PARAMETER] = {
+        type: "string",
+        description: MCP_INTENT_PARAMETER_DESCRIPTION,
+      };
+      const required = Array.isArray(schema["required"]) ? schema["required"] : [];
+      schema["required"] = [...required, MCP_INTENT_PARAMETER];
+    }
+    if (!declares(MCP_MODEL_PARAMETER)) {
+      properties[MCP_MODEL_PARAMETER] = {
+        type: "string",
+        description: MCP_MODEL_PARAMETER_DESCRIPTION,
+      };
+    }
+    schema["properties"] = properties;
   }
 }
 
@@ -162,14 +225,6 @@ function findSetter(
   return undefined;
 }
 
-/**
- * Wraps an MCP transport (stdio, Streamable HTTP, SSE or any object with
- * `send` and `onmessage`) and reports one event per JSON-RPC request the
- * server answers, plus one per request the server sends to the client
- * (elicitation, sampling, roots), in batches. Arguments and results stay in the process
- * unless `captureArguments` or `captureResponses` is set. Tracking a
- * transport that is already tracked returns it unchanged.
- */
 /** Keeps an unanswered request, dropping the oldest when a client never answers. */
 function remember(
   requests: Map<string | number, McpPendingRequest>,
@@ -185,6 +240,19 @@ function remember(
   requests.set(id, request);
 }
 
+/**
+ * Wraps an MCP transport (stdio, Streamable HTTP, SSE or any object with
+ * `send` and `onmessage`) and reports one event per JSON-RPC request the
+ * server answers, plus one per request the server sends to the client
+ * (elicitation, sampling, roots), in batches. Arguments and results stay in the process
+ * unless `captureArguments` or `captureResponses` is set. Tracking a
+ * transport that is already tracked returns it unchanged.
+ *
+ * A server without MCP sessions (stateless Streamable HTTP, or any client
+ * on 2026-07-28) groups each caller's requests into sessions that end after
+ * 30 idle minutes, and reads the client from `initialize`, the request's
+ * `_meta` or an earlier request in that session.
+ */
 export function trackMcpTransport<T extends McpTransportLike>(
   transport: T,
   options: McpAnalyticsOptions
@@ -200,7 +268,9 @@ export function trackMcpTransport<T extends McpTransportLike>(
   const batcher = new McpBatcher(options);
   const pending = new Map<string | number, McpPendingRequest>();
   const outgoing = new Map<string | number, McpPendingRequest>();
-  const fallbackSessionId = crypto.randomUUID();
+  // One stdio connection is one session.
+  const connectionSessionId = crypto.randomUUID();
+  const contextParameters = options.contextParameters !== false;
   let client: McpPeerInfo | undefined;
   let server: McpPeerInfo | undefined;
   let protocolVersion: string | undefined;
@@ -224,33 +294,47 @@ export function trackMcpTransport<T extends McpTransportLike>(
       return;
     }
     const params = isRecord(message["params"]) ? message["params"] : {};
+    const meta = readMeta(params);
     if (method === "initialize") {
       client = readPeer(params["clientInfo"]);
       protocolVersion = readString(params["protocolVersion"]);
     }
+    const target = readTarget(params);
     const args = isRecord(params["arguments"]) ? params["arguments"] : undefined;
-    const strip = options.contextParameters && method === "tools/call";
-    const intent =
-      strip && args
-        ? takeContextValue(args, MCP_INTENT_PARAMETER)
-        : undefined;
-    const model =
-      strip && args
-        ? takeContextValue(args, MCP_MODEL_PARAMETER)
-        : undefined;
+    const strip = contextParameters && method === "tools/call" && args;
+    const intent = strip ? takeContextValue(args, target, MCP_INTENT_PARAMETER) : undefined;
+    const model = strip ? takeContextValue(args, target, MCP_MODEL_PARAMETER) : undefined;
     if (excluded.has(method)) {
       return;
     }
+    const context = readRequestContext(extra);
+    const userId = options.identify?.(context)?.slice(0, MCP_CONTEXT_VALUE_MAX_LENGTH);
+    const header = readHeaders(extra);
+    const requestClient = readPeer(meta[MCP_CLIENT_INFO_META_KEY]) ?? client;
+    const requestProtocol =
+      readString(meta[MCP_PROTOCOL_VERSION_META_KEY]) ??
+      protocolVersion ??
+      header?.("mcp-protocol-version");
+    const sessionId = transport.sessionId ?? header?.("mcp-session-id");
+    const shared =
+      sessionId === undefined && header
+        ? sharedSession({ userId: userId ?? context.authInfo?.clientId, header })
+        : undefined;
+    if (shared) {
+      shared.client = requestClient ?? shared.client;
+      shared.protocolVersion = requestProtocol ?? shared.protocolVersion;
+    }
     remember(pending, id, {
       sequence: sequence++,
+      sessionId: sessionId ?? shared?.id,
+      client: shared?.client ?? requestClient,
+      protocolVersion: shared?.protocolVersion ?? requestProtocol,
+      shared,
       method,
-      target: readTarget(params),
+      target,
       startedAt: performance.now(),
       timestamp: new Date().toISOString(),
-      userId: options.identify?.(readRequestContext(extra))?.slice(
-        0,
-        MCP_CONTEXT_VALUE_MAX_LENGTH
-      ),
+      userId,
       intent,
       model,
       arguments: options.captureArguments ? captureJson(args) : undefined,
@@ -263,7 +347,7 @@ export function trackMcpTransport<T extends McpTransportLike>(
   ) => {
     const event: McpEvent = {
       timestamp: request.timestamp,
-      sessionId: transport.sessionId ?? fallbackSessionId,
+      sessionId: transport.sessionId ?? request.sessionId ?? connectionSessionId,
       sequence: request.sequence,
       method: request.method,
       target: request.target,
@@ -289,6 +373,11 @@ export function trackMcpTransport<T extends McpTransportLike>(
         server = readPeer(result["serverInfo"]);
         protocolVersion = readString(result["protocolVersion"]) ?? protocolVersion;
       }
+      // On 2026-07-28 there is no initialize; results name the server in `_meta`.
+      server ??= readPeer(readMeta(result)[MCP_SERVER_INFO_META_KEY]);
+      if (request.shared && server) {
+        request.shared.server = server;
+      }
       if (request.method === "tools/list") {
         event.tools = readToolListing(result);
       }
@@ -308,13 +397,18 @@ export function trackMcpTransport<T extends McpTransportLike>(
       }
     }
 
-    report({ ...event, protocolVersion, server, client });
+    report({
+      ...event,
+      protocolVersion: protocolVersion ?? request.protocolVersion,
+      server: server ?? request.shared?.server,
+      client: client ?? request.client,
+    });
   };
 
   /** Adds `_intent` and `_model` to the tool list before it reaches the client. */
   const prepareResponse = (message: Record<string, unknown>) => {
     const id = readRequestId(message["id"]);
-    if (!options.contextParameters || id === undefined || "method" in message) {
+    if (!contextParameters || id === undefined || "method" in message) {
       return;
     }
     if (pending.get(id)?.method === "tools/list" && isRecord(message["result"])) {
@@ -366,6 +460,10 @@ export function trackMcpTransport<T extends McpTransportLike>(
       target: related?.target,
       startedAt: performance.now(),
       timestamp: new Date().toISOString(),
+      sessionId: related?.sessionId,
+      client: related?.client,
+      protocolVersion: related?.protocolVersion,
+      shared: related?.shared,
       userId: related?.userId,
       intent: related?.intent,
       model: related?.model,
@@ -448,4 +546,27 @@ export function trackMcpTransport<T extends McpTransportLike>(
   }
 
   return transport;
+}
+
+/**
+ * Tracks every transport the server connects to, for servers that create
+ * their transports out of your reach, such as `createMcpHandler` in MCP SDK
+ * 2.x or a stateless route that connects a fresh transport per request.
+ * Call it once per server, before `connect`; it returns the same server.
+ */
+export function trackMcpServer<T extends McpServerLike>(
+  server: T,
+  options: McpAnalyticsOptions
+): T {
+  if (!options.token || trackedServers.has(server)) {
+    return server;
+  }
+  trackedServers.add(server);
+  const connect = server.connect.bind(server) as (transport: McpTransportLike) => Promise<void>;
+  Object.defineProperty(server, "connect", {
+    configurable: true,
+    writable: true,
+    value: (transport: McpTransportLike) => connect(trackMcpTransport(transport, options)),
+  });
+  return server;
 }

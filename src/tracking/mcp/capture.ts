@@ -37,3 +37,51 @@ export function byteLength(value: unknown): number {
     ? 0
     : new TextEncoder().encode(JSON.stringify(value)).length;
 }
+
+const EMAIL_PATTERN = /[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}/gi;
+const IPV6_PATTERN = /(?<![\w:])(?:[\da-f]{0,4}:){2,7}[\da-f]{0,4}(?![\w:])/gi;
+const IPV4_PATTERN = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
+const SSN_PATTERN = /\b\d{3}-\d{2}-\d{4}\b/g;
+const CARD_PATTERN = /(?<!\+)\b\d(?:[ -]?\d){12,18}\b/g;
+const PHONE_PATTERN = /(?:\+|\b)\d[\d\s().-]{7,}\d\b/g;
+
+function passesLuhn(digits: string): boolean {
+  let sum = 0;
+  for (let index = 0; index < digits.length; index++) {
+    let digit = Number(digits[digits.length - 1 - index]);
+    if (index % 2 === 1) {
+      digit *= 2;
+      if (digit > 9) {
+        digit -= 9;
+      }
+    }
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * Replaces email addresses, IP addresses, card numbers, US social security
+ * numbers and phone numbers in free text with `[redacted]`. Used for what an
+ * agent writes into `_intent`, which can mention the people it works for.
+ */
+export function redactPersonalData(text: string): string {
+  return text
+    .replace(EMAIL_PATTERN, MCP_REDACTED_VALUE)
+    .replace(IPV6_PATTERN, (match) =>
+      // Clock times such as 12:30:45 have two colons and no `::`.
+      match.includes("::") || match.split(":").length > 3 ? MCP_REDACTED_VALUE : match
+    )
+    .replace(IPV4_PATTERN, MCP_REDACTED_VALUE)
+    .replace(SSN_PATTERN, MCP_REDACTED_VALUE)
+    .replace(CARD_PATTERN, (match) =>
+      passesLuhn(match.replace(/\D/g, "")) ? MCP_REDACTED_VALUE : match
+    )
+    .replace(PHONE_PATTERN, (match) => {
+      const digits = match.replace(/\D/g, "").length;
+      // Needs a `+` or a separator, so plain ids and counts are kept; dates
+      // like 2026-12-04 have only eight digits.
+      const formatted = match.startsWith("+") || /[\s().-]/.test(match);
+      return formatted && digits >= 9 && digits <= 15 ? MCP_REDACTED_VALUE : match;
+    });
+}

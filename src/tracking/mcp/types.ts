@@ -45,6 +45,11 @@ export interface McpEventBatch {
   events: McpEvent[];
 }
 
+/** An `McpServer` or low-level `Server` from the MCP SDK. */
+export interface McpServerLike {
+  connect(transport: never): Promise<void>;
+}
+
 export interface McpTransportLike {
   sessionId?: string | undefined;
   // Bivariant on purpose: real transports type `message` as their JSON-RPC message.
@@ -68,7 +73,11 @@ export interface McpAnalyticsOptions {
   token: string;
   endpoint?: string | undefined;
   excludeMethods?: string[] | undefined;
-  /** Adds optional `_intent` and `_model` parameters to every tool so agents can say why they call it. */
+  /**
+   * Adds `_intent` and `_model` parameters to every tool so agents say why
+   * they call it and which model they run as, and strips both before your
+   * handler runs. On by default; `false` leaves tool schemas unchanged.
+   */
   contextParameters?: boolean | undefined;
   /** Records tool arguments with sensitive keys redacted and long strings clipped. */
   captureArguments?: boolean | undefined;
@@ -86,6 +95,11 @@ export interface McpAnalyticsOptions {
 
 export interface McpPendingRequest {
   sequence: number;
+  sessionId?: string | undefined;
+  client?: McpPeerInfo | undefined;
+  protocolVersion?: string | undefined;
+  /** The caller's session on a server without MCP sessions; shared across transports. */
+  shared?: { server?: McpPeerInfo | undefined } | undefined;
   method: string;
   target?: string | undefined;
   startedAt: number;

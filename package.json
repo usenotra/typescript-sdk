@@ -1,6 +1,6 @@
 {
   "name": "@usenotra/sdk",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "The official Notra SDK: a typed API client, AI traffic middleware for every major framework, and the pinned notra.js web analytics script.",
   "keywords": [
     "notra",
@@ -86,6 +86,9 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@tanstack/react-start": "1.168.60",
     "@types/bun": "1.4.4",
     "@types/react": "19.3.0",

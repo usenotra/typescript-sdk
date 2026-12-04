@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- **MCP sessions on stateless servers.** A server that builds a fresh transport per request, or answers 2026-07-28 clients, no longer reports every request as its own session without a client. Requests from the same caller (identified user, credential and user agent) share a session until 30 idle minutes pass, and keep the client, server and protocol version from `initialize` or the request's `_meta`.
+- **`trackMcpServer(server, options)`** tracks every transport a server connects, for `createMcpHandler` in MCP SDK 2.x and per-request routes where you never hold the transport.
+- **Agent intent on by default.** `contextParameters` now defaults to `true`: every tool lists a required `_intent` and an optional `_model`, both stripped before your handler runs. Set it to `false` to keep tool schemas unchanged. A tool that declares either parameter itself keeps it.
+- **Intents lose personal data** before they are sent: email addresses, IP addresses, card numbers, US social security numbers and phone numbers become `[redacted]`, and the parameter asks agents to describe people generically.
+
 ## 2.0.1
 
 - **20 more AI agent signatures**, matching what Mintlify's open user-agent classification catches: Codex CLI, Google NotebookLM, Grok DeepSearch, Qwen-User, WarpBot, Amazon Bedrock AgentCore Browser, MistralAI-Index, Ref, and AI data crawlers from Baidu, Alibaba, ByteDance, CMU, NICT and others.

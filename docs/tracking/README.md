@@ -417,16 +417,28 @@ await server.connect(
 );
 ```
 
-Each event carries the method, the tool, resource or prompt name, the status (`ok`, `tool_error` when a tool returns `isError`, or `rpc_error` with the JSON-RPC error code and message), latency, response size, the `Mcp-Session-Id` (or a per-connection id on stdio), and the client and server names, versions and protocol version from `initialize`. Each `tools/list` answer also records the advertised tool names and descriptions, so the dashboard can show tools that are never called, plus the `ui://` resource of tools that ship an MCP Apps interface. Reads of `ui://` resources count as interface renders. Requests your server sends to the client (`elicitation/create`, `sampling/createMessage`, `roots/list`) are reported too, tied to the tool call that triggered them; elicitations also record whether the user accepted, declined or cancelled. Pass `relatedRequestId` when you call `elicitInput` so the event knows its tool. Events are buffered for up to a second and sent in batches of up to 100 events or 240 KB. Reaching 100 queued events sends them right away. An event that is too large on its own loses its captured arguments and response first, then its tool descriptions. Every event counts toward the same monthly AI traffic events quota as page tracking.
+When the SDK creates the transport for you, such as `createMcpHandler` in MCP SDK 2.x, or your route connects a fresh server and transport for every request, track the server instead. Every transport it connects is tracked:
+
+```ts
+import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
+import { trackMcpServer } from "@usenotra/sdk/mcp";
+
+const handler = createMcpHandler(() =>
+  trackMcpServer(new McpServer({ name: "acme", version: "1.0.0" }), {
+    token: process.env.NOTRA_GEO_TOKEN ?? "",
+  })
+);
+```
+
+Each event carries the method, the tool, resource or prompt name, the status (`ok`, `tool_error` when a tool returns `isError`, or `rpc_error` with the JSON-RPC error code and message), latency, response size, the session, and the client and server names, versions and protocol version from `initialize` or, on 2026-07-28, from each request's `_meta`. The session is the `Mcp-Session-Id`, or the connection on stdio. A server without MCP sessions (stateless Streamable HTTP, or any 2026-07-28 client) groups a caller's requests instead: the same identified user, `Authorization` header and user agent share a session until 30 minutes pass without a request, and anonymous callers are told apart by their address. These sessions live in the process, so they restart with it and aren't shared between instances. Each `tools/list` answer also records the advertised tool names and descriptions, so the dashboard can show tools that are never called, plus the `ui://` resource of tools that ship an MCP Apps interface. Reads of `ui://` resources count as interface renders. Requests your server sends to the client (`elicitation/create`, `sampling/createMessage`, `roots/list`) are reported too, tied to the tool call that triggered them; elicitations also record whether the user accepted, declined or cancelled. Pass `relatedRequestId` when you call `elicitInput` so the event knows its tool. Events are buffered for up to a second and sent in batches of up to 100 events or 240 KB. Reaching 100 queued events sends them right away. An event that is too large on its own loses its captured arguments and response first, then its tool descriptions. Every event counts toward the same monthly AI traffic events quota as page tracking.
+
+Every tool lists a required `_intent` parameter and an optional `_model` parameter, which ask the agent why it calls the tool (in 15 to 25 words, describing people generically) and which model it runs as. Both are stripped before your handler runs, so your schemas and handlers stay as they are, and a tool that declares either parameter itself keeps it. Email addresses, IP addresses, card numbers, US social security numbers and phone numbers in an intent become `[redacted]` before it is sent. Set `contextParameters: false` to leave tool schemas unchanged.
 
 Arguments and results never leave your server unless you opt in:
 
 ```ts
 trackMcpTransport(transport, {
   token: process.env.NOTRA_GEO_TOKEN ?? "",
-  // Adds optional `_intent` and `_model` parameters to every tool and strips
-  // them before your handler runs, so agents can say why they call a tool.
-  contextParameters: true,
   // Records arguments and tool results with keys like `token` or `password`
   // redacted and long strings clipped.
   captureArguments: true,
