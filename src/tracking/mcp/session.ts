@@ -4,7 +4,7 @@ import {
 } from "./constants.js";
 import type { McpPeerInfo } from "./types.js";
 
-export type HeaderReader = (name: string) => string | undefined;
+type HeaderReader = (name: string) => string | undefined;
 
 export interface HttpRequestInfo {
   header: HeaderReader;
