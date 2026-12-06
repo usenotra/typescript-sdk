@@ -2,7 +2,7 @@
 
 ```bash
 bun install
-bun run check-types && bun run lint && bun run test && bun run build
+bun run check-types && bun run lint && bun run knip && bun run test && bun run build
 ```
 
 ## How the API client is made
