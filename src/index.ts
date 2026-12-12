@@ -18,6 +18,7 @@ export type {
   NotraChatChunk,
   NotraOptions,
   RequestOptions,
+  WaitForSitePublicationOptions,
 } from "./client/types.js";
 export type { FetchLike } from "./fetch.js";
 export { VERSION } from "./version.js";

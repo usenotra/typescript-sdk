@@ -2,10 +2,12 @@
 import {
   Notra,
   type CreatePostParams,
+  type GetSitePublicationResult,
   type GeoProject,
   type ListProjectsResult,
   type NotraChatChunk,
   type NotraStream,
+  type PublishPostToSiteResult,
 } from "../../src/index.js";
 
 const notra = new Notra();
@@ -43,6 +45,17 @@ export async function usage(): Promise<void> {
     void type;
     void delta;
   }
+
+  // A Site publication is a job; its pull request is null until the job has one.
+  const job: PublishPostToSiteResult = await notra.sites.publishPostToSite({ siteId: "site_1", body: { postId: "post_1" } });
+  const status: "queued" | "running" | "succeeded" | "failed" | null = job.status;
+  const publication: GetSitePublicationResult = await notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { timeoutMs: 60_000 });
+  const pullRequest: number | null = publication.pullRequestNumber;
+  // @ts-expect-error the pull request can be null
+  const number: number = publication.pullRequestNumber;
+  void status;
+  void pullRequest;
+  void number;
 
   // Per-request options.
   await notra.geo.listProjects({ signal: AbortSignal.timeout(1000), maxRetries: 0 });

@@ -27,7 +27,7 @@ const created = await notra.content.createPost({
 });
 ```
 
-Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 157 methods are listed in [docs/API.md](docs/API.md).
+Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 224 methods are listed in [docs/API.md](docs/API.md).
 
 Request and response types are exported for every method and schema:
 
@@ -110,6 +110,22 @@ for await (const chunk of stream) {
 // Or, in a route handler, forward the AI SDK UI message stream as is:
 return new Response(stream.toReadableStream(), { headers: { "Content-Type": "text/event-stream" } });
 ```
+
+### Publishing a post to a Site
+
+`sites.publishPostToSite()` queues a job and returns it right away: `status` is `queued` or `running`, and the pull request fields stay `null` until the job has opened the pull request. `waitForSitePublication()` reads `sites.getSitePublication()` until the job is done:
+
+```ts
+const job = await notra.sites.publishPostToSite({ siteId: "site_8f2kq1", body: { postId: "post_123" } });
+const publication = await notra.waitForSitePublication({ siteId: "site_8f2kq1", postId: "post_123" }, { timeoutMs: 120_000 });
+
+if (publication.status === "failed") {
+  throw new Error(publication.error ?? "Publishing failed");
+}
+console.log(publication.pullRequestUrl);
+```
+
+It polls every 2 seconds (`intervalMs`) and throws `NotraTimeoutError` after `timeoutMs`, 5 minutes by default; the job keeps running on Notra. Calling `publishPostToSite()` again while the job is queued or running returns the same job.
 
 ### Endpoints newer than this SDK
 

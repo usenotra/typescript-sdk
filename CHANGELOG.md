@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.0
+
+- **Publishing a post to a Site is a job now** (usenotra/notra#3755). `sites.publishPostToSite()` answers `202` with the job (`jobId`, `status`, `error`) instead of `200` with the pull request. `operation`, `branchName`, `path`, `pullRequestNumber` and `pullRequestUrl` are `null` until the job has them, so `PublishPostToSiteResult` types them as nullable. This is a breaking change of the API, not of the SDK: 2.1.0 gets the same answer once the API is deployed. Code that read the pull request from the publish call should wait for the job:
+
+  ```ts
+  await notra.sites.publishPostToSite({ siteId, body: { postId } });
+  const publication = await notra.waitForSitePublication({ siteId, postId });
+  if (publication.status === "failed") throw new Error(publication.error ?? "Publishing failed");
+  ```
+
+- **`sites.getSitePublication()`** reads the latest publication job of a post on a Site (`GET /v1/sites/{siteId}/publications/{postId}`).
+- **`notra.waitForSitePublication(params, { timeoutMs, intervalMs, signal })`** polls it until the job succeeded or failed, and throws `NotraTimeoutError` after `timeoutMs` (5 minutes by default).
+- `content.getPost()` and `content.updatePost()` return `githubSync`, the background sync of the post's edits to its linked pull request.
+- Synced with the latest Notra API spec: 67 more methods, 224 in total, including `notra.autopilot`, `notra.autopilotOutreach`, `notra.events`, post comments, GEO hand-offs, Shelf Space, shopping and search console reports.
+
 ## 2.1.0
 
 - **MCP sessions on stateless servers.** A server that builds a fresh transport per request, or answers 2026-07-28 clients, no longer reports every request as its own session without a client. Requests from the same caller (identified user, credential and user agent) share a session until 30 idle minutes pass, and keep the client, server and protocol version from `initialize` or the request's `_meta`.

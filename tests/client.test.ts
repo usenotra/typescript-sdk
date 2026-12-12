@@ -129,3 +129,49 @@ test("streams parse SSE and NDJSON across chunks, and stopping early closes the 
   for await (const _ of await notra.chats.createChat({ body: { message: "Hi" } })) break;
   expect(cancelled).toBe(true);
 });
+
+test("waitForSitePublication reads the publication until its job is done", async () => {
+  const organization = { id: "org_1", slug: "acme", name: "Acme", logo: null };
+  const publication = (status: string | null, pr: number | null = null) =>
+    json({
+      organization,
+      jobId: status ? "job_1" : null,
+      status,
+      error: status === "failed" ? "Branch protection rejected the push" : null,
+      operation: pr ? "created" : null,
+      branchName: pr ? "notra/blog-launch" : null,
+      path: pr ? "blog/launch.md" : null,
+      pullRequestNumber: pr,
+      pullRequestUrl: pr ? `https://github.com/acme/blog/pull/${pr}` : null,
+      autoMerge: false,
+    });
+
+  const accepted = async () => new Response((await publication("queued").text()), { status: 202 });
+  const done = client([accepted, publication("queued"), publication("running"), publication("succeeded", 42)]);
+  const queued = await done.notra.sites.publishPostToSite({ siteId: "site_1", body: { postId: "post_1" } });
+  expect(queued).toMatchObject({ jobId: "job_1", status: "queued", pullRequestNumber: null });
+  const result = await done.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { intervalMs: 1 });
+  expect(result).toMatchObject({ status: "succeeded", pullRequestNumber: 42 });
+  expect(done.calls.map((call) => `${call.init.method} ${call.url.pathname}`)).toEqual([
+    "POST /v1/sites/site_1/publications",
+    "GET /v1/sites/site_1/publications/post_1",
+    "GET /v1/sites/site_1/publications/post_1",
+    "GET /v1/sites/site_1/publications/post_1",
+  ]);
+
+  const ended = client([publication("failed"), publication(null)]);
+  expect(await ended.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" })).toMatchObject({ status: "failed", error: "Branch protection rejected the push" });
+  expect(await ended.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" })).toMatchObject({ jobId: null, status: null });
+  expect(ended.calls).toHaveLength(2);
+
+  const stuck = client([publication("queued"), publication("queued"), publication("queued")]);
+  const timedOut = await stuck.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { timeoutMs: 15, intervalMs: 10 }).catch((error: unknown) => error);
+  expect(timedOut).toBeInstanceOf(NotraTimeoutError);
+  expect((timedOut as Error).message).toContain("job_1 is still queued");
+
+  const controller = new AbortController();
+  const aborted = client([publication("running")]);
+  const waiting = aborted.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { intervalMs: 60_000, signal: controller.signal });
+  setTimeout(() => controller.abort(), 5);
+  await expect(waiting).rejects.toBeInstanceOf(NotraConnectionError);
+});

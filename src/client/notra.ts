@@ -1,6 +1,11 @@
-import { NotraApi } from "../generated/api.js";
-import { Transport, parseBody } from "./transport.js";
-import type { HttpMethod, NotraOptions, RequestOptions } from "./types.js";
+import { NotraApi, type GetSitePublicationParams, type GetSitePublicationResult } from "../generated/api.js";
+import { NotraTimeoutError } from "./errors.js";
+import { Transport, parseBody, sleep } from "./transport.js";
+import type { HttpMethod, NotraOptions, RequestOptions, WaitForSitePublicationOptions } from "./types.js";
+
+const PUBLICATION_TIMEOUT_MS = 5 * 60_000;
+const PUBLICATION_INTERVAL_MS = 2000;
+const PENDING_PUBLICATION = new Set<GetSitePublicationResult["status"]>(["queued", "running"]);
 
 /**
  * The Notra API client.
@@ -27,5 +32,33 @@ export class Notra extends NotraApi {
   ): Promise<T> {
     const response = await this.transport.send({ method, path, query: init.query, body: init.body }, options);
     return (await parseBody(response)) as T;
+  }
+
+  /**
+   * Reads a post's publication on a Site until its job is no longer queued or
+   * running, and returns it: `status` is then `succeeded` (with the pull
+   * request) or `failed` (with `error`), or `null` when the post was never
+   * published to this Site. Throws `NotraTimeoutError` after `timeoutMs`; the
+   * job keeps running.
+   *
+   * ```ts
+   * await notra.sites.publishPostToSite({ siteId, body: { postId } });
+   * const publication = await notra.waitForSitePublication({ siteId, postId });
+   * ```
+   */
+  async waitForSitePublication(params: GetSitePublicationParams, options: WaitForSitePublicationOptions = {}): Promise<GetSitePublicationResult> {
+    const { timeoutMs = PUBLICATION_TIMEOUT_MS, intervalMs = PUBLICATION_INTERVAL_MS, signal } = options;
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const publication = await this.sites.getSitePublication(params, { signal });
+      if (!PENDING_PUBLICATION.has(publication.status)) {
+        return publication;
+      }
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        throw new NotraTimeoutError(`Publication job ${publication.jobId} is still ${publication.status} after ${timeoutMs} ms`);
+      }
+      await sleep(Math.min(intervalMs, remaining), signal);
+    }
   }
 }
