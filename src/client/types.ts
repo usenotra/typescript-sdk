@@ -35,6 +35,16 @@ export interface RequestOptions {
   headers?: Record<string, string> | undefined;
 }
 
+export interface WaitForSitePublicationOptions {
+  /** Give up after this long, with a `NotraTimeoutError`. The job keeps running. Defaults to 5 minutes. */
+  timeoutMs?: number | undefined;
+  /** Time between reads. Defaults to 2 seconds. */
+  intervalMs?: number | undefined;
+  signal?: AbortSignal | undefined;
+  /** Headers sent with every read, for example the `X-Notra-Organization-Id` you published with. */
+  headers?: Record<string, string> | undefined;
+}
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** How the generated methods describe an endpoint to the transport. */
