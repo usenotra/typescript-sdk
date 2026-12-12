@@ -113,7 +113,7 @@ return new Response(stream.toReadableStream(), { headers: { "Content-Type": "tex
 
 ### Publishing a post to a Site
 
-`sites.publishPostToSite()` queues a job and returns it right away: `status` is `queued` or `running`, and the pull request fields stay `null` until the job has opened the pull request. `waitForSitePublication()` reads `sites.getSitePublication()` until the job is done:
+`sites.publishPostToSite()` queues a job and returns it right away: `status` is `queued` or `running`, and the pull request fields are `null` until they are known. A post that already has an open pull request reports it right away, and the job updates it. `waitForSitePublication()` reads `sites.getSitePublication()` until the job is done:
 
 ```ts
 const job = await notra.sites.publishPostToSite({ siteId: "site_8f2kq1", body: { postId: "post_123" } });
@@ -125,7 +125,7 @@ if (publication.status === "failed") {
 console.log(publication.pullRequestUrl);
 ```
 
-It polls every 2 seconds (`intervalMs`) and throws `NotraTimeoutError` after `timeoutMs`, 5 minutes by default; the job keeps running on Notra. Calling `publishPostToSite()` again while the job is queued or running returns the same job.
+It polls every 2 seconds (`intervalMs`) and throws `NotraTimeoutError` after `timeoutMs`, 5 minutes by default; the job keeps running on Notra. Calling `publishPostToSite()` again while the job is queued or running returns the same job. Pass `headers` to send the same `X-Notra-Organization-Id` as the publish call.
 
 ### Endpoints newer than this SDK
 

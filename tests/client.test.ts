@@ -10,7 +10,7 @@ import {
   type NotraOptions,
 } from "../src/index.js";
 
-type Reply = Response | Error | (() => Promise<Response>);
+type Reply = Response | Error | ((init: RequestInit) => Promise<Response>);
 
 function client(replies: Reply[], options: NotraOptions = {}) {
   const calls: Array<{ url: URL; init: RequestInit; headers: Headers }> = [];
@@ -20,7 +20,7 @@ function client(replies: Reply[], options: NotraOptions = {}) {
     if (reply === undefined || reply instanceof Error) {
       throw reply ?? new Error("No reply left");
     }
-    return typeof reply === "function" ? reply() : reply;
+    return typeof reply === "function" ? reply(init) : reply;
   };
   return { notra: new Notra({ apiKey: "ntr_test", fetch, ...options }), calls };
 }
@@ -168,6 +168,20 @@ test("waitForSitePublication reads the publication until its job is done", async
   const timedOut = await stuck.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { timeoutMs: 15, intervalMs: 10 }).catch((error: unknown) => error);
   expect(timedOut).toBeInstanceOf(NotraTimeoutError);
   expect((timedOut as Error).message).toContain("job_1 is still queued");
+
+  // The deadline also stops a read that is still in flight, and the headers go with every read.
+  const slowRead = (init: RequestInit) =>
+    new Promise<Response>((resolve, reject) => {
+      const timer = setTimeout(() => resolve(publication("succeeded", 42)), 200);
+      init.signal?.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new DOMException("Aborted", "AbortError"));
+      });
+    });
+  const slow = client([publication("running"), slowRead]);
+  const late = await slow.notra.waitForSitePublication({ siteId: "site_1", postId: "post_1" }, { timeoutMs: 30, intervalMs: 1, headers: { "X-Notra-Organization-Id": "acme" } }).catch((error: unknown) => error);
+  expect(late).toBeInstanceOf(NotraTimeoutError);
+  expect(slow.calls.map((call) => call.headers.get("x-notra-organization-id"))).toEqual(["acme", "acme"]);
 
   const controller = new AbortController();
   const aborted = client([publication("running")]);

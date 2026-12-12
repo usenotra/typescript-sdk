@@ -47,18 +47,32 @@ export class Notra extends NotraApi {
    * ```
    */
   async waitForSitePublication(params: GetSitePublicationParams, options: WaitForSitePublicationOptions = {}): Promise<GetSitePublicationResult> {
-    const { timeoutMs = PUBLICATION_TIMEOUT_MS, intervalMs = PUBLICATION_INTERVAL_MS, signal } = options;
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const publication = await this.sites.getSitePublication(params, { signal });
-      if (!PENDING_PUBLICATION.has(publication.status)) {
-        return publication;
+    const { timeoutMs = PUBLICATION_TIMEOUT_MS, intervalMs = PUBLICATION_INTERVAL_MS, signal, headers } = options;
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(), timeoutMs);
+    const abort = () => deadline.abort();
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) {
+      abort();
+    }
+    let last: GetSitePublicationResult | undefined;
+    try {
+      for (;;) {
+        last = await this.sites.getSitePublication(params, { signal: deadline.signal, headers });
+        if (!PENDING_PUBLICATION.has(last.status)) {
+          return last;
+        }
+        await sleep(intervalMs, deadline.signal);
       }
-      const remaining = deadline - Date.now();
-      if (remaining <= 0) {
-        throw new NotraTimeoutError(`Publication job ${publication.jobId} is still ${publication.status} after ${timeoutMs} ms`);
+    } catch (error) {
+      if (deadline.signal.aborted && !signal?.aborted) {
+        const state = last ? `Publication job ${last.jobId} is still ${last.status}` : "The publication was not read";
+        throw new NotraTimeoutError(`${state} after ${timeoutMs} ms`, { cause: error });
       }
-      await sleep(Math.min(intervalMs, remaining), signal);
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
     }
   }
 }
