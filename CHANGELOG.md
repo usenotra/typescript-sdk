@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+- Synced with the latest Notra API spec.
+- Pins the latest notra.js builds, with their integrity hashes.
+
 ## 2.1.0
 
 - **MCP sessions on stateless servers.** A server that builds a fresh transport per request, or answers 2026-07-28 clients, no longer reports every request as its own session without a client. Requests from the same caller (identified user, credential and user agent) share a session until 30 idle minutes pass, and keep the client, server and protocol version from `initialize` or the request's `_meta`.
