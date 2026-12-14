@@ -2,13 +2,13 @@
 import type { NotraScriptRelease } from "./types.js";
 
 export const NOTRA_SCRIPT_RELEASE: NotraScriptRelease = {
-  file: "notra.ce3c872ef9c9.js",
+  file: "notra.38dff149c32f.js",
   integrity:
-    "sha384-LuUp5Hj+rSQ4/mZp1sWBOrJDHIHKGqflwF1GYIreqmWdCaI1otOQealWJGRj6Toj",
+    "sha384-tuPh/QpLB+DZegurZV7T1+Rdz3dxdw9x4SWHClZ3RXZ7UyuMp+0SUAm6b2xP00Cu",
 };
 
 export const NOTRA_SCRIPT_PLUS_RELEASE: NotraScriptRelease = {
-  file: "notra.plus.d703b9cc5508.js",
+  file: "notra.plus.9aa07f012771.js",
   integrity:
-    "sha384-MgLdHKufD0WdkO4pxtkT/bbNCKxl6PxOyUJe+M/qwFGfjOdZ5rEnljxTlOVQIzF+",
+    "sha384-vlaXLz/z8p7SqkaBu9UWvsTiH4UwFq+GvgH5CdpXTzyBmNZkou0lhRpvxSzOmtuh",
 };

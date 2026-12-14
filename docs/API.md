@@ -27,6 +27,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.discovery.getPublicApiStatus()` | `GET /v1/status` | Check public API reachability |
 | `notra.discovery.getPricingQuote()` | `GET /v1/pricing` | Estimate monthly AI answers and the plan that fits |
 | `notra.discovery.getWorkspaces()` | `GET /v1/me/workspaces` | Get authenticated workspace context |
+| `notra.discovery.getNotificationSettings()` | `GET /v1/settings/notifications` | Read workspace email notifications, excluding marketing consent |
+| `notra.discovery.updateNotificationSettings()` | `PATCH /v1/settings/notifications` | Change workspace notifications as an owner using OAuth or an account key |
 | `notra.discovery.getCredits()` | `GET /v1/me/credits` | Get the workspace's AI credit balance |
 
 ## GEO hand-offs
@@ -309,6 +311,12 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoSearchConsole()` | `GET /v1/projects/{projectId}/geo/search-console` | Get Google Search Console data |
 | `notra.geo.getGeoBingWebmaster()` | `GET /v1/projects/{projectId}/geo/bing-webmaster` | Get Bing Webmaster Tools data |
 | `notra.geo.getGeoSearchConsoleAiPerformance()` | `GET /v1/projects/{projectId}/geo/search-console/ai-performance` | Get Google AI Overviews and AI Mode performance |
+| `notra.geo.queryGeoSearchConsoleAnalytics()` | `GET /v1/projects/{projectId}/geo/search-console/analytics` | Query Google Search Console performance |
+| `notra.geo.listGeoSearchConsoleDecliningPages()` | `GET /v1/projects/{projectId}/geo/search-console/declining-pages` | List pages losing Google clicks |
+| `notra.geo.listGeoSearchConsoleOpportunities()` | `GET /v1/projects/{projectId}/geo/search-console/opportunities` | List queries close to page one |
+| `notra.geo.inspectGeoSearchConsoleUrl()` | `GET /v1/projects/{projectId}/geo/search-console/inspect` | Inspect a URL in Google's index |
+| `notra.geo.getGeoSearchConsoleSitemaps()` | `GET /v1/projects/{projectId}/geo/search-console/sitemaps` | Get sitemap health from Google |
+| `notra.geo.listGeoSearchConsoleSites()` | `GET /v1/projects/{projectId}/geo/search-console/sites` | List Search Console properties |
 
 ## Agent
 

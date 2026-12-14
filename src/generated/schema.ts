@@ -112,7 +112,7 @@ export interface paths {
         put?: never;
         /**
          * Create a post
-         * @description Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs are only accepted for blog posts and changelogs.
+         * @description Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs and metadata, such as metadata.displayDate, are only accepted for blog posts and changelogs.
          */
         post: operations["createPost"];
         delete?: never;
@@ -1745,7 +1745,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a post to a Site
-         * @description Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes.
+         * @description Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes. When a file Notra didn't publish for this post is already at the post's path, the job fails (status failed, with the reason in error) unless updateExisting is true; then the pull request updates that file in place.
          */
         post: operations["publishPostToSite"];
         delete?: never;
@@ -1792,6 +1792,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read workspace email notifications, excluding marketing consent */
+        get: operations["getNotificationSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change workspace notifications as an owner using OAuth or an account key */
+        patch: operations["updateNotificationSettings"];
         trace?: never;
     };
     "/v1/me/credits": {
@@ -3538,6 +3556,126 @@ export interface paths {
          * @description Live from Google: clicks, impressions and click-through rate from AI Overviews and AI Mode over the last 28 days, the same totals for all web search, and the pages and queries that appeared in AI answers. Google reports this data from May 18, 2026. `performance` is null when Search Console is not connected, has no property, needs to be reconnected or the project turned Google Search data off. `queries` is null when Google does not return queries for this scope.
          */
         get: operations["getGeoSearchConsoleAiPerformance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Query Google Search Console performance
+         * @description Google Search performance for any mix of dimensions (query, page, country, device, searchAppearance, date), filters, search type (web, image, video, news, discover, googleNews) and window, with an optional comparison against the previous period or year. Pages through results with `startRow`. Use the narrower declining-pages and opportunities routes for those questions. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+         */
+        get: operations["queryGeoSearchConsoleAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/declining-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List pages losing Google clicks
+         * @description Pages that lost the most Google clicks against the previous period or the same days a year earlier, with impressions and position in both windows and the property's totals. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+         */
+        get: operations["listGeoSearchConsoleDecliningPages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List queries close to page one
+         * @description Query and page pairs that rank in a position band (5 to 15 by default) with many impressions: the queries a page is close to winning. Reads up to 50,000 pairs by clicks; complete says whether that covered the whole property. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+         */
+        get: operations["listGeoSearchConsoleOpportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inspect a URL in Google's index
+         * @description Google's URL Inspection for one URL of the property: whether it is indexed, coverage state, robots.txt and noindex state, fetch result, Google's and the page's canonical, last crawl, sitemaps, referring URLs and rich results, plus a `diagnosis` with the cause and the fix. Answers come from a 12-hour cache unless `fresh=true`. Fresh inspections share a daily budget per property, below Google's 2,000. Read-only: it does not request indexing. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+         */
+        get: operations["inspectGeoSearchConsoleUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/sitemaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get sitemap health from Google
+         * @description The sitemaps submitted for the property, as Google read them: type, last submitted and downloaded, errors, warnings and URLs listed, with each sitemap's problems in words and one overall status. Read-only; submit and remove sitemaps in Search Console. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+         */
+        get: operations["getGeoSearchConsoleSitemaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Search Console properties
+         * @description The Search Console properties the connected Google account can read, with its permission level on each and which one this project uses. Works before a property is picked. Pick or change the property in the dashboard.
+         */
+        get: operations["listGeoSearchConsoleSites"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7436,12 +7574,17 @@ export interface components {
                 logo: string | null;
             };
         };
-        /** @description A page of answers that mentioned the brand negatively. */
+        /** @description A page of brand mentions filtered by sentiment. */
         GeoSentimentEvidenceResponse: {
-            /** @description Answers that mentioned the brand negatively, newest first, 25 per page. Covers every tracked language, sequences and personas, with one answer per conversation: its first turn that mentions the brand. */
+            /** @description Answers matching the selected sentiment, newest first, 25 per page. Only the first brand mention in each conversation counts. */
             items: {
                 /** @description Check id of the answer. */
                 id: string;
+                /**
+                 * @description Saved sentiment toward the brand.
+                 * @enum {string}
+                 */
+                sentiment: "negative" | "positive" | "neutral";
                 /** @description Scan that captured the answer. */
                 scanId: string;
                 /** @description Prompt the answer belongs to: `custom-` plus the prompt id for custom prompts, the slug for auto prompts, `sequence-` plus the sequence id for sequences and `persona-` plus the persona id for personas. */
@@ -7461,7 +7604,7 @@ export interface components {
                 /** @description The answer's main criticism of the brand in a few words, in the answer's language. `null` when none was found or for answers captured before this field existed. */
                 downside: string | null;
             }[];
-            /** @description Pass as `cursor` with the same window to fetch the next page, or `null` on the last page. */
+            /** @description Pass as `cursor` with the same window and sentiment, or `null` on the last page. */
             nextCursor: string | null;
             /** @description Workspace the request ran in. */
             organization: {
@@ -8302,29 +8445,34 @@ export interface components {
                     }[];
                 };
             }[];
-            /** @description Pending prompt suggestions from Google Search Console queries. Clicks, impressions and positions are from the Search Console data covering 31 to 3 days before the suggestion was generated, and are not refreshed later. */
+            /** @description Pending suggestions from Google Search Console or Bing Webmaster Tools. Metrics are captured at generation time: 31 to 3 days earlier for Google or the latest four reported weeks for Bing. */
             searchGaps: {
-                /** @description Search Console prompt suggestion id. Use as sourceId with sourceKind search_console when planning a brief. */
+                /** @description Search suggestion id. Use as sourceId with sourceKind search_console for either engine when planning a brief. */
                 id: string;
+                /**
+                 * @description Source of the query metrics. Older snapshots without an engine are Google gaps.
+                 * @enum {string}
+                 */
+                engine?: "google" | "bing";
                 /** @description Suggested prompt. */
                 prompt: string;
                 /** @description Suggested headline for an article that could win this prompt, or `null`. */
                 title: string | null;
-                /** @description Google impressions summed across the queries. Null when no query data is stored. */
+                /** @description Impressions summed across the queries. Null when no query data is stored. */
                 impressions: number | null;
-                /** @description Google clicks summed across the queries. Null when no query data is stored. */
+                /** @description Clicks summed across the queries. Null when no query data is stored. */
                 clicks: number | null;
-                /** @description Impression-weighted average Google position across the queries, rounded to one decimal. Null when no query data is stored. */
+                /** @description Impression-weighted average position across the queries, rounded to one decimal. Null when no query data is stored. */
                 position: number | null;
-                /** @description Search Console queries the suggestion was derived from. */
+                /** @description Search queries the suggestion was derived from. */
                 queries: {
-                    /** @description Google search query from Search Console. */
+                    /** @description Search query reported by the engine. */
                     query: string;
-                    /** @description Google clicks for this query. */
+                    /** @description Clicks for this query. */
                     clicks: number;
-                    /** @description Google impressions for this query. */
+                    /** @description Impressions for this query. */
                     impressions: number;
-                    /** @description Average Google position for this query. */
+                    /** @description Average position for this query. */
                     position: number;
                     /** @description Page Google showed most for this query. */
                     page?: string;
@@ -10199,6 +10347,335 @@ export interface components {
                 key: string;
             }[] | null;
         } | null;
+        GeoSearchConsoleAnalyticsResponse: {
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            siteUrl: string | null;
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            range: {
+                startDate: string;
+                endDate: string;
+            } | null;
+            comparisonRange: {
+                startDate: string;
+                endDate: string;
+            } | null;
+            /** @description With dataState all, days from this date on are still being filled in. */
+            firstIncompleteDate: string | null;
+            rows: {
+                clicks: number;
+                impressions: number;
+                /** @description Click-through rate from 0 to 1. */
+                ctr: number;
+                /** @description Average position, weighted by impressions. 0 when unknown. */
+                position: number;
+                /** @description One value per requested dimension. */
+                keys: {
+                    query?: string;
+                    page?: string;
+                    country?: string;
+                    device?: string;
+                    searchAppearance?: string;
+                    date?: string;
+                };
+                /** @description The same keys in the comparison window. Null without compare, or when Google had no row for them then. */
+                previous: {
+                    clicks: number;
+                    impressions: number;
+                    /** @description Click-through rate from 0 to 1. */
+                    ctr: number;
+                    /** @description Average position, weighted by impressions. 0 when unknown. */
+                    position: number;
+                } | null;
+            }[];
+            /** @description Pass as startRow for the next page. Null on the last page. */
+            nextStartRow: number | null;
+            /** @description False when some rows' earlier metrics weren't looked up, because Google was too slow or the earlier window had more matching rows than Notra reads. Those rows have `previous: null` without having been checked. Ask again with a smaller rowLimit or fewer dimensions. */
+            comparisonComplete: boolean;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
+        GeoSearchConsoleDecliningPagesResponse: {
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            siteUrl: string | null;
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            range: {
+                startDate: string;
+                endDate: string;
+            } | null;
+            comparisonRange: {
+                startDate: string;
+                endDate: string;
+            } | null;
+            /** @description The whole property in both windows. */
+            totals: {
+                current: {
+                    clicks: number;
+                    impressions: number;
+                    /** @description Click-through rate from 0 to 1. */
+                    ctr: number;
+                    /** @description Average position, weighted by impressions. 0 when unknown. */
+                    position: number;
+                };
+                previous: {
+                    clicks: number;
+                    impressions: number;
+                    /** @description Click-through rate from 0 to 1. */
+                    ctr: number;
+                    /** @description Average position, weighted by impressions. 0 when unknown. */
+                    position: number;
+                };
+            } | null;
+            /** @description False when the current window had too many pages to read in time, so some pages that lost clicks may be missing. Ask again with a shorter window or a higher minClicks. */
+            complete: boolean;
+            pages: {
+                page: string;
+                current: {
+                    clicks: number;
+                    impressions: number;
+                    /** @description Click-through rate from 0 to 1. */
+                    ctr: number;
+                    /** @description Average position, weighted by impressions. 0 when unknown. */
+                    position: number;
+                };
+                previous: {
+                    clicks: number;
+                    impressions: number;
+                    /** @description Click-through rate from 0 to 1. */
+                    ctr: number;
+                    /** @description Average position, weighted by impressions. 0 when unknown. */
+                    position: number;
+                };
+                clicksLost: number;
+                /** @description Share of clicks lost, from -1 (all) to 0. */
+                clicksChange: number;
+                /** @description Relative change in impressions. Falling impressions mean less demand or lost rankings; steady impressions with fewer clicks point at the snippet or AI answers taking the click. */
+                impressionsChange: number;
+                /** @description Positive when the page ranks lower than before. */
+                positionChange: number;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
+        GeoSearchConsoleOpportunitiesResponse: {
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            siteUrl: string | null;
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            range: {
+                startDate: string;
+                endDate: string;
+            } | null;
+            /** @description False when the property has more than 50,000 query and page pairs in the window, so pairs past that were not checked. Google returns pairs by clicks, so the unchecked ones get the fewest clicks. */
+            complete: boolean;
+            opportunities: {
+                clicks: number;
+                impressions: number;
+                /** @description Click-through rate from 0 to 1. */
+                ctr: number;
+                /** @description Average position, weighted by impressions. 0 when unknown. */
+                position: number;
+                query: string;
+                /** @description The page Google ranks for the query. */
+                page: string;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
+        GeoSearchConsoleInspectionResponse: {
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            siteUrl: string | null;
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            url: string;
+            inspectedAt: string | null;
+            /** @description True when the answer comes from the last 12 hours' cache. */
+            cached: boolean;
+            inspection: {
+                /** @description PASS when indexed; FAIL or NEUTRAL (excluded) otherwise. */
+                verdict: string;
+                /** @description Google's words, such as `Crawled - currently not indexed`. */
+                coverageState: string | null;
+                lastCrawlAt: string | null;
+                robotsTxtState: string | null;
+                indexingState: string | null;
+                pageFetchState: string | null;
+                googleCanonical: string | null;
+                userCanonical: string | null;
+                crawledAs: string | null;
+                sitemaps: string[];
+                /** @description Pages Google found linking here. Empty for a page nothing links to. */
+                referringUrls: string[];
+                inspectionResultLink: string | null;
+                /** @description Google deprecated this check; usually null. */
+                mobileUsability: {
+                    verdict: string | null;
+                    issues: {
+                        message: string;
+                        severity: string | null;
+                    }[];
+                } | null;
+                amp: {
+                    verdict: string | null;
+                    issues: {
+                        message: string;
+                        severity: string | null;
+                    }[];
+                    ampUrl: string | null;
+                } | null;
+                richResults: {
+                    verdict: string | null;
+                    items: {
+                        type: string;
+                        name: string | null;
+                        issues: {
+                            message: string;
+                            severity: string | null;
+                        }[];
+                    }[];
+                } | null;
+                diagnosis: {
+                    indexed: boolean;
+                    /** @enum {string} */
+                    cause: "indexed" | "noindex" | "robots_blocked" | "not_found" | "soft_404" | "server_error" | "redirect" | "access_denied" | "canonical_elsewhere" | "discovered_not_crawled" | "crawled_not_indexed" | "unknown_to_google" | "other";
+                    summary: string;
+                    fix: string | null;
+                    /** @description True when the fix is a change to the site (noindex, robots.txt, a 404, redirects, canonicals), not waiting or asking Google. */
+                    fixInSiteCode: boolean;
+                };
+            } | null;
+            /** @description Fresh inspections the API spent today for this property, out of its daily share of Google's 2,000. */
+            budget: {
+                used: number;
+                limit: number;
+            } | null;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
+        GeoSearchConsoleSitemapsResponse: {
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            siteUrl: string | null;
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            health: {
+                /** @enum {string} */
+                status: "ok" | "warning" | "error" | "none";
+                summary: string;
+                totals: {
+                    sitemaps: number;
+                    withErrors: number;
+                    withWarnings: number;
+                    pending: number;
+                    stale: number;
+                    submittedUrls: number;
+                };
+                sitemaps: {
+                    path: string;
+                    type: string | null;
+                    isIndex: boolean;
+                    isPending: boolean;
+                    lastSubmitted: string | null;
+                    lastDownloaded: string | null;
+                    errors: number;
+                    warnings: number;
+                    contents: {
+                        type: string;
+                        submitted: number;
+                    }[];
+                    issues: string[];
+                }[];
+            } | null;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
+        GeoSearchConsoleSitesResponse: {
+            /**
+             * @description Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there.
+             * @enum {string|null}
+             */
+            unavailable: "not_connected" | "reauth_required" | "no_property" | "data_disabled" | null;
+            /** @description The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`. */
+            selectedSiteUrl: string | null;
+            sites: {
+                siteUrl: string;
+                /** @description siteOwner, siteFullUser or siteRestrictedUser. Unverified properties are left out. */
+                permissionLevel: string | null;
+                /** @description Whether this project reads this property. */
+                selected: boolean;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+            };
+        };
         /** @description The newly started agent session. */
         CreateAgentSessionResponse: {
             /**
@@ -10449,6 +10926,12 @@ export type GeoSearchEngineQuery = components['schemas']['GeoSearchEngineQuery']
 export type GeoBingWebmasterResponse = components['schemas']['GeoBingWebmasterResponse'];
 export type GeoSearchConsoleAiPerformanceResponse = components['schemas']['GeoSearchConsoleAiPerformanceResponse'];
 export type GeoSearchConsoleAiPerformance = components['schemas']['GeoSearchConsoleAiPerformance'];
+export type GeoSearchConsoleAnalyticsResponse = components['schemas']['GeoSearchConsoleAnalyticsResponse'];
+export type GeoSearchConsoleDecliningPagesResponse = components['schemas']['GeoSearchConsoleDecliningPagesResponse'];
+export type GeoSearchConsoleOpportunitiesResponse = components['schemas']['GeoSearchConsoleOpportunitiesResponse'];
+export type GeoSearchConsoleInspectionResponse = components['schemas']['GeoSearchConsoleInspectionResponse'];
+export type GeoSearchConsoleSitemapsResponse = components['schemas']['GeoSearchConsoleSitemapsResponse'];
+export type GeoSearchConsoleSitesResponse = components['schemas']['GeoSearchConsoleSitesResponse'];
 export type CreateAgentSessionResponse = components['schemas']['CreateAgentSessionResponse'];
 export type CreateAgentSessionRequest = components['schemas']['CreateAgentSessionRequest'];
 export type SendAgentMessageRequest = components['schemas']['SendAgentMessageRequest'];
@@ -11090,6 +11573,62 @@ export interface operations {
                      * @enum {string}
                      */
                     status?: "draft" | "published";
+                    /** @description Site metadata for blog posts and changelogs, with the same fields and rules as metadata in PATCH /v1/posts/{postId}. Omitted fields keep their defaults: no tags, authors or excerpt, not featured, hidden or noindex, and the publish date as display date. Rejected with 400 for other content types. */
+                    metadata?: {
+                        /**
+                         * @description Cover image as { url, alt }. url must be an https URL (or a Notra upload path returned by the dashboard). Send null to remove the cover.
+                         * @example {
+                         *       "url": "https://cdn.example.com/covers/ship-notes.png",
+                         *       "alt": "Screenshot of the new editor"
+                         *     }
+                         */
+                        coverImage?: {
+                            url: string;
+                            /** @default  */
+                            alt?: string;
+                        } | null;
+                        /**
+                         * @description Replaces all tags. Up to 12 tags; duplicates are dropped case-insensitively, keeping the first spelling. Send [] to clear.
+                         * @example [
+                         *       "editor",
+                         *       "performance"
+                         *     ]
+                         */
+                        tags?: string[];
+                        /**
+                         * @description Custom summary for post cards and meta descriptions. Send null or an empty string to derive it from the first paragraph again.
+                         * @example The editor now opens twice as fast on long posts.
+                         */
+                        excerpt?: string | null;
+                        /**
+                         * @description Replaces the credited authors, in display order. Up to 5 IDs from GET /v1/posts/authors. A blog post can also credit a Notra Sites site's own authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. A post that hasn't been published to a site yet accepts any well-formed site:<id> ref; it is checked against the site's blog.json when the post is published there, refs that site doesn't have are left out of the file, and the site's default author is written when none remain. Send [] to clear.
+                         * @example [
+                         *       "auth_8f2kq1"
+                         *     ]
+                         */
+                        authorIds?: string[];
+                        /**
+                         * @description Pin the post to the top of the blog index.
+                         * @example true
+                         */
+                        featured?: boolean;
+                        /**
+                         * @description Ask search engines not to index the post and leave it out of the sitemap.
+                         * @example false
+                         */
+                        noindex?: boolean;
+                        /**
+                         * @description Hide the post from hosted site listings, feeds, search engine indexing, sitemaps and generated AI indexes while keeping its direct URL accessible. Not private.
+                         * @example true
+                         */
+                        hidden?: boolean;
+                        /**
+                         * Format: date
+                         * @description Date shown on the post as YYYY-MM-DD. Send null to fall back to the publish date.
+                         * @example 2026-10-01
+                         */
+                        displayDate?: string | null;
+                    };
                 };
             };
         };
@@ -11251,7 +11790,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request body */
+            /** @description Invalid request body, slug or metadata sent for an unsupported content type, or an unknown author ID */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -12549,6 +13088,17 @@ export interface operations {
             /** @description Post or organization not found */
             404: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another request is publishing or updating this post. Retry after the Retry-After seconds. */
+            409: {
+                headers: {
+                    /** @description Seconds to wait before retrying. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18446,6 +18996,11 @@ export interface operations {
                             kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
                             /** @enum {string} */
                             status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
+                            /**
+                             * @description What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed
+                             * @enum {string}
+                             */
+                            state: "idea" | "writing" | "in_review" | "published" | "verified" | "not_moving" | "closed" | "failed";
                             title: string;
                             pullRequestUrl: string | null;
                             /**
@@ -18559,6 +19114,11 @@ export interface operations {
                             kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
                             /** @enum {string} */
                             status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
+                            /**
+                             * @description What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed
+                             * @enum {string}
+                             */
+                            state: "idea" | "writing" | "in_review" | "published" | "verified" | "not_moving" | "closed" | "failed";
                             title: string;
                             pullRequestUrl: string | null;
                             /**
@@ -25479,9 +26039,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -25594,9 +26156,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -25709,9 +26273,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -25822,9 +26388,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -25938,9 +26506,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -26067,9 +26637,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -26189,9 +26761,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -26258,6 +26832,11 @@ export interface operations {
                      * @default false
                      */
                     autoMerge?: boolean;
+                    /**
+                     * @description Replace an entry file the Site's repository already has at the post's path (for example a hand-written apps/blog/blog/<slug>.mdx) with this post. The file keeps its path, extension and any frontmatter keys Notra doesn't manage, and the change always goes through a pull request, even on repositories that publish directly. The job still fails when another Notra post is published to that file. Defaults to false: the job fails, with the reason in error, when a file Notra didn't publish for this post is at the path. After the update the post is linked to the file, so later edits sync to it.
+                     * @default false
+                     */
+                    updateExisting?: boolean;
                 };
             };
         };
@@ -26316,9 +26895,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -26438,9 +27019,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflict */
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
             409: {
                 headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -26560,6 +27143,183 @@ export interface operations {
                 };
             };
             /** @description Authentication service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workspace notification preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        scheduledContentCreation: boolean;
+                        scheduledContentFailed: boolean;
+                        scheduledContentSkipped: boolean;
+                        dailySummary: boolean;
+                        autopilotDrafts: boolean;
+                        autopilotUsage: boolean;
+                    };
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Workspace access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+        };
+    };
+    updateNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedWorkspaceId: string;
+                    changes: {
+                        scheduledContentCreation?: boolean;
+                        scheduledContentFailed?: boolean;
+                        scheduledContentSkipped?: boolean;
+                        dailySummary?: boolean;
+                        autopilotDrafts?: boolean;
+                        autopilotUsage?: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Workspace notification preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        scheduledContentCreation: boolean;
+                        scheduledContentFailed: boolean;
+                        scheduledContentSkipped: boolean;
+                        dailySummary: boolean;
+                        autopilotDrafts: boolean;
+                        autopilotUsage: boolean;
+                    };
+                };
+            };
+            /** @description Invalid notification settings */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Workspace access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Notification service unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -33746,6 +34506,8 @@ export interface operations {
                 from?: string;
                 /** @description Last UTC day to include (YYYY-MM-DD). Defaults to today. Without `from`, the window is the `days` days ending on this day. */
                 to?: string;
+                /** @description Filter by the saved brand sentiment, or use `all` for every rated mention. Defaults to negative. Keep this value unchanged when paging. */
+                sentiment?: "all" | "positive" | "neutral" | "negative";
                 cursor?: string;
             };
             header?: never;
@@ -38835,6 +39597,716 @@ export interface operations {
                 };
             };
             /** @description Rate limit exceeded. This endpoint allows 20 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    queryGeoSearchConsoleAnalytics: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated, grouped in this order. One to four of: query, page, country, device, searchAppearance, date. Defaults to query. searchAppearance only works on its own; to break one appearance down, filter by it instead. */
+                dimensions?: string;
+                /** @description Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries. */
+                type?: "web" | "image" | "video" | "news" | "discover" | "googleNews";
+                /** @description `final` (default) only counts finished days, about three days behind. `all` adds the last days while Google still fills them in; `firstIncompleteDate` says where that starts. */
+                dataState?: "final" | "all";
+                /** @description Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months. */
+                days?: number;
+                /** @description YYYY-MM-DD in Pacific Time, as Search Console counts days. */
+                startDate?: string;
+                /** @description YYYY-MM-DD in Pacific Time, as Search Console counts days. */
+                endDate?: string;
+                /** @description `previous_period` also reads the same number of days right before, `previous_year` the same days 52 weeks earlier, and adds each row's `previous` metrics. Not with the date dimension. */
+                compare?: "none" | "previous_period" | "previous_year";
+                /** @description A JSON array of up to 5 filters that all have to match: `[{"dimension":"page","operator":"contains","expression":"/blog/"}]`. dimension is one of query, page, country, device, searchAppearance; operator one of equals, notEquals, contains, notContains, includingRegex, excludingRegex (regex operators use RE2). country takes ISO 3166-1 alpha-3 codes such as DEU, device takes DESKTOP, MOBILE or TABLET. */
+                filters?: string;
+                /** @description Rows per page, up to 5000 (1000 with compare). Defaults to 100. Google sorts by clicks. */
+                rowLimit?: number;
+                /** @description Zero-based row to start at. Pass the response's `nextStartRow` to read the next page. */
+                startRow?: number | null;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Search performance fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleAnalyticsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoSearchConsoleDecliningPages: {
+        parameters: {
+            query?: {
+                /** @description Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months. */
+                days?: number;
+                /** @description Compare with the same number of days right before (default) or with the same days 52 weeks earlier, which avoids seasonal dips. */
+                compare?: "previous_period" | "previous_year";
+                /** @description Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries. */
+                type?: "web" | "image" | "video" | "news" | "discover" | "googleNews";
+                /** @description Only pages with at least this many clicks in the earlier window. Defaults to 10. */
+                minClicks?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Declining pages fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleDecliningPagesResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoSearchConsoleOpportunities: {
+        parameters: {
+            query?: {
+                /** @description Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months. */
+                days?: number;
+                minPosition?: number;
+                /** @description Positions are averages, so 15 includes 15.9. Defaults to 5 to 15: the bottom of page one and the top of page two. */
+                maxPosition?: number;
+                minImpressions?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ranking opportunities fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleOpportunitiesResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inspectGeoSearchConsoleUrl: {
+        parameters: {
+            query: {
+                /** @description The full URL to inspect. It has to belong to the project's Search Console property. */
+                url: string;
+                /** @description Skip the 12-hour cache and ask Google again. Each fresh call spends the property's daily inspection budget. */
+                fresh?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description URL inspected successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleInspectionResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 20 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getGeoSearchConsoleSitemaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sitemaps fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleSitemapsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoSearchConsoleSites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Properties fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoSearchConsoleSitesResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
             429: {
                 headers: {
                     /** @description Maximum requests allowed in the current window. */

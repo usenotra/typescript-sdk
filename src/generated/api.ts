@@ -555,6 +555,14 @@ export type GetWorkspacesParams = Prettify<NonNullable<operations["getWorkspaces
 /** What `discovery.getWorkspaces()` resolves to. */
 export type GetWorkspacesResult = operations["getWorkspaces"]["responses"][200]["content"]["application/json"];
 
+/** What `discovery.getNotificationSettings()` resolves to. */
+export type GetNotificationSettingsResult = operations["getNotificationSettings"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `discovery.updateNotificationSettings()`. */
+export type UpdateNotificationSettingsParams = Prettify<{ body: operations["updateNotificationSettings"]["requestBody"]["content"]["application/json"] }>;
+/** What `discovery.updateNotificationSettings()` resolves to. */
+export type UpdateNotificationSettingsResult = operations["updateNotificationSettings"]["responses"][200]["content"]["application/json"];
+
 /** What `discovery.getCredits()` resolves to. */
 export type GetCreditsResult = operations["getCredits"]["responses"][200]["content"]["application/json"];
 
@@ -1076,6 +1084,36 @@ export type GetGeoSearchConsoleAiPerformanceParams = Prettify<operations["getGeo
 /** What `geo.getGeoSearchConsoleAiPerformance()` resolves to. */
 export type GetGeoSearchConsoleAiPerformanceResult = operations["getGeoSearchConsoleAiPerformance"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.queryGeoSearchConsoleAnalytics()`. */
+export type QueryGeoSearchConsoleAnalyticsParams = Prettify<operations["queryGeoSearchConsoleAnalytics"]["parameters"]["path"] & NonNullable<operations["queryGeoSearchConsoleAnalytics"]["parameters"]["query"]>>;
+/** What `geo.queryGeoSearchConsoleAnalytics()` resolves to. */
+export type QueryGeoSearchConsoleAnalyticsResult = operations["queryGeoSearchConsoleAnalytics"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoSearchConsoleDecliningPages()`. */
+export type ListGeoSearchConsoleDecliningPagesParams = Prettify<operations["listGeoSearchConsoleDecliningPages"]["parameters"]["path"] & NonNullable<operations["listGeoSearchConsoleDecliningPages"]["parameters"]["query"]>>;
+/** What `geo.listGeoSearchConsoleDecliningPages()` resolves to. */
+export type ListGeoSearchConsoleDecliningPagesResult = operations["listGeoSearchConsoleDecliningPages"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoSearchConsoleOpportunities()`. */
+export type ListGeoSearchConsoleOpportunitiesParams = Prettify<operations["listGeoSearchConsoleOpportunities"]["parameters"]["path"] & NonNullable<operations["listGeoSearchConsoleOpportunities"]["parameters"]["query"]>>;
+/** What `geo.listGeoSearchConsoleOpportunities()` resolves to. */
+export type ListGeoSearchConsoleOpportunitiesResult = operations["listGeoSearchConsoleOpportunities"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.inspectGeoSearchConsoleUrl()`. */
+export type InspectGeoSearchConsoleUrlParams = Prettify<operations["inspectGeoSearchConsoleUrl"]["parameters"]["path"] & operations["inspectGeoSearchConsoleUrl"]["parameters"]["query"]>;
+/** What `geo.inspectGeoSearchConsoleUrl()` resolves to. */
+export type InspectGeoSearchConsoleUrlResult = operations["inspectGeoSearchConsoleUrl"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.getGeoSearchConsoleSitemaps()`. */
+export type GetGeoSearchConsoleSitemapsParams = Prettify<operations["getGeoSearchConsoleSitemaps"]["parameters"]["path"]>;
+/** What `geo.getGeoSearchConsoleSitemaps()` resolves to. */
+export type GetGeoSearchConsoleSitemapsResult = operations["getGeoSearchConsoleSitemaps"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoSearchConsoleSites()`. */
+export type ListGeoSearchConsoleSitesParams = Prettify<operations["listGeoSearchConsoleSites"]["parameters"]["path"]>;
+/** What `geo.listGeoSearchConsoleSites()` resolves to. */
+export type ListGeoSearchConsoleSitesResult = operations["listGeoSearchConsoleSites"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `agent.createAgentSession()`. */
 export type CreateAgentSessionParams = Prettify<{ body: operations["createAgentSession"]["requestBody"]["content"]["application/json"] }>;
 /** What `agent.createAgentSession()` resolves to. */
@@ -1212,6 +1250,8 @@ const OPERATIONS = {
   publishPostToSite: {"method":"POST","path":"/v1/sites/{siteId}/publications","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
   getSitePublication: {"method":"GET","path":"/v1/sites/{siteId}/publications/{postId}","pathParams":["siteId","postId"],"queryParams":[],"body":false,"response":"json"},
   getWorkspaces: {"method":"GET","path":"/v1/me/workspaces","pathParams":[],"queryParams":["includePending"],"body":false,"response":"json"},
+  getNotificationSettings: {"method":"GET","path":"/v1/settings/notifications","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  updateNotificationSettings: {"method":"PATCH","path":"/v1/settings/notifications","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   getCredits: {"method":"GET","path":"/v1/me/credits","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   submitOrganizationFeedback: {"method":"POST","path":"/v1/feedback/{organizationSlug}","pathParams":["organizationSlug"],"queryParams":[],"body":true,"response":"json"},
   listFeedback: {"method":"GET","path":"/v1/feedback","pathParams":[],"queryParams":["status","kind","projectId","limit","page"],"body":false,"response":"json"},
@@ -1274,7 +1314,7 @@ const OPERATIONS = {
   getGeoPromptHistory: {"method":"GET","path":"/v1/projects/{projectId}/geo/prompts/{promptId}/history","pathParams":["projectId","promptId"],"queryParams":["scanId"],"body":false,"response":"json"},
   getGeoSentiment: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoSentimentAnalysis: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment/analysis","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
-  listGeoSentimentEvidence: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment/evidence","pathParams":["projectId"],"queryParams":["days","from","to","cursor"],"body":false,"response":"json"},
+  listGeoSentimentEvidence: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment/evidence","pathParams":["projectId"],"queryParams":["days","from","to","sentiment","cursor"],"body":false,"response":"json"},
   listGeoShelfSources: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf-sources","pathParams":["projectId"],"queryParams":["offset","limit"],"body":false,"response":"json"},
   listCitedSourceScores: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf-sources/scores","pathParams":["projectId"],"queryParams":["days","from","to","class","opportunity","minScore","sort","limit","urlLimit"],"body":false,"response":"json"},
   listGeoShelf: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf","pathParams":["projectId"],"queryParams":["filter","ticket","search","sort","offset","limit"],"body":false,"response":"json"},
@@ -1317,6 +1357,12 @@ const OPERATIONS = {
   getGeoSearchConsole: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console","pathParams":["projectId"],"queryParams":["minPosition","maxPosition"],"body":false,"response":"json"},
   getGeoBingWebmaster: {"method":"GET","path":"/v1/projects/{projectId}/geo/bing-webmaster","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   getGeoSearchConsoleAiPerformance: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/ai-performance","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  queryGeoSearchConsoleAnalytics: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/analytics","pathParams":["projectId"],"queryParams":["dimensions","type","dataState","days","startDate","endDate","compare","filters","rowLimit","startRow"],"body":false,"response":"json"},
+  listGeoSearchConsoleDecliningPages: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/declining-pages","pathParams":["projectId"],"queryParams":["days","compare","type","minClicks","limit"],"body":false,"response":"json"},
+  listGeoSearchConsoleOpportunities: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/opportunities","pathParams":["projectId"],"queryParams":["days","minPosition","maxPosition","minImpressions","limit"],"body":false,"response":"json"},
+  inspectGeoSearchConsoleUrl: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/inspect","pathParams":["projectId"],"queryParams":["url","fresh"],"body":false,"response":"json"},
+  getGeoSearchConsoleSitemaps: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/sitemaps","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  listGeoSearchConsoleSites: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/sites","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   createAgentSession: {"method":"POST","path":"/v2/eve/v1/session","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   sendAgentSessionMessage: {"method":"POST","path":"/v2/eve/v1/session/{sessionId}","pathParams":["sessionId"],"queryParams":[],"body":true,"response":"json"},
   streamAgentSessionEvents: {"method":"GET","path":"/v2/eve/v1/session/{sessionId}/stream","pathParams":["sessionId"],"queryParams":["startIndex","follow","includeTailIndex"],"body":false,"response":"ndjson"},
@@ -1362,6 +1408,24 @@ export class DiscoveryResource {
    */
   getWorkspaces(params?: GetWorkspacesParams, options?: RequestOptions): Promise<GetWorkspacesResult> {
     return this.#transport.call(OPERATIONS.getWorkspaces, params, options) as Promise<GetWorkspacesResult>;
+  }
+
+  /**
+   * Read workspace email notifications, excluding marketing consent
+   *
+   * `GET /v1/settings/notifications`
+   */
+  getNotificationSettings(options?: RequestOptions): Promise<GetNotificationSettingsResult> {
+    return this.#transport.call(OPERATIONS.getNotificationSettings, undefined, options) as Promise<GetNotificationSettingsResult>;
+  }
+
+  /**
+   * Change workspace notifications as an owner using OAuth or an account key
+   *
+   * `PATCH /v1/settings/notifications`
+   */
+  updateNotificationSettings(params: UpdateNotificationSettingsParams, options?: RequestOptions): Promise<UpdateNotificationSettingsResult> {
+    return this.#transport.call(OPERATIONS.updateNotificationSettings, params, options) as Promise<UpdateNotificationSettingsResult>;
   }
 
   /**
@@ -1444,7 +1508,7 @@ export class ContentResource {
   /**
    * Create a post
    *
-   * Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs are only accepted for blog posts and changelogs.
+   * Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs and metadata, such as metadata.displayDate, are only accepted for blog posts and changelogs.
    *
    * `POST /v1/posts`
    */
@@ -2683,7 +2747,7 @@ export class SitesResource {
   /**
    * Publish a post to a Site
    *
-   * Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes.
+   * Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes. When a file Notra didn't publish for this post is already at the post's path, the job fails (status failed, with the reason in error) unless updateExisting is true; then the pull request updates that file in place.
    *
    * `POST /v1/sites/{siteId}/publications`
    */
@@ -3826,6 +3890,72 @@ export class GeoResource {
    */
   getGeoSearchConsoleAiPerformance(params: GetGeoSearchConsoleAiPerformanceParams, options?: RequestOptions): Promise<GetGeoSearchConsoleAiPerformanceResult> {
     return this.#transport.call(OPERATIONS.getGeoSearchConsoleAiPerformance, params, options) as Promise<GetGeoSearchConsoleAiPerformanceResult>;
+  }
+
+  /**
+   * Query Google Search Console performance
+   *
+   * Google Search performance for any mix of dimensions (query, page, country, device, searchAppearance, date), filters, search type (web, image, video, news, discover, googleNews) and window, with an optional comparison against the previous period or year. Pages through results with `startRow`. Use the narrower declining-pages and opportunities routes for those questions. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/analytics`
+   */
+  queryGeoSearchConsoleAnalytics(params: QueryGeoSearchConsoleAnalyticsParams, options?: RequestOptions): Promise<QueryGeoSearchConsoleAnalyticsResult> {
+    return this.#transport.call(OPERATIONS.queryGeoSearchConsoleAnalytics, params, options) as Promise<QueryGeoSearchConsoleAnalyticsResult>;
+  }
+
+  /**
+   * List pages losing Google clicks
+   *
+   * Pages that lost the most Google clicks against the previous period or the same days a year earlier, with impressions and position in both windows and the property's totals. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/declining-pages`
+   */
+  listGeoSearchConsoleDecliningPages(params: ListGeoSearchConsoleDecliningPagesParams, options?: RequestOptions): Promise<ListGeoSearchConsoleDecliningPagesResult> {
+    return this.#transport.call(OPERATIONS.listGeoSearchConsoleDecliningPages, params, options) as Promise<ListGeoSearchConsoleDecliningPagesResult>;
+  }
+
+  /**
+   * List queries close to page one
+   *
+   * Query and page pairs that rank in a position band (5 to 15 by default) with many impressions: the queries a page is close to winning. Reads up to 50,000 pairs by clicks; complete says whether that covered the whole property. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/opportunities`
+   */
+  listGeoSearchConsoleOpportunities(params: ListGeoSearchConsoleOpportunitiesParams, options?: RequestOptions): Promise<ListGeoSearchConsoleOpportunitiesResult> {
+    return this.#transport.call(OPERATIONS.listGeoSearchConsoleOpportunities, params, options) as Promise<ListGeoSearchConsoleOpportunitiesResult>;
+  }
+
+  /**
+   * Inspect a URL in Google's index
+   *
+   * Google's URL Inspection for one URL of the property: whether it is indexed, coverage state, robots.txt and noindex state, fetch result, Google's and the page's canonical, last crawl, sitemaps, referring URLs and rich results, plus a `diagnosis` with the cause and the fix. Answers come from a 12-hour cache unless `fresh=true`. Fresh inspections share a daily budget per property, below Google's 2,000. Read-only: it does not request indexing. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/inspect`
+   */
+  inspectGeoSearchConsoleUrl(params: InspectGeoSearchConsoleUrlParams, options?: RequestOptions): Promise<InspectGeoSearchConsoleUrlResult> {
+    return this.#transport.call(OPERATIONS.inspectGeoSearchConsoleUrl, params, options) as Promise<InspectGeoSearchConsoleUrlResult>;
+  }
+
+  /**
+   * Get sitemap health from Google
+   *
+   * The sitemaps submitted for the property, as Google read them: type, last submitted and downloaded, errors, warnings and URLs listed, with each sitemap's problems in words and one overall status. Read-only; submit and remove sitemaps in Search Console. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/sitemaps`
+   */
+  getGeoSearchConsoleSitemaps(params: GetGeoSearchConsoleSitemapsParams, options?: RequestOptions): Promise<GetGeoSearchConsoleSitemapsResult> {
+    return this.#transport.call(OPERATIONS.getGeoSearchConsoleSitemaps, params, options) as Promise<GetGeoSearchConsoleSitemapsResult>;
+  }
+
+  /**
+   * List Search Console properties
+   *
+   * The Search Console properties the connected Google account can read, with its permission level on each and which one this project uses. Works before a property is picked. Pick or change the property in the dashboard.
+   *
+   * `GET /v1/projects/{projectId}/geo/search-console/sites`
+   */
+  listGeoSearchConsoleSites(params: ListGeoSearchConsoleSitesParams, options?: RequestOptions): Promise<ListGeoSearchConsoleSitesResult> {
+    return this.#transport.call(OPERATIONS.listGeoSearchConsoleSites, params, options) as Promise<ListGeoSearchConsoleSitesResult>;
   }
 }
 
