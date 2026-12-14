@@ -70,6 +70,7 @@
       "./geo": "./src/geo.ts",
       "./classify": "./src/classify.ts",
       "./signatures": "./src/signatures.ts",
+      "./sites": "./src/sites.ts",
       "./package.json": "./package.json"
     }
   },
@@ -274,6 +275,16 @@
       "require": {
         "types": "./dist/commonjs/signatures.d.ts",
         "default": "./dist/commonjs/signatures.js"
+      }
+    },
+    "./sites": {
+      "import": {
+        "types": "./dist/esm/sites.d.ts",
+        "default": "./dist/esm/sites.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/sites.d.ts",
+        "default": "./dist/commonjs/sites.js"
       }
     },
     "./package.json": "./package.json"

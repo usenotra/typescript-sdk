@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`@usenotra/sdk/sites`**: `NotraSiteContent` reads a headless Notra Site's content API (`/_notra/api/v1`) with a publishable `npk_` key: `site()`, `entries()`, `allEntries()`, `entry()`, `tags()`, `authors()` and `sitemap()`, with typed entries, SEO and pagination, and `NotraContentError` for the API's error codes (usenotra/notra headless Sites).
+
 ## 2.2.0
 
 - **Publishing a post to a Site is a job now** (usenotra/notra#3755). `sites.publishPostToSite()` answers `202` with the job (`jobId`, `status`, `error`) instead of `200` with the pull request. `operation`, `branchName`, `path`, `pullRequestNumber` and `pullRequestUrl` are `null` until the job has them, so `PublishPostToSiteResult` types them as nullable. This breaks code that read the pull request from the publish call, on every SDK version: once the API is deployed, 2.1.0 gets the job too, while its types still promise the pull request. Upgrade and wait for the job:
