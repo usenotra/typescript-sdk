@@ -10718,6 +10718,15 @@
                   "type": "string",
                   "description": "Check id of the answer."
                 },
+                "sentiment": {
+                  "type": "string",
+                  "enum": [
+                    "negative",
+                    "positive",
+                    "neutral"
+                  ],
+                  "description": "Saved sentiment toward the brand."
+                },
                 "scanId": {
                   "type": "string",
                   "description": "Scan that captured the answer."
@@ -10760,6 +10769,7 @@
               },
               "required": [
                 "id",
+                "sentiment",
                 "scanId",
                 "promptId",
                 "prompt",
@@ -10771,14 +10781,14 @@
                 "downside"
               ]
             },
-            "description": "Answers that mentioned the brand negatively, newest first, 25 per page. Covers every tracked language, sequences and personas, with one answer per conversation: its first turn that mentions the brand."
+            "description": "Answers matching the selected sentiment, newest first, 25 per page. Only the first brand mention in each conversation counts."
           },
           "nextCursor": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` with the same window to fetch the next page, or `null` on the last page."
+            "description": "Pass as `cursor` with the same window and sentiment, or `null` on the last page."
           },
           "organization": {
             "type": "object",
@@ -10817,7 +10827,7 @@
           "nextCursor",
           "organization"
         ],
-        "description": "A page of answers that mentioned the brand negatively."
+        "description": "A page of brand mentions filtered by sentiment."
       },
       "GeoShelfListResponse": {
         "type": "object",
@@ -13356,7 +13366,15 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "description": "Search Console prompt suggestion id. Use as sourceId with sourceKind search_console when planning a brief."
+                  "description": "Search suggestion id. Use as sourceId with sourceKind search_console for either engine when planning a brief."
+                },
+                "engine": {
+                  "type": "string",
+                  "enum": [
+                    "google",
+                    "bing"
+                  ],
+                  "description": "Source of the query metrics. Older snapshots without an engine are Google gaps."
                 },
                 "prompt": {
                   "type": "string",
@@ -13374,21 +13392,21 @@
                     "number",
                     "null"
                   ],
-                  "description": "Google impressions summed across the queries. Null when no query data is stored."
+                  "description": "Impressions summed across the queries. Null when no query data is stored."
                 },
                 "clicks": {
                   "type": [
                     "number",
                     "null"
                   ],
-                  "description": "Google clicks summed across the queries. Null when no query data is stored."
+                  "description": "Clicks summed across the queries. Null when no query data is stored."
                 },
                 "position": {
                   "type": [
                     "number",
                     "null"
                   ],
-                  "description": "Impression-weighted average Google position across the queries, rounded to one decimal. Null when no query data is stored."
+                  "description": "Impression-weighted average position across the queries, rounded to one decimal. Null when no query data is stored."
                 },
                 "queries": {
                   "type": "array",
@@ -13397,19 +13415,19 @@
                     "properties": {
                       "query": {
                         "type": "string",
-                        "description": "Google search query from Search Console."
+                        "description": "Search query reported by the engine."
                       },
                       "clicks": {
                         "type": "number",
-                        "description": "Google clicks for this query."
+                        "description": "Clicks for this query."
                       },
                       "impressions": {
                         "type": "number",
-                        "description": "Google impressions for this query."
+                        "description": "Impressions for this query."
                       },
                       "position": {
                         "type": "number",
-                        "description": "Average Google position for this query."
+                        "description": "Average position for this query."
                       },
                       "page": {
                         "type": "string",
@@ -13431,7 +13449,7 @@
                       "position"
                     ]
                   },
-                  "description": "Search Console queries the suggestion was derived from."
+                  "description": "Search queries the suggestion was derived from."
                 },
                 "brief": {
                   "type": [
@@ -13619,7 +13637,7 @@
                 "recommendation"
               ]
             },
-            "description": "Pending prompt suggestions from Google Search Console queries. Clicks, impressions and positions are from the Search Console data covering 31 to 3 days before the suggestion was generated, and are not refreshed later."
+            "description": "Pending suggestions from Google Search Console or Bing Webmaster Tools. Metrics are captured at generation time: 31 to 3 days earlier for Google or the latest four reported weeks for Bing."
           },
           "aiSearchGaps": {
             "type": "array",
@@ -18868,6 +18886,1267 @@
           "queries"
         ]
       },
+      "GeoSearchConsoleAnalyticsResponse": {
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          },
+          "comparisonRange": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          },
+          "firstIncompleteDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "With dataState all, days from this date on are still being filled in."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clicks": {
+                  "type": "number"
+                },
+                "impressions": {
+                  "type": "number"
+                },
+                "ctr": {
+                  "type": "number",
+                  "description": "Click-through rate from 0 to 1."
+                },
+                "position": {
+                  "type": "number",
+                  "description": "Average position, weighted by impressions. 0 when unknown."
+                },
+                "keys": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "string"
+                    },
+                    "country": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "searchAppearance": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "One value per requested dimension."
+                },
+                "previous": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "clicks": {
+                      "type": "number"
+                    },
+                    "impressions": {
+                      "type": "number"
+                    },
+                    "ctr": {
+                      "type": "number",
+                      "description": "Click-through rate from 0 to 1."
+                    },
+                    "position": {
+                      "type": "number",
+                      "description": "Average position, weighted by impressions. 0 when unknown."
+                    }
+                  },
+                  "required": [
+                    "clicks",
+                    "impressions",
+                    "ctr",
+                    "position"
+                  ],
+                  "description": "The same keys in the comparison window. Null without compare, or when Google had no row for them then."
+                }
+              },
+              "required": [
+                "clicks",
+                "impressions",
+                "ctr",
+                "position",
+                "keys",
+                "previous"
+              ]
+            }
+          },
+          "nextStartRow": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Pass as startRow for the next page. Null on the last page."
+          },
+          "comparisonComplete": {
+            "type": "boolean",
+            "description": "False when some rows' earlier metrics weren't looked up, because Google was too slow or the earlier window had more matching rows than Notra reads. Those rows have `previous: null` without having been checked. Ask again with a smaller rowLimit or fewer dimensions."
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "siteUrl",
+          "unavailable",
+          "range",
+          "comparisonRange",
+          "firstIncompleteDate",
+          "rows",
+          "nextStartRow",
+          "comparisonComplete",
+          "organization"
+        ]
+      },
+      "GeoSearchConsoleDecliningPagesResponse": {
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          },
+          "comparisonRange": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          },
+          "totals": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "current": {
+                "type": "object",
+                "properties": {
+                  "clicks": {
+                    "type": "number"
+                  },
+                  "impressions": {
+                    "type": "number"
+                  },
+                  "ctr": {
+                    "type": "number",
+                    "description": "Click-through rate from 0 to 1."
+                  },
+                  "position": {
+                    "type": "number",
+                    "description": "Average position, weighted by impressions. 0 when unknown."
+                  }
+                },
+                "required": [
+                  "clicks",
+                  "impressions",
+                  "ctr",
+                  "position"
+                ]
+              },
+              "previous": {
+                "type": "object",
+                "properties": {
+                  "clicks": {
+                    "type": "number"
+                  },
+                  "impressions": {
+                    "type": "number"
+                  },
+                  "ctr": {
+                    "type": "number",
+                    "description": "Click-through rate from 0 to 1."
+                  },
+                  "position": {
+                    "type": "number",
+                    "description": "Average position, weighted by impressions. 0 when unknown."
+                  }
+                },
+                "required": [
+                  "clicks",
+                  "impressions",
+                  "ctr",
+                  "position"
+                ]
+              }
+            },
+            "required": [
+              "current",
+              "previous"
+            ],
+            "description": "The whole property in both windows."
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "False when the current window had too many pages to read in time, so some pages that lost clicks may be missing. Ask again with a shorter window or a higher minClicks."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string"
+                },
+                "current": {
+                  "type": "object",
+                  "properties": {
+                    "clicks": {
+                      "type": "number"
+                    },
+                    "impressions": {
+                      "type": "number"
+                    },
+                    "ctr": {
+                      "type": "number",
+                      "description": "Click-through rate from 0 to 1."
+                    },
+                    "position": {
+                      "type": "number",
+                      "description": "Average position, weighted by impressions. 0 when unknown."
+                    }
+                  },
+                  "required": [
+                    "clicks",
+                    "impressions",
+                    "ctr",
+                    "position"
+                  ]
+                },
+                "previous": {
+                  "type": "object",
+                  "properties": {
+                    "clicks": {
+                      "type": "number"
+                    },
+                    "impressions": {
+                      "type": "number"
+                    },
+                    "ctr": {
+                      "type": "number",
+                      "description": "Click-through rate from 0 to 1."
+                    },
+                    "position": {
+                      "type": "number",
+                      "description": "Average position, weighted by impressions. 0 when unknown."
+                    }
+                  },
+                  "required": [
+                    "clicks",
+                    "impressions",
+                    "ctr",
+                    "position"
+                  ]
+                },
+                "clicksLost": {
+                  "type": "number"
+                },
+                "clicksChange": {
+                  "type": "number",
+                  "description": "Share of clicks lost, from -1 (all) to 0."
+                },
+                "impressionsChange": {
+                  "type": "number",
+                  "description": "Relative change in impressions. Falling impressions mean less demand or lost rankings; steady impressions with fewer clicks point at the snippet or AI answers taking the click."
+                },
+                "positionChange": {
+                  "type": "number",
+                  "description": "Positive when the page ranks lower than before."
+                }
+              },
+              "required": [
+                "page",
+                "current",
+                "previous",
+                "clicksLost",
+                "clicksChange",
+                "impressionsChange",
+                "positionChange"
+              ]
+            }
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "siteUrl",
+          "unavailable",
+          "range",
+          "comparisonRange",
+          "totals",
+          "complete",
+          "pages",
+          "organization"
+        ]
+      },
+      "GeoSearchConsoleOpportunitiesResponse": {
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startDate",
+              "endDate"
+            ]
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "False when the property has more than 50,000 query and page pairs in the window, so pairs past that were not checked. Google returns pairs by clicks, so the unchecked ones get the fewest clicks."
+          },
+          "opportunities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clicks": {
+                  "type": "number"
+                },
+                "impressions": {
+                  "type": "number"
+                },
+                "ctr": {
+                  "type": "number",
+                  "description": "Click-through rate from 0 to 1."
+                },
+                "position": {
+                  "type": "number",
+                  "description": "Average position, weighted by impressions. 0 when unknown."
+                },
+                "query": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "string",
+                  "description": "The page Google ranks for the query."
+                }
+              },
+              "required": [
+                "clicks",
+                "impressions",
+                "ctr",
+                "position",
+                "query",
+                "page"
+              ]
+            }
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "siteUrl",
+          "unavailable",
+          "range",
+          "complete",
+          "opportunities",
+          "organization"
+        ]
+      },
+      "GeoSearchConsoleInspectionResponse": {
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "url": {
+            "type": "string"
+          },
+          "inspectedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "True when the answer comes from the last 12 hours' cache."
+          },
+          "inspection": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "description": "PASS when indexed; FAIL or NEUTRAL (excluded) otherwise."
+              },
+              "coverageState": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Google's words, such as `Crawled - currently not indexed`."
+              },
+              "lastCrawlAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "robotsTxtState": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "indexingState": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pageFetchState": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "googleCanonical": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "userCanonical": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "crawledAs": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sitemaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "referringUrls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Pages Google found linking here. Empty for a page nothing links to."
+              },
+              "inspectionResultLink": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mobileUsability": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "verdict": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "severity"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "issues"
+                ],
+                "description": "Google deprecated this check; usually null."
+              },
+              "amp": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "verdict": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "severity"
+                      ]
+                    }
+                  },
+                  "ampUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "issues",
+                  "ampUrl"
+                ]
+              },
+              "richResults": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "verdict": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "severity": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "severity"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "name",
+                        "issues"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "items"
+                ]
+              },
+              "diagnosis": {
+                "type": "object",
+                "properties": {
+                  "indexed": {
+                    "type": "boolean"
+                  },
+                  "cause": {
+                    "type": "string",
+                    "enum": [
+                      "indexed",
+                      "noindex",
+                      "robots_blocked",
+                      "not_found",
+                      "soft_404",
+                      "server_error",
+                      "redirect",
+                      "access_denied",
+                      "canonical_elsewhere",
+                      "discovered_not_crawled",
+                      "crawled_not_indexed",
+                      "unknown_to_google",
+                      "other"
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "fix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fixInSiteCode": {
+                    "type": "boolean",
+                    "description": "True when the fix is a change to the site (noindex, robots.txt, a 404, redirects, canonicals), not waiting or asking Google."
+                  }
+                },
+                "required": [
+                  "indexed",
+                  "cause",
+                  "summary",
+                  "fix",
+                  "fixInSiteCode"
+                ]
+              }
+            },
+            "required": [
+              "verdict",
+              "coverageState",
+              "lastCrawlAt",
+              "robotsTxtState",
+              "indexingState",
+              "pageFetchState",
+              "googleCanonical",
+              "userCanonical",
+              "crawledAs",
+              "sitemaps",
+              "referringUrls",
+              "inspectionResultLink",
+              "mobileUsability",
+              "amp",
+              "richResults",
+              "diagnosis"
+            ]
+          },
+          "budget": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "used": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "used",
+              "limit"
+            ],
+            "description": "Fresh inspections the API spent today for this property, out of its daily share of Google's 2,000."
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "siteUrl",
+          "unavailable",
+          "url",
+          "inspectedAt",
+          "cached",
+          "inspection",
+          "budget",
+          "organization"
+        ]
+      },
+      "GeoSearchConsoleSitemapsResponse": {
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "health": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "warning",
+                  "error",
+                  "none"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "sitemaps": {
+                    "type": "integer"
+                  },
+                  "withErrors": {
+                    "type": "integer"
+                  },
+                  "withWarnings": {
+                    "type": "integer"
+                  },
+                  "pending": {
+                    "type": "integer"
+                  },
+                  "stale": {
+                    "type": "integer"
+                  },
+                  "submittedUrls": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sitemaps",
+                  "withErrors",
+                  "withWarnings",
+                  "pending",
+                  "stale",
+                  "submittedUrls"
+                ]
+              },
+              "sitemaps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "isIndex": {
+                      "type": "boolean"
+                    },
+                    "isPending": {
+                      "type": "boolean"
+                    },
+                    "lastSubmitted": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lastDownloaded": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "errors": {
+                      "type": "integer"
+                    },
+                    "warnings": {
+                      "type": "integer"
+                    },
+                    "contents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "submitted": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "submitted"
+                        ]
+                      }
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "type",
+                    "isIndex",
+                    "isPending",
+                    "lastSubmitted",
+                    "lastDownloaded",
+                    "errors",
+                    "warnings",
+                    "contents",
+                    "issues"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "status",
+              "summary",
+              "totals",
+              "sitemaps"
+            ]
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "siteUrl",
+          "unavailable",
+          "health",
+          "organization"
+        ]
+      },
+      "GeoSearchConsoleSitesResponse": {
+        "type": "object",
+        "properties": {
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_connected",
+              "reauth_required",
+              "no_property",
+              "data_disabled",
+              null
+            ],
+            "description": "Why there is no data: `not_connected`, `reauth_required` (an owner has to reconnect in the dashboard), `no_property` (no Search Console property picked for this project) or `data_disabled` (the project turned Google Search data off). Null when the data is there."
+          },
+          "selectedSiteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Search Console property read, such as `sc-domain:example.com` or `https://example.com/`."
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "siteUrl": {
+                  "type": "string"
+                },
+                "permissionLevel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "siteOwner, siteFullUser or siteRestrictedUser. Unverified properties are left out."
+                },
+                "selected": {
+                  "type": "boolean",
+                  "description": "Whether this project reads this property."
+                }
+              },
+              "required": [
+                "siteUrl",
+                "permissionLevel",
+                "selected"
+              ]
+            }
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "unavailable",
+          "selectedSiteUrl",
+          "sites",
+          "organization"
+        ]
+      },
       "CreateAgentSessionResponse": {
         "type": "object",
         "properties": {
@@ -20203,7 +21482,7 @@
         ],
         "operationId": "createPost",
         "summary": "Create a post",
-        "description": "Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs are only accepted for blog posts and changelogs.",
+        "description": "Creates a post directly without generation. Omit markdown to create an empty draft you fill in later through the dashboard or PATCH /v1/posts/{postId}. Slugs and metadata, such as metadata.displayDate, are only accepted for blog posts and changelogs.",
         "x-mint": {
           "metadata": {
             "description": "Creates a post directly from your own Markdown, without AI generation. Omit the Markdown to start an empty draft. Slugs work for blog posts and changelogs."
@@ -20254,6 +21533,97 @@
                       "published"
                     ],
                     "default": "draft"
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "properties": {
+                      "coverImage": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2048
+                          },
+                          "alt": {
+                            "type": "string",
+                            "maxLength": 300,
+                            "default": ""
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "description": "Cover image as { url, alt }. url must be an https URL (or a Notra upload path returned by the dashboard). Send null to remove the cover.",
+                        "example": {
+                          "url": "https://cdn.example.com/covers/ship-notes.png",
+                          "alt": "Screenshot of the new editor"
+                        }
+                      },
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "maxItems": 12,
+                        "description": "Replaces all tags. Up to 12 tags; duplicates are dropped case-insensitively, keeping the first spelling. Send [] to clear.",
+                        "example": [
+                          "editor",
+                          "performance"
+                        ]
+                      },
+                      "excerpt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 300,
+                        "description": "Custom summary for post cards and meta descriptions. Send null or an empty string to derive it from the first paragraph again.",
+                        "example": "The editor now opens twice as fast on long posts."
+                      },
+                      "authorIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "maxItems": 5,
+                        "description": "Replaces the credited authors, in display order. Up to 5 IDs from GET /v1/posts/authors. A blog post can also credit a Notra Sites site's own authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. A post that hasn't been published to a site yet accepts any well-formed site:<id> ref; it is checked against the site's blog.json when the post is published there, refs that site doesn't have are left out of the file, and the site's default author is written when none remain. Send [] to clear.",
+                        "example": [
+                          "auth_8f2kq1"
+                        ]
+                      },
+                      "featured": {
+                        "type": "boolean",
+                        "description": "Pin the post to the top of the blog index.",
+                        "example": true
+                      },
+                      "noindex": {
+                        "type": "boolean",
+                        "description": "Ask search engines not to index the post and leave it out of the sitemap.",
+                        "example": false
+                      },
+                      "hidden": {
+                        "type": "boolean",
+                        "description": "Hide the post from hosted site listings, feeds, search engine indexing, sitemaps and generated AI indexes while keeping its direct URL accessible. Not private.",
+                        "example": true
+                      },
+                      "displayDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date",
+                        "description": "Date shown on the post as YYYY-MM-DD. Send null to fall back to the publish date.",
+                        "example": "2026-10-01"
+                      }
+                    },
+                    "description": "Site metadata for blog posts and changelogs, with the same fields and rules as metadata in PATCH /v1/posts/{postId}. Omitted fields keep their defaults: no tags, authors or excerpt, not featured, hidden or noindex, and the publish date as display date. Rejected with 400 for other content types."
                   }
                 },
                 "required": [
@@ -20265,7 +21635,10 @@
                   "title": "Ship notes for week 11",
                   "contentType": "blog_post",
                   "slug": "ship-notes-week-11",
-                  "status": "draft"
+                  "status": "draft",
+                  "metadata": {
+                    "displayDate": "2026-10-01"
+                  }
                 }
               }
             }
@@ -20625,7 +21998,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, slug or metadata sent for an unsupported content type, or an unknown author ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -23084,6 +24457,24 @@
           },
           "404": {
             "description": "Post or organization not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another request is publishing or updating this post. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -34040,6 +35431,20 @@
                               "failed"
                             ]
                           },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "idea",
+                              "writing",
+                              "in_review",
+                              "published",
+                              "verified",
+                              "not_moving",
+                              "closed",
+                              "failed"
+                            ],
+                            "description": "What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed"
+                          },
                           "title": {
                             "type": "string"
                           },
@@ -34070,6 +35475,7 @@
                           "id",
                           "kind",
                           "status",
+                          "state",
                           "title",
                           "pullRequestUrl",
                           "publishAt",
@@ -34255,6 +35661,20 @@
                             "failed"
                           ]
                         },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "idea",
+                            "writing",
+                            "in_review",
+                            "published",
+                            "verified",
+                            "not_moving",
+                            "closed",
+                            "failed"
+                          ],
+                          "description": "What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed"
+                        },
                         "title": {
                           "type": "string"
                         },
@@ -34385,6 +35805,7 @@
                         "id",
                         "kind",
                         "status",
+                        "state",
                         "title",
                         "pullRequestUrl",
                         "publishAt",
@@ -47347,7 +48768,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -47500,7 +48929,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -47641,7 +49078,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -47792,7 +49237,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -47946,7 +49399,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -48129,7 +49590,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -48290,7 +49759,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -48349,7 +49826,7 @@
         ],
         "operationId": "publishPostToSite",
         "summary": "Publish a post to a Site",
-        "description": "Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes.",
+        "description": "Queues a job that opens a pull request adding a blog post or changelog to the Site's repository, with its images and frontmatter, or updates the post's open pull request, and returns the job right away. Poll GET /v1/sites/{siteId}/publications/{postId} until status is succeeded or failed; a failed job says why in error. Calling it again while the job is queued or running returns the same job, and a post with an open pull request keeps that pull request: retries update it and never open a second one. The Site goes live with the post once the pull request is merged, even when the repository publishes directly from the dashboard. A person merges it unless autoMerge is true; then Notra merges it once every guard passes. When a file Notra didn't publish for this post is already at the post's path, the job fails (status failed, with the reason in error) unless updateExisting is true; then the pull request updates that file in place.",
         "x-mint": {
           "metadata": {
             "description": "Queues a job that opens or updates the pull request adding a blog post or changelog to a Notra Site's repository. The post goes live once it is merged."
@@ -48388,6 +49865,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Merge the pull request without a person once it is safe: every check passed, the Site preview of the commit built, the pull request changes only the post and its images, nobody commented or requested changes, and the workspace is under its daily auto-merge limit. Otherwise it stays open and the workspace is emailed. Defaults to false: a person merges it. Set true only when the user asked to publish without review."
+                  },
+                  "updateExisting": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Replace an entry file the Site's repository already has at the post's path (for example a hand-written apps/blog/blog/<slug>.mdx) with this post. The file keeps its path, extension and any frontmatter keys Notra doesn't manage, and the change always goes through a pull request, even on repositories that publish directly. The job still fails when another Notra post is published to that file. Defaults to false: the job fails, with the reason in error, when a file Notra didn't publish for this post is at the path. After the update the post is linked to the file, so later edits sync to it."
                   }
                 },
                 "required": [
@@ -48459,7 +49941,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -48620,7 +50110,15 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Only set when another request holds the post.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -48789,6 +50287,315 @@
           },
           "503": {
             "description": "Authentication service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings/notifications": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "getNotificationSettings",
+        "summary": "Read workspace email notifications, excluding marketing consent",
+        "x-mint": {
+          "metadata": {
+            "description": "Read the selected workspace's notification settings for scheduled content, Autopilot emails and daily GEO summaries with the Notra API."
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace notification preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scheduledContentCreation": {
+                      "type": "boolean"
+                    },
+                    "scheduledContentFailed": {
+                      "type": "boolean"
+                    },
+                    "scheduledContentSkipped": {
+                      "type": "boolean"
+                    },
+                    "dailySummary": {
+                      "type": "boolean"
+                    },
+                    "autopilotDrafts": {
+                      "type": "boolean"
+                    },
+                    "autopilotUsage": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "scheduledContentCreation",
+                    "scheduledContentFailed",
+                    "scheduledContentSkipped",
+                    "dailySummary",
+                    "autopilotDrafts",
+                    "autopilotUsage"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "updateNotificationSettings",
+        "summary": "Change workspace notifications as an owner using OAuth or an account key",
+        "x-mint": {
+          "metadata": {
+            "description": "Change specific workspace email notifications as a Notra owner using OAuth or an account key, without changing personal marketing consent."
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedWorkspaceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "changes": {
+                    "type": "object",
+                    "properties": {
+                      "scheduledContentCreation": {
+                        "type": "boolean"
+                      },
+                      "scheduledContentFailed": {
+                        "type": "boolean"
+                      },
+                      "scheduledContentSkipped": {
+                        "type": "boolean"
+                      },
+                      "dailySummary": {
+                        "type": "boolean"
+                      },
+                      "autopilotDrafts": {
+                        "type": "boolean"
+                      },
+                      "autopilotUsage": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "expectedWorkspaceId",
+                  "changes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace notification preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scheduledContentCreation": {
+                      "type": "boolean"
+                    },
+                    "scheduledContentFailed": {
+                      "type": "boolean"
+                    },
+                    "scheduledContentSkipped": {
+                      "type": "boolean"
+                    },
+                    "dailySummary": {
+                      "type": "boolean"
+                    },
+                    "autopilotDrafts": {
+                      "type": "boolean"
+                    },
+                    "autopilotUsage": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "scheduledContentCreation",
+                    "scheduledContentFailed",
+                    "scheduledContentSkipped",
+                    "dailySummary",
+                    "autopilotDrafts",
+                    "autopilotUsage"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid notification settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Active subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 16 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Notification service unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -59477,7 +61284,7 @@
         "summary": "List answers used as sentiment evidence",
         "x-mint": {
           "metadata": {
-            "description": "Lists answers that mentioned your brand negatively, newest first, 25 per page with cursor pagination. Covers tracked languages, sequences and personas."
+            "description": "Lists all rated brand mentions or filters by negative (default), positive or neutral sentiment. Returns 25 per page, newest first, with prompt and provider."
           }
         },
         "parameters": [
@@ -59526,6 +61333,22 @@
             "required": false,
             "description": "Last UTC day to include (YYYY-MM-DD). Defaults to today. Without `from`, the window is the `days` days ending on this day.",
             "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "positive",
+                "neutral",
+                "negative"
+              ],
+              "description": "Filter by the saved brand sentiment, or use `all` for every rated mention. Defaults to negative. Keep this value unchanged when paging."
+            },
+            "required": false,
+            "description": "Filter by the saved brand sentiment, or use `all` for every rated mention. Defaults to negative. Keep this value unchanged when paging.",
+            "name": "sentiment",
             "in": "query"
           },
           {
@@ -67561,6 +69384,1233 @@
           },
           "429": {
             "description": "Rate limit exceeded. This endpoint allows 20 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/analytics": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "queryGeoSearchConsoleAnalytics",
+        "summary": "Query Google Search Console performance",
+        "description": "Google Search performance for any mix of dimensions (query, page, country, device, searchAppearance, date), filters, search type (web, image, video, news, discover, googleNews) and window, with an optional comparison against the previous period or year. Pages through results with `startRow`. Use the narrower declining-pages and opportunities routes for those questions. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.",
+        "x-mint": {
+          "metadata": {
+            "description": "Queries Google Search Console live by query, page, country, device, appearance or date, with filters, search types and a previous-period or year comparison."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "default": "query",
+              "description": "Comma-separated, grouped in this order. One to four of: query, page, country, device, searchAppearance, date. Defaults to query. searchAppearance only works on its own; to break one appearance down, filter by it instead.",
+              "example": "query,page"
+            },
+            "required": false,
+            "description": "Comma-separated, grouped in this order. One to four of: query, page, country, device, searchAppearance, date. Defaults to query. searchAppearance only works on its own; to break one appearance down, filter by it instead.",
+            "name": "dimensions",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "image",
+                "video",
+                "news",
+                "discover",
+                "googleNews"
+              ],
+              "default": "web",
+              "description": "Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries."
+            },
+            "required": false,
+            "description": "Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries.",
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "final",
+                "all"
+              ],
+              "default": "final",
+              "description": "`final` (default) only counts finished days, about three days behind. `all` adds the last days while Google still fills them in; `firstIncompleteDate` says where that starts."
+            },
+            "required": false,
+            "description": "`final` (default) only counts finished days, about three days behind. `all` adds the last days while Google still fills them in; `firstIncompleteDate` says where that starts.",
+            "name": "dataState",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 480,
+              "default": 28,
+              "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months."
+            },
+            "required": false,
+            "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months.",
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "YYYY-MM-DD in Pacific Time, as Search Console counts days."
+            },
+            "required": false,
+            "description": "YYYY-MM-DD in Pacific Time, as Search Console counts days.",
+            "name": "startDate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "YYYY-MM-DD in Pacific Time, as Search Console counts days."
+            },
+            "required": false,
+            "description": "YYYY-MM-DD in Pacific Time, as Search Console counts days.",
+            "name": "endDate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "previous_period",
+                "previous_year"
+              ],
+              "default": "none",
+              "description": "`previous_period` also reads the same number of days right before, `previous_year` the same days 52 weeks earlier, and adds each row's `previous` metrics. Not with the date dimension."
+            },
+            "required": false,
+            "description": "`previous_period` also reads the same number of days right before, `previous_year` the same days 52 weeks earlier, and adds each row's `previous` metrics. Not with the date dimension.",
+            "name": "compare",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "A JSON array of up to 5 filters that all have to match: `[{\"dimension\":\"page\",\"operator\":\"contains\",\"expression\":\"/blog/\"}]`. dimension is one of query, page, country, device, searchAppearance; operator one of equals, notEquals, contains, notContains, includingRegex, excludingRegex (regex operators use RE2). country takes ISO 3166-1 alpha-3 codes such as DEU, device takes DESKTOP, MOBILE or TABLET.",
+              "example": "[{\"dimension\":\"country\",\"operator\":\"equals\",\"expression\":\"DEU\"}]"
+            },
+            "required": false,
+            "description": "A JSON array of up to 5 filters that all have to match: `[{\"dimension\":\"page\",\"operator\":\"contains\",\"expression\":\"/blog/\"}]`. dimension is one of query, page, country, device, searchAppearance; operator one of equals, notEquals, contains, notContains, includingRegex, excludingRegex (regex operators use RE2). country takes ISO 3166-1 alpha-3 codes such as DEU, device takes DESKTOP, MOBILE or TABLET.",
+            "name": "filters",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 100,
+              "description": "Rows per page, up to 5000 (1000 with compare). Defaults to 100. Google sorts by clicks."
+            },
+            "required": false,
+            "description": "Rows per page, up to 5000 (1000 with compare). Defaults to 100. Google sorts by clicks.",
+            "name": "rowLimit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "description": "Zero-based row to start at. Pass the response's `nextStartRow` to read the next page."
+            },
+            "required": false,
+            "description": "Zero-based row to start at. Pass the response's `nextStartRow` to read the next page.",
+            "name": "startRow",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search performance fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleAnalyticsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/declining-pages": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "listGeoSearchConsoleDecliningPages",
+        "summary": "List pages losing Google clicks",
+        "description": "Pages that lost the most Google clicks against the previous period or the same days a year earlier, with impressions and position in both windows and the property's totals. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.",
+        "x-mint": {
+          "metadata": {
+            "description": "Lists the pages that lost the most Google clicks against the previous period or year, with impressions and position in both windows and property totals."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 28,
+              "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months."
+            },
+            "required": false,
+            "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months.",
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "previous_period",
+                "previous_year"
+              ],
+              "default": "previous_period",
+              "description": "Compare with the same number of days right before (default) or with the same days 52 weeks earlier, which avoids seasonal dips."
+            },
+            "required": false,
+            "description": "Compare with the same number of days right before (default) or with the same days 52 weeks earlier, which avoids seasonal dips.",
+            "name": "compare",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "web",
+                "image",
+                "video",
+                "news",
+                "discover",
+                "googleNews"
+              ],
+              "default": "web",
+              "description": "Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries."
+            },
+            "required": false,
+            "description": "Which Google surface: `web` (the All tab, the default), `image`, `video`, `news` (the News tab), `discover` or `googleNews` (news.google.com and the app). Discover and Google News have no queries.",
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 10,
+              "description": "Only pages with at least this many clicks in the earlier window. Defaults to 10."
+            },
+            "required": false,
+            "description": "Only pages with at least this many clicks in the earlier window. Defaults to 10.",
+            "name": "minClicks",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Declining pages fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleDecliningPagesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/opportunities": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "listGeoSearchConsoleOpportunities",
+        "summary": "List queries close to page one",
+        "description": "Query and page pairs that rank in a position band (5 to 15 by default) with many impressions: the queries a page is close to winning. Reads up to 50,000 pairs by clicks; complete says whether that covered the whole property. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.",
+        "x-mint": {
+          "metadata": {
+            "description": "Lists queries a page ranks for at positions 5 to 15 with many impressions, the searches closest to page one and worth improving the page for first."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 28,
+              "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months."
+            },
+            "required": false,
+            "description": "Days to read, ending at the latest available day. Defaults to 28. Ignored when startDate and endDate are set. Search Console keeps 16 months.",
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 5
+            },
+            "required": false,
+            "name": "minPosition",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 15,
+              "description": "Positions are averages, so 15 includes 15.9. Defaults to 5 to 15: the bottom of page one and the top of page two."
+            },
+            "required": false,
+            "description": "Positions are averages, so 15 includes 15.9. Defaults to 5 to 15: the bottom of page one and the top of page two.",
+            "name": "maxPosition",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 100
+            },
+            "required": false,
+            "name": "minImpressions",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranking opportunities fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleOpportunitiesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/inspect": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "inspectGeoSearchConsoleUrl",
+        "summary": "Inspect a URL in Google's index",
+        "description": "Google's URL Inspection for one URL of the property: whether it is indexed, coverage state, robots.txt and noindex state, fetch result, Google's and the page's canonical, last crawl, sitemaps, referring URLs and rich results, plus a `diagnosis` with the cause and the fix. Answers come from a 12-hour cache unless `fresh=true`. Fresh inspections share a daily budget per property, below Google's 2,000. Read-only: it does not request indexing. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.",
+        "x-mint": {
+          "metadata": {
+            "description": "Inspects one URL in Google's index: indexed or not, coverage, noindex, robots.txt, fetch errors and canonicals, with the cause and fix. Cached for 12 hours."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "description": "The full URL to inspect. It has to belong to the project's Search Console property.",
+              "example": "https://example.com/blog/launch"
+            },
+            "required": true,
+            "description": "The full URL to inspect. It has to belong to the project's Search Console property.",
+            "name": "url",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false",
+              "description": "Skip the 12-hour cache and ask Google again. Each fresh call spends the property's daily inspection budget."
+            },
+            "required": false,
+            "description": "Skip the 12-hour cache and ask Google again. Each fresh call spends the property's daily inspection budget.",
+            "name": "fresh",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "URL inspected successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleInspectionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 20 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/sitemaps": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "getGeoSearchConsoleSitemaps",
+        "summary": "Get sitemap health from Google",
+        "description": "The sitemaps submitted for the property, as Google read them: type, last submitted and downloaded, errors, warnings and URLs listed, with each sitemap's problems in words and one overall status. Read-only; submit and remove sitemaps in Search Console. Each call asks Google live with the workspace's own Search Console connection. When there is nothing to read, `unavailable` says why (not connected, reconnect needed, no property picked, Google Search data off) instead of an error.",
+        "x-mint": {
+          "metadata": {
+            "description": "Returns the property's sitemaps as Google read them, with errors, warnings, URLs listed and last download, each sitemap's problems and one overall status."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sitemaps fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleSitemapsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/search-console/sites": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "listGeoSearchConsoleSites",
+        "summary": "List Search Console properties",
+        "description": "The Search Console properties the connected Google account can read, with its permission level on each and which one this project uses. Works before a property is picked. Pick or change the property in the dashboard.",
+        "x-mint": {
+          "metadata": {
+            "description": "Lists the Search Console properties the connected Google account can read, with its permission level on each and the one this GEO project reads data from."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Properties fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoSearchConsoleSitesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization.",
             "headers": {
               "RateLimit-Limit": {
                 "description": "Maximum requests allowed in the current window.",
