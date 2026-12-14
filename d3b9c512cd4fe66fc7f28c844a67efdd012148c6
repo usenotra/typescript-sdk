@@ -1,0 +1,9 @@
+docs/tracking/README.md
+  ai_agent 433
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "d3b9c512cd4fe66fc7f28c844a67efdd012148c6",
+  "prompts": {}
+}
