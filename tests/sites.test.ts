@@ -104,3 +104,44 @@ test("a Free workspace's 402 is a typed payment_required error", async () => {
   expect(code === "payment_required").toBe(true);
   expect((error as NotraContentError).status).toBe(402);
 });
+
+test("with etags on, an unchanged response is revalidated and comes back as a 304", async () => {
+  const calls: Array<string | null> = [];
+  const replies = [
+    json({ entries: [{ slug: "a" }], pagination: pagination(1, null) }, 200, { etag: '"v1"' }),
+    new Response(null, { status: 304, headers: { etag: '"v1"' } }),
+    json({ entries: [{ slug: "b" }], pagination: pagination(1, null) }, 200, { etag: '"v2"' }),
+    json({ error: { code: "rate_limited", message: "Too many requests." } }, 429, { "retry-after": "60" }),
+  ];
+  const sites = new NotraSiteContent({
+    site: "https://acme.notra.site",
+    key: KEY,
+    etags: true,
+    fetch: async (_input, init = {}) => {
+      calls.push(new Headers(init.headers).get("if-none-match"));
+      const reply = replies.shift();
+      if (!reply) {
+        throw new Error("No reply left");
+      }
+      return reply;
+    },
+  });
+  const first = await sites.entries("blog");
+  expect(first.entries[0]?.slug).toBe("a");
+  first.entries.length = 0;
+  expect((await sites.entries("blog")).entries[0]?.slug).toBe("a");
+  expect((await sites.entries("blog")).entries[0]?.slug).toBe("b");
+  const limited = await sites.entries("blog").catch((error: unknown) => error);
+  expect((limited as NotraContentError).code).toBe("rate_limited");
+  expect(calls).toEqual([null, '"v1"', '"v1"', '"v2"']);
+});
+
+test("without etags, no request is conditional", async () => {
+  const { sites, calls } = content([
+    json({ site: { name: "Acme" } }, 200, { etag: '"v1"' }),
+    json({ site: { name: "Acme" } }, 200, { etag: '"v1"' }),
+  ]);
+  await sites.site();
+  await sites.site();
+  expect(calls.map((call) => new Headers(call.init.headers).get("if-none-match"))).toEqual([null, null]);
+});
