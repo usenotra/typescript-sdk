@@ -14,6 +14,7 @@ import type {
 } from "./types.js";
 
 const VERSION_PATH = "/_notra/api/v1";
+const ETAG_CACHE_LIMIT = 100;
 
 /**
  * Reads a headless Notra Site's published content with a publishable key.
@@ -24,6 +25,7 @@ export class NotraSiteContent {
   readonly #key: string;
   readonly #fetch: (input: string, init?: RequestInit) => Promise<Response>;
   readonly #init: RequestInit | undefined;
+  readonly #etags: Map<string, { etag: string; text: string }> | null;
 
   constructor(options: SiteContentOptions) {
     const site = new URL(options.site);
@@ -40,6 +42,7 @@ export class NotraSiteContent {
     this.#key = options.key;
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
     this.#init = options.init;
+    this.#etags = options.etags ? new Map() : null;
   }
 
   /** The site's name, languages, sections and live deployment. */
@@ -119,14 +122,24 @@ export class NotraSiteContent {
       }
     }
     const search = params.size > 0 ? `?${params}` : "";
+    const url = `${this.#base}${path}${search}`;
+    const kept = this.#etags?.get(url);
     const headers = new Headers(this.#init?.headers);
     headers.set("Authorization", `Bearer ${this.#key}`);
     headers.set("Accept", "application/json");
-    const response = await this.#fetch(`${this.#base}${path}${search}`, {
+    if (kept) {
+      headers.set("If-None-Match", kept.etag);
+    }
+    const response = await this.#fetch(url, {
       ...this.#init,
       method: "GET",
       headers: Object.fromEntries(headers),
     });
+    // Only JSON objects are kept, so the stored text always parses.
+    if (kept && response.status === 304) {
+      this.#keep(url, kept);
+      return JSON.parse(kept.text) as T;
+    }
     const text = await response.text();
     let body: unknown = text;
     try {
@@ -138,6 +151,25 @@ export class NotraSiteContent {
     if (!response.ok || typeof body !== "object" || body === null) {
       throw new NotraContentError(response.status, body, response.headers);
     }
+    const etag = response.headers.get("etag");
+    if (this.#etags && etag) {
+      this.#keep(url, { etag, text });
+    }
     return body as T;
+  }
+
+  #keep(url: string, kept: { etag: string; text: string }) {
+    const etags = this.#etags;
+    if (!etags) {
+      return;
+    }
+    etags.delete(url);
+    etags.set(url, kept);
+    if (etags.size > ETAG_CACHE_LIMIT) {
+      const oldest = etags.keys().next().value;
+      if (oldest !== undefined) {
+        etags.delete(oldest);
+      }
+    }
   }
 }

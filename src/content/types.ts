@@ -130,6 +130,13 @@ export interface SiteContentOptions {
   fetch?: ((input: string, init?: RequestInit) => Promise<Response>) | undefined;
   /** Extra `fetch` options for every request, such as `{ next: { revalidate: 60 } }`. */
   init?: RequestInit | undefined;
+  /**
+   * Revalidate with ETags: keeps the last response of up to 100 URLs in memory
+   * and sends `If-None-Match`, so unchanged content comes back as a `304`
+   * without a body. Leave it off when your framework's `fetch` already caches
+   * responses, like Next.js with `next: { revalidate }`.
+   */
+  etags?: boolean | undefined;
 }
 
 export interface SiteContentListOptions {

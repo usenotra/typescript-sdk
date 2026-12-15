@@ -152,7 +152,7 @@ const { entries, pagination } = await site.entries("blog", { limit: 20, tag: "pr
 const post = await site.entry("blog", "2026/launch"); // null when there's no such post
 ```
 
-`site()`, `tags()`, `authors()` and `sitemap()` read the rest, and `allEntries()` follows the pages. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …) and `retryAfter`. See [Headless sites](https://docs.usenotra.com/sites/headless).
+`site()`, `tags()`, `authors()` and `sitemap()` read the rest, and `allEntries()` follows the pages. Pass `etags: true` to revalidate repeated reads with `If-None-Match`, so unchanged content comes back as a `304` without a body. Leave it off when your framework's `fetch` already caches, like Next.js with `next: { revalidate }`. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …) and `retryAfter`. See [Headless sites](https://docs.usenotra.com/sites/headless).
 
 ## AI traffic
 
