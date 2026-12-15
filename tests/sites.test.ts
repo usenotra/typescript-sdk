@@ -118,6 +118,12 @@ test("refuses a secret API key or a non-http site", () => {
   expect(() => new NotraSiteContent({ site: "ftp://acme.notra.site", key: KEY })).toThrow(TypeError);
 });
 
+test("names a missing key instead of crashing on it", () => {
+  const key = undefined as unknown as string;
+  expect(() => new NotraSiteContent({ site: "https://acme.notra.site", key })).toThrow("key is missing");
+  expect(() => new NotraSiteContent({ site: "https://acme.notra.site", key: "" })).toThrow("key is missing");
+});
+
 test("a Free workspace's 402 is a typed payment_required error", async () => {
   const { sites } = content([
     json({ error: { code: "payment_required", message: "Headless sites are part of Notra's paid plans." } }, 402),
