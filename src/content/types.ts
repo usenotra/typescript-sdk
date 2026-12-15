@@ -110,6 +110,7 @@ export type SiteContentErrorCode =
   | "missing_key"
   | "invalid_key"
   | "headless_disabled"
+  | "payment_required"
   | "not_found"
   | "invalid_request"
   | "method_not_allowed"
