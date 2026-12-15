@@ -18,6 +18,7 @@ jobs:
   verify:
     name: Verify package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       publish: ${{ steps.version.outputs.publish }}
     steps:
@@ -78,6 +79,7 @@ jobs:
     needs: verify
     if: needs.verify.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: npm
     permissions:
       contents: read

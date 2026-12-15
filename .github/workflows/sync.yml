@@ -18,6 +18,7 @@ jobs:
   # token. Its outputs are the four public pin values.
   pins:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Holds NOTRA_REPO_TOKEN; restrict this environment to the main branch so a
     # pushed branch with an edited workflow can't read it.
     environment: notra-source
@@ -55,6 +56,7 @@ jobs:
   sync:
     needs: pins
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
