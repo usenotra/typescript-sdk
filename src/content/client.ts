@@ -30,6 +30,9 @@ export class NotraSiteContent {
     if (site.protocol !== "https:" && site.protocol !== "http:") {
       throw new TypeError("site must be an http(s) address");
     }
+    if (!options.key) {
+      throw new TypeError("key is missing: pass the site's publishable npk_ key, for example from process.env.NOTRA_CONTENT_KEY");
+    }
     if (!options.key.startsWith("npk_")) {
       throw new TypeError("key must be a publishable npk_ key from the site's Headless settings");
     }
