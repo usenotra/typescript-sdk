@@ -11465,6 +11465,8 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
                         }[];
@@ -11784,6 +11786,8 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
                         };
@@ -12170,6 +12174,8 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
                         } | null;
@@ -12583,6 +12589,8 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
                         };

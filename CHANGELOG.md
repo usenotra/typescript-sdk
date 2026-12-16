@@ -2,6 +2,7 @@
 
 ## 2.5.0
 
+- **Posts**: List, get, create and update responses include `publishedAt`, the ISO 8601 timestamp when the post was first published in Notra, or `null` for drafts.
 - **`@usenotra/sdk/sites`**: `NotraSiteContent` reads a headless Notra Site's content API (`/_notra/api/v1`) with a publishable `npk_` key: `site()`, `entries()`, `allEntries()`, `entry()`, `tags()`, `authors()` and `sitemap()`, with typed entries, SEO and pagination, and `NotraContentError` for the API's error codes (usenotra/notra headless Sites).
 - **`@usenotra/sdk/sites`**: `SiteContentErrorCode` includes `payment_required`, which the content API answers (402) when the site's workspace is on the Free plan.
 - **`@usenotra/sdk/sites`**: `NotraSiteContent` says "key is missing" when the key is empty or undefined, for example an unset `NOTRA_CONTENT_KEY`, instead of failing on `startsWith`.
