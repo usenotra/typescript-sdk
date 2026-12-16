@@ -70,8 +70,9 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
       options.onError?.(error);
       return undefined;
     }
-    // A page only goes to the agent as Markdown when Notra has it; otherwise your frontend answers.
-    if (!(file || (upstream.status === 200 && isMarkdown(upstream)))) {
+    // Only Notra's Markdown and text reach the agent, never one of its HTML pages, like a 404 with
+    // the hosted theme's scripts, on your origin. Otherwise your frontend answers.
+    if (!(file ? isAgentText(upstream) : upstream.status === 200 && isMarkdown(upstream))) {
       await upstream.body?.cancel();
       return undefined;
     }
@@ -97,6 +98,14 @@ function wantsMarkdown(request: Request): boolean {
 
 function isMarkdown(response: Response): boolean {
   return (response.headers.get("content-type") ?? "").toLowerCase().startsWith("text/markdown");
+}
+
+function isAgentText(response: Response): boolean {
+  if (response.status === 304 || (response.status >= 300 && response.status < 400 && response.headers.has("location"))) {
+    return true;
+  }
+  const type = (response.headers.get("content-type") ?? "").toLowerCase();
+  return type.startsWith("text/markdown") || type.startsWith("text/plain");
 }
 
 function passThrough(upstream: Response, siteOrigin: string): Response {
