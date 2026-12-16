@@ -15,6 +15,7 @@ import type {
 
 const VERSION_PATH = "/_notra/api/v1";
 const ETAG_CACHE_LIMIT = 100;
+const LOCALE_SEGMENT = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 
 function decodeSegment(segment: string): string | null {
   try {
@@ -116,7 +117,8 @@ export class NotraSiteContent {
       return null;
     }
     const [first, ...rest] = segments as string[];
-    if (rest.length > 0) {
+    // Only a segment shaped like a language (`de`, `pt-BR`) can be a translation, so `2026/launch` needs no `/site`.
+    if (rest.length > 0 && first !== undefined && LOCALE_SEGMENT.test(first)) {
       const { sections } = await this.site();
       const translation = sections.find(
         (section) => section.area === area && !section.default && section.locale.toLowerCase() === first?.toLowerCase()

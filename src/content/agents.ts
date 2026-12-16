@@ -48,13 +48,15 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
       }
     }
     // Notra skips its redirect to your frontend for requests your frontend forwards.
-    headers.set("x-forwarded-host", frontendHost ?? request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ?? url.host);
+    // A visitor's own X-Forwarded-Host could make Notra redirect, so only `frontend` overrides the host.
+    headers.set("x-forwarded-host", frontendHost ?? url.host);
     let body: string | undefined;
     if (request.method === "QUERY") {
-      body = await request.text();
-      if (new TextEncoder().encode(body).length > QUERY_BODY_LIMIT) {
+      const read = await readLimited(request, QUERY_BODY_LIMIT);
+      if (!read) {
         return new Response("Search query too large", { status: 413 });
       }
+      body = new TextDecoder().decode(read);
       headers.set("content-type", request.headers.get("content-type") ?? "text/plain");
     }
     let upstream: Response;
@@ -78,6 +80,25 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
     }
     return passThrough(upstream, site.origin);
   };
+}
+
+async function readLimited(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  const bytes = new Uint8Array(limit);
+  let size = 0;
+  const reader = request.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    if (size + value.byteLength > limit) {
+      await reader.cancel();
+      return null;
+    }
+    bytes.set(value, size);
+    size += value.byteLength;
+  }
+  return bytes.slice(0, size);
 }
 
 function isAgentFile(pathname: string, section: string): boolean {

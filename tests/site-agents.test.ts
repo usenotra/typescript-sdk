@@ -134,3 +134,25 @@ test("agent files keep Notra's Markdown errors, plain text and redirects", async
   expect(redirect?.status).toBe(308);
   expect(redirect?.headers.get("location")).toBe("/blog/llms.txt");
 });
+
+test("a visitor's X-Forwarded-Host never reaches Notra, and an endless QUERY body stops at the cap", async () => {
+  const { handle, calls } = proxy(() => markdown());
+  await handle(page("/blog/llms.txt", { "x-forwarded-host": "evil.example" }));
+  expect(new Headers(calls[0]?.init.headers).get("x-forwarded-host")).toBe("www.acme.com");
+  let pulled = 0;
+  let cancelled = false;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled += 1;
+      controller.enqueue(new Uint8Array(4096));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const huge = await handle(new Request("https://www.acme.com/blog/.well-known/search", { method: "QUERY", body: endless, duplex: "half" } as RequestInit));
+  expect(huge?.status).toBe(413);
+  expect(cancelled).toBe(true);
+  expect(pulled).toBeLessThan(10);
+  expect(calls).toHaveLength(1);
+});
