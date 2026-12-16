@@ -1,0 +1,148 @@
+/** Hand-written types of the Notra Sites content API (`/_notra/api/v1` on a site). */
+
+export type SiteContentArea = "blog" | "changelog";
+
+export interface SiteContentAuthor {
+  /** The author's id in blog.json, or null for an inline byline without one. */
+  id: string | null;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  /** Absolute URL of the avatar. */
+  avatarUrl: string | null;
+  url: string | null;
+  links: string[];
+}
+
+export interface SiteContentTag {
+  name: string;
+  slug: string;
+}
+
+export interface SiteContentImage {
+  /** Absolute URL. */
+  url: string;
+  alt: string | null;
+}
+
+export interface SiteContentEntrySummary {
+  area: SiteContentArea;
+  /** Language tag of this version, like `en` or `pt-BR`. */
+  locale: string;
+  /** The file path below blog/ or changelog/ without the extension. May contain `/`. */
+  slug: string;
+  /** Canonical URL: on the frontend address when one is set, else on the hosted site. */
+  url: string;
+  title: string;
+  description: string | null;
+  excerpt: string | null;
+  publishedAt: string;
+  updatedAt: string | null;
+  /** Changelog version, when set. */
+  version: string | null;
+  authors: SiteContentAuthor[];
+  tags: SiteContentTag[];
+  image: SiteContentImage | null;
+  featured: boolean;
+  hidden: boolean;
+  noindex: boolean;
+  readingTimeMinutes: number;
+}
+
+export interface SiteContentEntry extends SiteContentEntrySummary {
+  /** The rendered body, with absolute asset URLs and no scripts or styles. */
+  html: string;
+  markdown: string;
+  headings: Array<{ depth: number; id: string; text: string }>;
+  alternates: Array<{ locale: string; url: string }>;
+  seo: {
+    title: string;
+    description: string | null;
+    canonicalUrl: string;
+    robots: string;
+    image: SiteContentImage | null;
+    openGraphType: string;
+    jsonLd: Array<Record<string, unknown>>;
+  };
+}
+
+export interface SiteContentPagination {
+  limit: number;
+  currentPage: number;
+  nextPage: number | null;
+  previousPage: number | null;
+  totalPages: number;
+  totalItems: number;
+}
+
+export interface SiteContentSection {
+  area: SiteContentArea;
+  locale: string;
+  default: boolean;
+  title: string;
+  description: string | null;
+  url: string;
+  feedUrl: string;
+  sitemapUrl: string;
+  totalEntries: number;
+}
+
+export interface SiteContentSite {
+  name: string;
+  description: string | null;
+  language: string;
+  locales: string[];
+  canonicalOrigin: string;
+  /** The live production deployment; changes on every publish. */
+  deploymentId: string;
+  sections: SiteContentSection[];
+}
+
+export interface SiteContentSitemapUrl {
+  url: string;
+  area: SiteContentArea;
+  locale: string;
+  slug: string;
+  lastModified: string;
+}
+
+export type SiteContentErrorCode =
+  | "missing_key"
+  | "invalid_key"
+  | "headless_disabled"
+  | "not_found"
+  | "invalid_request"
+  | "method_not_allowed"
+  | "rate_limited"
+  | "content_not_built"
+  | "unavailable"
+  | "comments_disabled"
+  | "likes_disabled"
+  | "forbidden_origin";
+
+export interface SiteContentOptions {
+  /** The site's address, like `https://acme.notra.site` or a connected domain. */
+  site: string;
+  /** A publishable `npk_` key from the site's Headless settings. */
+  key: string;
+  /** A custom `fetch`, for example Next.js's with `next: { revalidate }` in `init`. */
+  fetch?: ((input: string, init?: RequestInit) => Promise<Response>) | undefined;
+  /** Extra `fetch` options for every request, such as `{ next: { revalidate: 60 } }`. */
+  init?: RequestInit | undefined;
+}
+
+export interface SiteContentListOptions {
+  page?: number | undefined;
+  /** 1 to 100. Defaults to 20. */
+  limit?: number | undefined;
+  /** A tag's slug. */
+  tag?: string | undefined;
+  /** An author id from blog.json. */
+  author?: string | undefined;
+  featured?: boolean | undefined;
+  locale?: string | undefined;
+}
+
+export interface SiteContentLocaleOptions {
+  locale?: string | undefined;
+}
