@@ -32,6 +32,15 @@ function signed(body: string, options: { secret?: string; timestamp?: number; ev
   });
 }
 
+test("verifyWebhook narrows other Notra events by type", async () => {
+  const other = { id: "whev_9", type: "post.published", apiVersion: "2026-10-06", createdAt: "2026-12-16T00:00:00Z", organizationId: "org_1", data: { postId: "p1" } };
+  const event = await verifyWebhook(signed(JSON.stringify(other)), SECRET);
+  if (event?.type === "site.content.published") {
+    throw new Error("a post event narrowed to site.content.published");
+  }
+  expect(event?.data["postId"]).toBe("p1");
+});
+
 test("verifyWebhook returns the event Notra signed", async () => {
   const event = await verifyWebhook(signed(JSON.stringify(EVENT)), SECRET);
   expect(event?.type).toBe("site.content.published");
@@ -101,6 +110,8 @@ test("entryAt reads a catch-all route's segments, translations included", async 
     "/_notra/api/v1/blog/entries/launch?locale=pt-BR",
     "/_notra/api/v1/blog/entries/missing",
   ]);
+  // Only `pt-br` looked like a language, so only that lookup read the site.
+  expect(urls.filter((url) => url.endsWith("/site"))).toHaveLength(1);
 });
 
 test("a key from an unset environment variable says what's missing", () => {

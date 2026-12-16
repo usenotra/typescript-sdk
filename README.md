@@ -161,7 +161,7 @@ const post = await notra.entryAt("blog", "2026/launch"); // null when there's no
 
 `entryMetadata(entry)` turns an entry's SEO into the metadata Next.js's `generateMetadata` returns, and `entryJsonLd(entry)` its schema.org data for a `<script type="application/ld+json">`. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …), `status` and `retryAfter`.
 
-Pass `init: { next: { revalidate: 60, tags: ["notra"] } }` to cache with Next.js, or `etags: true` to revalidate with `If-None-Match` elsewhere. `verifyWebhook(request, secret)` checks a `site.content.published` webhook and returns the event, or `null` for a forged or replayed one:
+Pass `init: { next: { revalidate: 60, tags: ["notra"] } }` to cache with Next.js, or `etags: true` to revalidate with `If-None-Match` elsewhere. `verifyWebhook(request, secret)` checks a `site.content.published` webhook and returns the event, or `null` for a forged one or one older than five minutes. It doesn't remember deliveries, so skip event `id`s you've handled if acting twice would hurt:
 
 ```ts
 // app/api/notra/route.ts

@@ -1,5 +1,7 @@
 /** Hand-written types of the Notra Sites content API (`/_notra/api/v1` on a site). */
 
+import type { NotraEvent } from "../generated/schema.js";
+
 export type SiteContentArea = "blog" | "changelog";
 
 export interface SiteContentAuthor {
@@ -203,4 +205,4 @@ export interface SiteContentPublishedEvent {
 /** A verified Notra webhook. Narrow on `type`; events other than `site.content.published` keep their own `data`. */
 export type NotraWebhookEvent =
   | SiteContentPublishedEvent
-  | { id: string; type: Exclude<string, "site.content.published">; apiVersion: string; createdAt: string; organizationId: string; data: Record<string, unknown> };
+  | NotraEvent;

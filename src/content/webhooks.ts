@@ -13,9 +13,14 @@ function decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
 
 /**
  * Reads a Notra webhook request and checks its signature, so you only act on
- * what Notra sent. Returns the event, or `null` when the signature, timestamp
- * or secret doesn't check out; answer those with a `401`. Pass the signing
- * secret Notra showed when you added the endpoint (`whsec_...`).
+ * what Notra sent. Returns the event, or `null` when the signature or secret
+ * doesn't check out or the delivery is more than five minutes old; answer those
+ * with a `401`. Pass the signing secret Notra showed when you added the
+ * endpoint (`whsec_...`).
+ *
+ * It doesn't remember deliveries, so a copy of one is accepted again within
+ * those five minutes, as are Notra's own retries. Revalidating is safe to
+ * repeat; if your handler isn't, skip event `id`s you've already handled.
  *
  * It reads the request body, so don't read it before.
  */
