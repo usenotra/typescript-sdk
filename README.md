@@ -142,17 +142,39 @@ const result = await notra.request("GET", "/v1/new-endpoint", { query: { limit: 
 ```ts
 import { NotraSiteContent } from "@usenotra/sdk/sites";
 
-const site = new NotraSiteContent({
+const notra = new NotraSiteContent({
   site: "https://acme.notra.site",
-  key: process.env.NOTRA_CONTENT_KEY!,
-  init: { next: { revalidate: 60 } } as RequestInit,
+  key: process.env.NOTRA_CONTENT_KEY,
 });
 
-const { entries, pagination } = await site.entries("blog", { limit: 20, tag: "product" });
-const post = await site.entry("blog", "2026/launch"); // null when there's no such post
+const { entries, pagination } = await notra.entries("blog", { limit: 20, tag: "product" });
+const post = await notra.entryAt("blog", "2026/launch"); // null when there's no such post
 ```
 
-`site()`, `tags()`, `authors()` and `sitemap()` read the rest, and `allEntries()` follows the pages. Pass `etags: true` to revalidate repeated reads with `If-None-Match`, so unchanged content comes back as a `304` without a body. Leave it off when your framework's `fetch` already caches, like Next.js with `next: { revalidate }`. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …) and `retryAfter`. See [Headless sites](https://docs.usenotra.com/sites/headless).
+| Method | Returns |
+| --- | --- |
+| `entries(area, { page, limit, tag, author, featured, locale })` | `{ entries, pagination }` |
+| `allEntries(area, options)` | An async generator over every page; read it with `for await` |
+| `entryAt(area, path)` | The entry at a URL path below the section, like your catch-all route's `["de", "2026", "launch"]`, or `null` |
+| `entry(area, slug, { locale })` | One entry by slug, or `null` |
+| `site()`, `tags(area)`, `authors()`, `sitemap()` | The site's sections and languages, tags and authors with counts, every listed URL |
+
+`entryMetadata(entry)` turns an entry's SEO into the metadata Next.js's `generateMetadata` returns, and `entryJsonLd(entry)` its schema.org data for a `<script type="application/ld+json">`. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …), `status` and `retryAfter`.
+
+Pass `init: { next: { revalidate: 60, tags: ["notra"] } }` to cache with Next.js, or `etags: true` to revalidate with `If-None-Match` elsewhere. `verifyWebhook(request, secret)` checks a `site.content.published` webhook and returns the event, or `null` for a forged or replayed one:
+
+```ts
+// app/api/notra/route.ts
+import { verifyWebhook } from "@usenotra/sdk/sites";
+import { revalidateTag } from "next/cache";
+
+export async function POST(request: Request) {
+  const event = await verifyWebhook(request, process.env.NOTRA_WEBHOOK_SECRET);
+  if (!event) return new Response(null, { status: 401 });
+  if (event.type === "site.content.published") revalidateTag("notra", { expire: 0 });
+  return new Response(null, { status: 204 });
+}
+```
 
 Your frontend renders the pages, so AI agents now ask it for `llms.txt` and Markdown. `createSiteAgentProxy` answers those from your Notra site in your middleware: each section's `llms.txt`, `llms-full.txt` and agent search, `<page>.md`, and the Markdown version of a page for `Accept: text/markdown` or a known AI user agent. Everything else returns `undefined` and your frontend renders it.
 
@@ -169,6 +191,8 @@ export async function proxy(request: Request) {
 
 export const config = { matcher: ["/blog/:path*", "/changelog/:path*"] };
 ```
+
+See [Headless sites](https://docs.usenotra.com/sites/headless) for the full guide.
 
 ## AI traffic
 
