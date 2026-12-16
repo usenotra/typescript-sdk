@@ -72,7 +72,7 @@ export class NotraSiteContent {
     options: SiteContentLocaleOptions = {}
   ): Promise<SiteContentEntry | null> {
     const segments = slug.split("/");
-    // "", "." or ".." would read another route once the URL is normalized.
+    // A slug comes from your route params: "", "." or ".." would read another route.
     if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
       return null;
     }
@@ -110,7 +110,8 @@ export class NotraSiteContent {
     for (let page: number | null = 1; page !== null; ) {
       const result = await this.entries(area, { ...options, page, limit: 100 });
       yield* result.entries;
-      page = result.pagination.nextPage;
+      const next = result.pagination.nextPage;
+      page = typeof next === "number" && next > page ? next : null;
     }
   }
 
@@ -142,13 +143,15 @@ export class NotraSiteContent {
     }
     const text = await response.text();
     let body: unknown = text;
+    let json = false;
     try {
       body = JSON.parse(text);
+      json = typeof body === "object" && body !== null;
     } catch {
       // Not the API's JSON, for example a proxy's error page.
     }
-    // A 2xx that isn't JSON, like a frontend's HTML fallback, is an error too.
-    if (!response.ok || typeof body !== "object" || body === null) {
+    // A 2xx that isn't the API's JSON, like a frontend's HTML fallback, is an error too.
+    if (!(response.ok && json)) {
       throw new NotraContentError(response.status, body, response.headers);
     }
     const etag = response.headers.get("etag");

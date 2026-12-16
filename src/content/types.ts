@@ -117,6 +117,7 @@ export type SiteContentErrorCode =
   | "rate_limited"
   | "content_not_built"
   | "unavailable"
+  | "site_unavailable"
   | "comments_disabled"
   | "likes_disabled"
   | "forbidden_origin";

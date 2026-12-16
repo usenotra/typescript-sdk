@@ -7,6 +7,7 @@
 - **`@usenotra/sdk/sites`**: `SiteContentErrorCode` includes `payment_required`, which the content API answers (402) when the site's workspace is on the Free plan.
 - **`@usenotra/sdk/sites`**: `NotraSiteContent` says "key is missing" when the key is empty or undefined, for example an unset `NOTRA_CONTENT_KEY`, instead of failing on `startsWith`.
 - **`@usenotra/sdk/sites`**: `etags: true` keeps the last response of up to 100 URLs and revalidates with `If-None-Match`, so unchanged content is a body-less `304`.
+- **`@usenotra/sdk/sites`**: `entry()` returns `null` for an empty slug or one with `.` or `..` segments instead of requesting another route. A `2xx` that isn't the API's JSON, like a frontend's HTML fallback, throws `NotraContentError`. Headers in `init` can't duplicate `Authorization` or `Accept`, and `allEntries()` stops when a page doesn't advance. `SiteContentErrorCode` adds `site_unavailable` (410, suspended or archived).
 
 ## 2.3.0
 
