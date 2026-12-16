@@ -50,7 +50,7 @@ export class NotraSiteContent {
     return (await this.#get<{ site: SiteContentSite }>("/site")).site;
   }
 
-  /** Listed entries of a section, newest first. */
+  /** Listed entries of a section in the hosted index's order: featured posts first, then newest first. */
   entries(
     area: SiteContentArea,
     options: SiteContentListOptions = {}
