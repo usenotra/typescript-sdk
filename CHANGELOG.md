@@ -8,6 +8,7 @@
 - **`@usenotra/sdk/sites`**: `NotraSiteContent` says "key is missing" when the key is empty or undefined, for example an unset `NOTRA_CONTENT_KEY`, instead of failing on `startsWith`.
 - **`@usenotra/sdk/sites`**: `etags: true` keeps the last response of up to 100 URLs and revalidates with `If-None-Match`, so unchanged content is a body-less `304`.
 - **`@usenotra/sdk/sites`**: `entry()` returns `null` for an empty slug or one with `.` or `..` segments instead of requesting another route. A `2xx` that isn't the API's JSON, like a frontend's HTML fallback, throws `NotraContentError`. Headers in `init` can't duplicate `Authorization` or `Accept`, and `allEntries()` stops when a page doesn't advance. `SiteContentErrorCode` adds `site_unavailable` (410, suspended or archived).
+- **`@usenotra/sdk/sites`**: `createSiteAgentProxy({ site })` serves what AI agents get from a hosted site on a headless frontend, in any middleware that takes a `Request`: each section's `llms.txt`, `llms-full.txt` and agent search, `<page>.md`, and Markdown for `Accept: text/markdown` or a known AI user agent. It forwards no cookies or `Authorization`, keeps redirects on your host and lets your frontend answer when Notra can't.
 
 ## 2.3.0
 

@@ -155,3 +155,16 @@ export interface SiteContentListOptions {
 export interface SiteContentLocaleOptions {
   locale?: string | undefined;
 }
+
+export interface SiteAgentProxyOptions {
+  /** The site's Notra address, like `https://acme.notra.site` or a connected domain. */
+  site: string;
+  /** The paths your frontend renders the sections under. Defaults to `/blog` and `/changelog`. */
+  sections?: string[];
+  /** Gives up on Notra after this many milliseconds and lets your frontend answer. Defaults to 10 seconds. */
+  timeoutMs?: number;
+  /** A custom fetch, for tests or a runtime without a global one. */
+  fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+  /** Called when Notra can't be reached; the request then falls through to your frontend. */
+  onError?: (error: unknown) => void;
+}

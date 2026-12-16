@@ -154,6 +154,22 @@ const post = await site.entry("blog", "2026/launch"); // null when there's no su
 
 `site()`, `tags()`, `authors()` and `sitemap()` read the rest, and `allEntries()` follows the pages. Pass `etags: true` to revalidate repeated reads with `If-None-Match`, so unchanged content comes back as a `304` without a body. Leave it off when your framework's `fetch` already caches, like Next.js with `next: { revalidate }`. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …) and `retryAfter`. See [Headless sites](https://docs.usenotra.com/sites/headless).
 
+Your frontend renders the pages, so AI agents now ask it for `llms.txt` and Markdown. `createSiteAgentProxy` answers those from your Notra site in your middleware: each section's `llms.txt`, `llms-full.txt` and agent search, `<page>.md`, and the Markdown version of a page for `Accept: text/markdown` or a known AI user agent. Everything else returns `undefined` and your frontend renders it.
+
+```ts
+// proxy.ts (Next.js 16; middleware.ts before that)
+import { createSiteAgentProxy } from "@usenotra/sdk/sites";
+import { NextResponse } from "next/server";
+
+const agents = createSiteAgentProxy({ site: "https://acme.notra.site" });
+
+export async function proxy(request: Request) {
+  return (await agents(request)) ?? NextResponse.next();
+}
+
+export const config = { matcher: ["/blog/:path*", "/changelog/:path*"] };
+```
+
 ## AI traffic
 
 Add the middleware for your framework to see AI crawlers, AI assistant fetches and AI referrals in Notra. Tracking never blocks or slows a response and runs on edge runtimes; only the optional Next.js `tagLinks`, which rewrites links in responses for AI agents, fetches the page before answering.
