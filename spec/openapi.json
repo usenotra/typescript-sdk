@@ -21303,6 +21303,13 @@
                             "type": "string",
                             "description": "When the post was created, as an ISO 8601 timestamp."
                           },
+                          "publishedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate)."
+                          },
                           "updatedAt": {
                             "type": "string",
                             "description": "When the post was last changed, as an ISO 8601 timestamp."
@@ -21321,6 +21328,7 @@
                           "metadata",
                           "status",
                           "createdAt",
+                          "publishedAt",
                           "updatedAt"
                         ],
                         "description": "A post with its content and site metadata."
@@ -21965,6 +21973,13 @@
                           "type": "string",
                           "description": "When the post was created, as an ISO 8601 timestamp."
                         },
+                        "publishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate)."
+                        },
                         "updatedAt": {
                           "type": "string",
                           "description": "When the post was last changed, as an ISO 8601 timestamp."
@@ -21983,6 +21998,7 @@
                         "metadata",
                         "status",
                         "createdAt",
+                        "publishedAt",
                         "updatedAt"
                       ],
                       "description": "The created post."
@@ -22725,6 +22741,13 @@
                           "type": "string",
                           "description": "When the post was created, as an ISO 8601 timestamp."
                         },
+                        "publishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate)."
+                        },
                         "updatedAt": {
                           "type": "string",
                           "description": "When the post was last changed, as an ISO 8601 timestamp."
@@ -22743,6 +22766,7 @@
                         "metadata",
                         "status",
                         "createdAt",
+                        "publishedAt",
                         "updatedAt"
                       ],
                       "description": "Null when no post with this ID exists in the organization; the response is still 200."
@@ -23499,6 +23523,13 @@
                           "type": "string",
                           "description": "When the post was created, as an ISO 8601 timestamp."
                         },
+                        "publishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate)."
+                        },
                         "updatedAt": {
                           "type": "string",
                           "description": "When the post was last changed, as an ISO 8601 timestamp."
@@ -23517,6 +23548,7 @@
                         "metadata",
                         "status",
                         "createdAt",
+                        "publishedAt",
                         "updatedAt"
                       ],
                       "description": "The post after the update was saved."
