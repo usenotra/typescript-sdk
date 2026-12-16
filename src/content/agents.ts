@@ -6,6 +6,7 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 const FORWARDED_HEADERS = ["accept", "user-agent", "referer", "x-forwarded-for", "x-vercel-ip-country"];
 const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since"];
 const DROPPED_RESPONSE_HEADERS = ["content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie"];
+const QUERY_BODY_LIMIT = 16 * 1024;
 const AGENT_FILES = ["llms.txt", "llms-full.txt", ".well-known/llms.txt", ".well-known/llms-full.txt", ".well-known/search"];
 
 /**
@@ -22,6 +23,7 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
     throw new TypeError("site must be an http(s) address");
   }
   const sections = (options.sections ?? DEFAULT_SECTIONS).map((section) => `/${section.replace(/^\/+|\/+$/g, "")}`);
+  const frontendHost = options.frontend ? new URL(options.frontend).host : null;
   const doFetch = options.fetch ?? ((input: string, init?: RequestInit) => fetch(input, init));
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
@@ -30,7 +32,7 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
       return undefined;
     }
     const url = new URL(request.url);
-    const section = sections.find((mount) => url.pathname === mount || url.pathname.startsWith(`${mount}/`));
+    const section = sections.find((mount) => mount === "/" || url.pathname === mount || url.pathname.startsWith(`${mount}/`));
     if (!section) {
       return undefined;
     }
@@ -46,7 +48,15 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
       }
     }
     // Notra skips its redirect to your frontend for requests your frontend forwards.
-    headers.set("x-forwarded-host", url.host);
+    headers.set("x-forwarded-host", frontendHost ?? request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ?? url.host);
+    let body: string | undefined;
+    if (request.method === "QUERY") {
+      body = await request.text();
+      if (new TextEncoder().encode(body).length > QUERY_BODY_LIMIT) {
+        return new Response("Search query too large", { status: 413 });
+      }
+      headers.set("content-type", request.headers.get("content-type") ?? "text/plain");
+    }
     let upstream: Response;
     try {
       upstream = await doFetch(`${site.origin}${url.pathname}${url.search}`, {
@@ -54,7 +64,7 @@ export function createSiteAgentProxy(options: SiteAgentProxyOptions): (request: 
         headers,
         redirect: "manual",
         signal: AbortSignal.timeout(timeoutMs),
-        ...(request.method === "QUERY" ? { body: await request.text() } : {}),
+        ...(body === undefined ? {} : { body }),
       });
     } catch (error) {
       options.onError?.(error);
@@ -73,7 +83,7 @@ function isAgentFile(pathname: string, section: string): boolean {
   if (pathname.endsWith(".md")) {
     return true;
   }
-  const below = pathname.slice(section.length + 1);
+  const below = pathname.slice(section === "/" ? 1 : section.length + 1);
   return AGENT_FILES.some((file) => below === file || below.endsWith(`/${file}`));
 }
 
@@ -98,7 +108,7 @@ function passThrough(upstream: Response, siteOrigin: string): Response {
   const location = headers.get("location");
   if (location) {
     const target = new URL(location, siteOrigin);
-    if (target.origin === siteOrigin) {
+    if (target.origin === siteOrigin && !target.pathname.startsWith("//")) {
       headers.set("location", `${target.pathname}${target.search}`);
     }
   }

@@ -80,3 +80,28 @@ test("a redirect to Notra's own host stays on the frontend, and a failure falls 
   expect(await down(page("/news/llms.txt"))).toBeUndefined();
   expect(errors).toHaveLength(1);
 });
+
+test("a site at the root, a self-hosted frontend behind a proxy, and search by QUERY", async () => {
+  const calls: Array<{ url: URL; init: RequestInit }> = [];
+  const handle = createSiteAgentProxy({
+    site: "https://acme.notra.site",
+    sections: ["/"],
+    frontend: "https://www.acme.com",
+    fetch: async (input, init = {}) => {
+      calls.push({ url: new URL(input), init });
+      return markdown();
+    },
+  });
+  const internal = (path: string, init: RequestInit = {}) => new Request(`http://localhost:3000${path}`, init);
+  expect((await handle(internal("/llms.txt")))?.status).toBe(200);
+  expect((await handle(internal("/launch", { headers: { accept: "text/markdown" } })))?.status).toBe(200);
+  expect(new Headers(calls[0]?.init.headers).get("x-forwarded-host")).toBe("www.acme.com");
+  const query = await handle(
+    internal("/.well-known/search", { method: "QUERY", headers: { "content-type": "application/json" }, body: '{"q":"pricing"}' })
+  );
+  expect(query?.status).toBe(200);
+  expect(new Headers(calls[2]?.init.headers).get("content-type")).toBe("application/json");
+  expect(calls[2]?.init.body).toBe('{"q":"pricing"}');
+  const huge = await handle(internal("/.well-known/search", { method: "QUERY", body: "x".repeat(20_000) }));
+  expect(huge?.status).toBe(413);
+});

@@ -159,6 +159,8 @@ export interface SiteContentLocaleOptions {
 export interface SiteAgentProxyOptions {
   /** The site's Notra address, like `https://acme.notra.site` or a connected domain. */
   site: string;
+  /** Your frontend's address, like `https://www.acme.com`, when the request URL your server sees is an internal one. */
+  frontend?: string;
   /** The paths your frontend renders the sections under. Defaults to `/blog` and `/changelog`. */
   sections?: string[];
   /** Gives up on Notra after this many milliseconds and lets your frontend answer. Defaults to 10 seconds. */
