@@ -16,6 +16,14 @@ import type {
 const VERSION_PATH = "/_notra/api/v1";
 const ETAG_CACHE_LIMIT = 100;
 
+function decodeSegment(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
 function matches(body: unknown, envelope: Record<string, "array" | "object">): boolean {
   if (typeof body !== "object" || body === null) {
     return false;
@@ -95,6 +103,29 @@ export class NotraSiteContent {
       }
       throw error;
     }
+  }
+
+  /**
+   * The entry at a URL path below the section, as your catch-all route gets
+   * it: `["2026", "launch"]` or `"2026/launch"`, and `["de", "2026", "launch"]`
+   * for its German translation. `null` when there's no such entry.
+   */
+  async entryAt(area: SiteContentArea, path: string | readonly string[]): Promise<SiteContentEntry | null> {
+    const segments = (typeof path === "string" ? path.split("/") : [...path]).map(decodeSegment);
+    if (segments.length === 0 || segments.some((segment) => segment === null)) {
+      return null;
+    }
+    const [first, ...rest] = segments as string[];
+    if (rest.length > 0) {
+      const { sections } = await this.site();
+      const translation = sections.find(
+        (section) => section.area === area && !section.default && section.locale.toLowerCase() === first?.toLowerCase()
+      );
+      if (translation) {
+        return this.entry(area, rest.join("/"), { locale: translation.locale });
+      }
+    }
+    return this.entry(area, segments.join("/"));
   }
 
   /** Tags of a section with how many entries use each. */
