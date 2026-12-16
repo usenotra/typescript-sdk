@@ -145,3 +145,47 @@ test("without etags, no request is conditional", async () => {
   await sites.site();
   expect(calls.map((call) => new Headers(call.init.headers).get("if-none-match"))).toEqual([null, null]);
 });
+
+test("a slug can't step out of its section", async () => {
+  const { sites, calls } = content([]);
+  for (const slug of ["", "../tags", "a/../../site", "./x", "a//b"]) {
+    expect(await sites.entry("blog", slug)).toBeNull();
+  }
+  expect(calls).toHaveLength(0);
+});
+
+test("a 200 that isn't the API's JSON is an error, not an empty result", async () => {
+  const { sites } = content([new Response("<!doctype html><p>app</p>", { status: 200, headers: { "content-type": "text/html" } })]);
+  const error = await sites.site().catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(NotraContentError);
+  expect((error as NotraContentError).status).toBe(200);
+  expect((error as NotraContentError).code).toBeUndefined();
+});
+
+test("headers passed in init never duplicate the key or Accept", async () => {
+  const calls: Headers[] = [];
+  const sites = new NotraSiteContent({
+    site: "https://acme.notra.site",
+    key: KEY,
+    init: { headers: { authorization: "Bearer other", accept: "text/html" } },
+    fetch: async (_input, init = {}) => {
+      calls.push(new Headers(init.headers));
+      return json({ site: { name: "Acme" } });
+    },
+  });
+  await sites.site();
+  expect(calls[0]?.get("authorization")).toBe(`Bearer ${KEY}`);
+  expect(calls[0]?.get("accept")).toBe("application/json");
+});
+
+test("allEntries stops when a page doesn't move forward", async () => {
+  const { sites, calls } = content([
+    json({ entries: [{ slug: "a" }], pagination: pagination(1, 1) }),
+  ]);
+  const slugs: string[] = [];
+  for await (const entry of sites.allEntries("blog")) {
+    slugs.push(entry.slug);
+  }
+  expect(slugs).toEqual(["a"]);
+  expect(calls).toHaveLength(1);
+});

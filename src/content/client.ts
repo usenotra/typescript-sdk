@@ -71,7 +71,12 @@ export class NotraSiteContent {
     slug: string,
     options: SiteContentLocaleOptions = {}
   ): Promise<SiteContentEntry | null> {
-    const path = slug.split("/").map(encodeURIComponent).join("/");
+    const segments = slug.split("/");
+    // A slug comes from your route params: "", "." or ".." would read another route.
+    if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+      return null;
+    }
+    const path = segments.map(encodeURIComponent).join("/");
     try {
       return (await this.#get<{ entry: SiteContentEntry }>(`/${area}/entries/${path}`, { locale: options.locale })).entry;
     } catch (error) {
@@ -105,7 +110,8 @@ export class NotraSiteContent {
     for (let page: number | null = 1; page !== null; ) {
       const result = await this.entries(area, { ...options, page, limit: 100 });
       yield* result.entries;
-      page = result.pagination.nextPage;
+      const next = result.pagination.nextPage;
+      page = typeof next === "number" && next > page ? next : null;
     }
   }
 
@@ -119,15 +125,16 @@ export class NotraSiteContent {
     const search = params.size > 0 ? `?${params}` : "";
     const url = `${this.#base}${path}${search}`;
     const kept = this.#etags?.get(url);
+    const headers = new Headers(this.#init?.headers);
+    headers.set("Authorization", `Bearer ${this.#key}`);
+    headers.set("Accept", "application/json");
+    if (kept) {
+      headers.set("If-None-Match", kept.etag);
+    }
     const response = await this.#fetch(url, {
       ...this.#init,
       method: "GET",
-      headers: {
-        ...headersObject(this.#init?.headers),
-        Authorization: `Bearer ${this.#key}`,
-        Accept: "application/json",
-        ...(kept ? { "If-None-Match": kept.etag } : {}),
-      },
+      headers: Object.fromEntries(headers),
     });
     if (kept && response.status === 304) {
       this.#keep(url, kept);
@@ -135,12 +142,15 @@ export class NotraSiteContent {
     }
     const text = await response.text();
     let body: unknown = text;
+    let json = false;
     try {
       body = JSON.parse(text);
+      json = typeof body === "object" && body !== null;
     } catch {
       // Not the API's JSON, for example a proxy's error page.
     }
-    if (!response.ok) {
+    // A 2xx that isn't the API's JSON, like a frontend's HTML fallback, is an error too.
+    if (!(response.ok && json)) {
       throw new NotraContentError(response.status, body, response.headers);
     }
     const etag = response.headers.get("etag");
@@ -164,8 +174,4 @@ export class NotraSiteContent {
       }
     }
   }
-}
-
-function headersObject(headers: HeadersInit | undefined): Record<string, string> {
-  return Object.fromEntries(new Headers(headers));
 }
