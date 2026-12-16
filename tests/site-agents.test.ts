@@ -105,3 +105,32 @@ test("a site at the root, a self-hosted frontend behind a proxy, and search by Q
   const huge = await handle(internal("/.well-known/search", { method: "QUERY", body: "x".repeat(20_000) }));
   expect(huge?.status).toBe(413);
 });
+
+test("an agent-file path never serves Notra's HTML on the frontend's origin", async () => {
+  const handle = createSiteAgentProxy({
+    site: "https://acme.notra.site",
+    fetch: async () =>
+      new Response('<!doctype html><script src="/blog/_notra/assets/custom-script.js"></script><h1>Not found</h1>', {
+        status: 404,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+  });
+  for (const path of ["/blog/.well-known/search?q=x", "/blog/archive/llms.txt", "/blog/missing.md"]) {
+    const response = await handle(new Request(`https://www.acme.com${path}`, { headers: { "user-agent": "GPTBot/1.0" } }));
+    expect(response).toBeUndefined();
+  }
+});
+
+test("agent files keep Notra's Markdown errors, plain text and redirects", async () => {
+  const replies: Record<string, Response> = {
+    "/blog/.well-known/search": new Response("# No query", { status: 400, headers: { "content-type": "text/markdown; charset=utf-8" } }),
+    "/blog/llms.txt": new Response("# Acme", { headers: { "content-type": "text/plain; charset=utf-8" } }),
+    "/blog/.well-known/llms.txt": new Response(null, { status: 308, headers: { location: "https://acme.notra.site/blog/llms.txt" } }),
+  };
+  const handle = createSiteAgentProxy({ site: "https://acme.notra.site", fetch: async (input) => replies[new URL(input).pathname] ?? new Response("", { status: 500 }) });
+  expect((await handle(page("/blog/.well-known/search")))?.status).toBe(400);
+  expect((await handle(page("/blog/llms.txt")))?.status).toBe(200);
+  const redirect = await handle(page("/blog/.well-known/llms.txt"));
+  expect(redirect?.status).toBe(308);
+  expect(redirect?.headers.get("location")).toBe("/blog/llms.txt");
+});

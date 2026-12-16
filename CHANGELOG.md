@@ -12,7 +12,7 @@
 - **`@usenotra/sdk/sites`**: `verifyWebhook(request, secret)` checks a Notra webhook's signature and timestamp with Web Crypto and returns the typed event (`SiteContentPublishedEvent` for `site.content.published`), or `null`.
 - **`@usenotra/sdk/sites`**: `entryMetadata(entry)` maps an entry's SEO onto Next.js-style page metadata, and `entryJsonLd(entry)` serializes its schema.org data safely for a script element.
 - **`@usenotra/sdk/sites`**: `key` accepts `undefined`, so `process.env.NOTRA_CONTENT_KEY` needs no `!`, and `init` types Next.js's `next: { revalidate, tags }`, so it needs no cast. Every route checks its response shape, so a frontend's JSON fallback throws `NotraContentError` instead of resolving.
-- **`@usenotra/sdk/sites`**: `createSiteAgentProxy({ site })` serves what AI agents get from a hosted site on a headless frontend, in any middleware that takes a `Request`: each section's `llms.txt`, `llms-full.txt` and agent search, `<page>.md`, and Markdown for `Accept: text/markdown` or a known AI user agent. It forwards no cookies or `Authorization`, keeps redirects on your host and lets your frontend answer when Notra can't.
+- **`@usenotra/sdk/sites`**: `createSiteAgentProxy({ site })` serves what AI agents get from a hosted site on a headless frontend, in any middleware that takes a `Request`: each section's `llms.txt`, `llms-full.txt` and agent search, `<page>.md`, and Markdown for `Accept: text/markdown` or a known AI user agent. It forwards no cookies or `Authorization`, keeps redirects on your host and lets your frontend answer when Notra can't. It only passes on Markdown, plain text and redirects, never one of Notra's HTML pages.
 
 ## 2.3.0
 
