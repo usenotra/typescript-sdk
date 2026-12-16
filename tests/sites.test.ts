@@ -162,6 +162,26 @@ test("a 200 that isn't the API's JSON is an error, not an empty result", async (
   expect((error as NotraContentError).code).toBeUndefined();
 });
 
+test("a JSON fallback without a site is not an API response", async () => {
+  const { sites } = content([json({ status: "ok" })]);
+  await expect(sites.site()).rejects.toBeInstanceOf(NotraContentError);
+});
+
+test("every route checks its own response shape", async () => {
+  const { sites } = content([
+    json({ entries: {}, pagination: {} }),
+    json({ entry: [] }),
+    json({ tags: null }),
+    json({ authors: "jan" }),
+    json({ site: {} }),
+  ]);
+  await expect(sites.entries("blog")).rejects.toBeInstanceOf(NotraContentError);
+  await expect(sites.entry("blog", "launch")).rejects.toBeInstanceOf(NotraContentError);
+  await expect(sites.tags("blog")).rejects.toBeInstanceOf(NotraContentError);
+  await expect(sites.authors()).rejects.toBeInstanceOf(NotraContentError);
+  await expect(sites.sitemap()).rejects.toBeInstanceOf(NotraContentError);
+});
+
 test("headers passed in init never duplicate the key or Accept", async () => {
   const calls: Headers[] = [];
   const sites = new NotraSiteContent({

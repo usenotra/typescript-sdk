@@ -16,6 +16,16 @@ import type {
 const VERSION_PATH = "/_notra/api/v1";
 const ETAG_CACHE_LIMIT = 100;
 
+function matches(body: unknown, envelope: Record<string, "array" | "object">): boolean {
+  if (typeof body !== "object" || body === null) {
+    return false;
+  }
+  return Object.entries(envelope).every(([name, kind]) => {
+    const value: unknown = Reflect.get(body, name);
+    return kind === "array" ? Array.isArray(value) : typeof value === "object" && value !== null && !Array.isArray(value);
+  });
+}
+
 /**
  * Reads a headless Notra Site's published content with a publishable key.
  * Safe in the browser: the key only reads what's already public.
@@ -47,7 +57,7 @@ export class NotraSiteContent {
 
   /** The site's name, languages, sections and live deployment. */
   async site(): Promise<SiteContentSite> {
-    return (await this.#get<{ site: SiteContentSite }>("/site")).site;
+    return (await this.#get<{ site: SiteContentSite }>("/site", { site: "object" })).site;
   }
 
   /** Listed entries of a section in the hosted index's order: featured posts first, then newest first. */
@@ -55,7 +65,7 @@ export class NotraSiteContent {
     area: SiteContentArea,
     options: SiteContentListOptions = {}
   ): Promise<{ entries: SiteContentEntrySummary[]; pagination: SiteContentPagination }> {
-    return this.#get(`/${area}/entries`, {
+    return this.#get(`/${area}/entries`, { entries: "array", pagination: "object" }, {
       page: options.page,
       limit: options.limit,
       tag: options.tag,
@@ -78,7 +88,7 @@ export class NotraSiteContent {
     }
     const path = segments.map(encodeURIComponent).join("/");
     try {
-      return (await this.#get<{ entry: SiteContentEntry }>(`/${area}/entries/${path}`, { locale: options.locale })).entry;
+      return (await this.#get<{ entry: SiteContentEntry }>(`/${area}/entries/${path}`, { entry: "object" }, { locale: options.locale })).entry;
     } catch (error) {
       if (error instanceof NotraContentError && error.code === "not_found") {
         return null;
@@ -89,17 +99,17 @@ export class NotraSiteContent {
 
   /** Tags of a section with how many entries use each. */
   async tags(area: SiteContentArea, options: SiteContentLocaleOptions = {}): Promise<Array<SiteContentTag & { count: number }>> {
-    return (await this.#get<{ tags: Array<SiteContentTag & { count: number }> }>(`/${area}/tags`, { locale: options.locale })).tags;
+    return (await this.#get<{ tags: Array<SiteContentTag & { count: number }> }>(`/${area}/tags`, { tags: "array" }, { locale: options.locale })).tags;
   }
 
   /** Authors with how many entries each wrote. */
   async authors(options: SiteContentLocaleOptions = {}): Promise<Array<SiteContentAuthor & { count: number }>> {
-    return (await this.#get<{ authors: Array<SiteContentAuthor & { count: number }> }>("/authors", { locale: options.locale })).authors;
+    return (await this.#get<{ authors: Array<SiteContentAuthor & { count: number }> }>("/authors", { authors: "array" }, { locale: options.locale })).authors;
   }
 
   /** Every listed entry's canonical URL, for your own sitemap. */
   async sitemap(): Promise<SiteContentSitemapUrl[]> {
-    return (await this.#get<{ urls: SiteContentSitemapUrl[] }>("/sitemap")).urls;
+    return (await this.#get<{ urls: SiteContentSitemapUrl[] }>("/sitemap", { urls: "array" })).urls;
   }
 
   /** Every listed entry of a section, following the pages. */
@@ -115,7 +125,11 @@ export class NotraSiteContent {
     }
   }
 
-  async #get<T>(path: string, query: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
+  async #get<T>(
+    path: string,
+    envelope: Record<string, "array" | "object">,
+    query: Record<string, string | number | boolean | undefined> = {}
+  ): Promise<T> {
     const params = new URLSearchParams();
     for (const [name, value] of Object.entries(query)) {
       if (value !== undefined) {
@@ -142,15 +156,13 @@ export class NotraSiteContent {
     }
     const text = await response.text();
     let body: unknown = text;
-    let json = false;
     try {
       body = JSON.parse(text);
-      json = typeof body === "object" && body !== null;
     } catch {
       // Not the API's JSON, for example a proxy's error page.
     }
-    // A 2xx that isn't the API's JSON, like a frontend's HTML fallback, is an error too.
-    if (!(response.ok && json)) {
+    // A 2xx that isn't this route's JSON, like a frontend's HTML or JSON fallback, is an error too.
+    if (!(response.ok && matches(body, envelope))) {
       throw new NotraContentError(response.status, body, response.headers);
     }
     const etag = response.headers.get("etag");
