@@ -4,12 +4,12 @@ import { NotraContentError, NotraSiteContent } from "../src/sites.js";
 
 const KEY = "npk_TestKeyForTheSdkSuiteOnly00001";
 
-function content(replies: Response[]) {
+function content(replies: Response[], init: RequestInit = { headers: { "x-extra": "1" } }) {
   const calls: Array<{ url: URL; init: RequestInit }> = [];
   const sites = new NotraSiteContent({
     site: "https://acme.notra.site/blog",
     key: KEY,
-    init: { headers: { "x-extra": "1" } },
+    init,
     fetch: async (input, init = {}) => {
       calls.push({ url: new URL(input), init });
       const reply = replies.shift();
@@ -68,6 +68,36 @@ test("throws the API's error code and Retry-After", async () => {
   const proxy = await sites.site().catch((error: unknown) => error);
   expect((proxy as NotraContentError).status).toBe(502);
   expect((proxy as NotraContentError).code).toBeUndefined();
+});
+
+test("reads Retry-After as a date and keeps unknown error codes", async () => {
+  const later = new Date(Date.now() + 30_000).toUTCString();
+  const { sites } = content([json({ error: { code: "new_code", message: "Later." } }, 503, { "retry-after": later })]);
+  const error = (await sites.site().catch((caught: unknown) => caught)) as NotraContentError;
+  expect(error.code).toBe("new_code");
+  expect(error.retryAfter).toBeGreaterThan(25);
+  expect(error.retryAfter).toBeLessThanOrEqual(31);
+});
+
+test("init headers can't add a second Authorization or Accept", async () => {
+  const { sites, calls } = content([json({ urls: [] })], {
+    headers: { authorization: "Bearer npk_old", accept: "text/html", "x-extra": "1" },
+  });
+  await sites.sitemap();
+  const headers = new Headers(calls[0]?.init.headers);
+  expect(headers.get("authorization")).toBe(`Bearer ${KEY}`);
+  expect(headers.get("accept")).toBe("application/json");
+  expect(headers.get("x-extra")).toBe("1");
+});
+
+test("rejects dot segments in a slug and a 2xx that isn't JSON", async () => {
+  const { sites, calls } = content([new Response("<html>fallback</html>", { status: 200 })]);
+  expect(await sites.entry("blog", "../site")).toBeNull();
+  expect(await sites.entry("blog", "2026/./launch")).toBeNull();
+  expect(calls).toHaveLength(0);
+  const error = await sites.site().catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(NotraContentError);
+  expect((error as NotraContentError).status).toBe(200);
 });
 
 test("allEntries follows the pages", async () => {

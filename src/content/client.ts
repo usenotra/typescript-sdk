@@ -65,7 +65,12 @@ export class NotraSiteContent {
     slug: string,
     options: SiteContentLocaleOptions = {}
   ): Promise<SiteContentEntry | null> {
-    const path = slug.split("/").map(encodeURIComponent).join("/");
+    const segments = slug.split("/");
+    // "", "." or ".." would read another route once the URL is normalized.
+    if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+      return null;
+    }
+    const path = segments.map(encodeURIComponent).join("/");
     try {
       return (await this.#get<{ entry: SiteContentEntry }>(`/${area}/entries/${path}`, { locale: options.locale })).entry;
     } catch (error) {
@@ -111,10 +116,13 @@ export class NotraSiteContent {
       }
     }
     const search = params.size > 0 ? `?${params}` : "";
+    const headers = new Headers(this.#init?.headers);
+    headers.set("Authorization", `Bearer ${this.#key}`);
+    headers.set("Accept", "application/json");
     const response = await this.#fetch(`${this.#base}${path}${search}`, {
       ...this.#init,
       method: "GET",
-      headers: { ...headersObject(this.#init?.headers), Authorization: `Bearer ${this.#key}`, Accept: "application/json" },
+      headers: Object.fromEntries(headers),
     });
     const text = await response.text();
     let body: unknown = text;
@@ -123,13 +131,10 @@ export class NotraSiteContent {
     } catch {
       // Not the API's JSON, for example a proxy's error page.
     }
-    if (!response.ok) {
+    // A 2xx that isn't JSON, like a frontend's HTML fallback, is an error too.
+    if (!response.ok || typeof body !== "object" || body === null) {
       throw new NotraContentError(response.status, body, response.headers);
     }
     return body as T;
   }
-}
-
-function headersObject(headers: HeadersInit | undefined): Record<string, string> {
-  return Object.fromEntries(new Headers(headers));
 }
