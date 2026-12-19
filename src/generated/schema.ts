@@ -97,6 +97,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/posts/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload an image for a post
+         * @description Stores an image in your workspace and returns a public https URL to use in post markdown (![alt](url)) or as metadata.coverImage.url in POST /v1/posts or PATCH /v1/posts/{postId}. Send JSON with exactly one of url (a public https image Notra downloads) or base64, or multipart/form-data with a file field. JPEG, PNG, GIF, WebP, AVIF and HEIC images up to 20 MB are accepted; SVG is not. Images are optimized the same way as uploads in the dashboard editor: HEIC is converted to JPEG, JPEG, PNG and WebP are re-encoded when that makes them smaller, and an image still over 10 MB is scaled down or rejected. The URL is public and permanent, so anyone with it can view the image, even while the post is a draft. GitHub publishing and Notra Sites copy the image into the repository like any editor upload.
+         */
+        post: operations["uploadPostImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/posts": {
         parameters: {
             query?: never;
@@ -161,7 +181,7 @@ export interface paths {
         head?: never;
         /**
          * Update a single post
-         * @description Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent).
+         * @description Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent). Setting status to draft on a published post that is on a Notra Site or linked to GitHub takes its page off first, like deleting it with removal: its entry, translations and images are removed directly when the branch allows it, otherwise through a removal pull request (the page stays until that is merged), and the post is unlinked so later updates never publish it again. This needs the sites.write scope, and siteRemoval in the response links the removal pull request. When that fails, nothing is saved and the post stays published.
          */
         patch: operations["updatePost"];
         trace?: never;
@@ -855,7 +875,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read Autopilot settings and available choices
+         * @description Read the project's current settings. Request options=slack for channels and the direct-message choice, adding channelId for mention candidates. Use options=schedule for timezones and send hours, publishing for sites, repositories and authors, or usage for credits. Requires autopilot.read. Works with organization API keys too.
+         */
+        get: operations["getAutopilotSettings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -863,7 +887,7 @@ export interface paths {
         head?: never;
         /**
          * Update Autopilot settings
-         * @description Change only the settings named; the rest stay as saved. Read the current values from Autopilot status. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+         * @description Change only the settings named; the rest stay as saved. Read current values and available choices from GET /v1/autopilot/settings. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
          */
         patch: operations["updateAutopilotSettings"];
         trace?: never;
@@ -919,7 +943,7 @@ export interface paths {
         put?: never;
         /**
          * Write a suggested idea now
-         * @description Write a suggested finding now instead of waiting. Uses AI credits and opens a pull request. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+         * @description Write an idea as a pull request for the connected blog. Without a destination the idea stays unwritten unless you explicitly pass draftOnly: true to save a draft in Notra. Writing uses AI credits. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
          */
         post: operations["writeAutopilotFinding"];
         delete?: never;
@@ -1067,7 +1091,7 @@ export interface paths {
         head?: never;
         /**
          * Turn a custom workflow on or off
-         * @description A workflow that is on runs every day with the daily Autopilot run. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+         * @description A workflow that is on runs on its schedule, daily or weekly, at the daily Autopilot run's hour. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
          */
         patch: operations["setAutopilotWorkflowEnabled"];
         trace?: never;
@@ -1100,12 +1124,72 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get today's daily brief
-         * @description Today's brief, or null before it is written or while the brief is off. Requires autopilot.read. Works with organization API keys too.
+         * Get a daily brief
+         * @description Today's brief, or a given day's, with every item it lists and what approving each does now. null before it is written or while the brief is off. Requires autopilot.read. Works with organization API keys too.
          */
         get: operations["getAutopilotBrief"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/autopilot/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List items waiting for approval
+         * @description Pull requests to merge, drafts to publish or open as a pull request, ideas to write and outreach pitches to send, newest first, each with what approving it does and, for a pitch, exactly what it sends. Pitches for a contact form stay in Notra. Organization API keys see no pitches. Requires autopilot.read. Works with organization API keys too.
+         */
+        get: operations["listAutopilotApprovals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/autopilot/approvals/{itemId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a waiting item
+         * @description Pass the action you read, and for a pitch its version. If the item has a destinationNotice, connect a blog first or, for a new idea only, pass draftOnly: true with action: "write" after the user chooses a Notra draft. A changed item is refused. Merging publishes to the live site and writing uses AI credits. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+         */
+        post: operations["approveAutopilotItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/autopilot/approvals/{itemId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a waiting item
+         * @description Does what Close in the daily brief does: drops the idea, closes the pull request or closes the pitch. Pass the action you read; it is refused when the item changed since. A reason that states a preference becomes a standing rule. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+         */
+        post: operations["declineAutopilotItem"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1821,7 +1905,7 @@ export interface paths {
         };
         /**
          * Get the workspace's AI credit balance
-         * @description Returns the AI credits the workspace has left this period, read-only. Generating posts, chats, Autopilot and GEO scans spend these credits. Any API key or OAuth token of the workspace can read it, whatever its scopes; an account key that reaches several workspaces must select one with X-Notra-Organization-Id first. credits is null when the workspace has no AI credits.
+         * @description Returns the workspace's AI credit balance. When credits is null, check includedAi for plan coverage. Posts, images and GEO scans have separate quotas; Autopilot can use pull request credits. Any API key or OAuth token of the workspace can read it, whatever its scopes; an account key that reaches several workspaces must select one with X-Notra-Organization-Id first.
          */
         get: operations["getCredits"];
         put?: never;
@@ -1903,7 +1987,7 @@ export interface paths {
         put?: never;
         /**
          * Create a GEO project
-         * @description Analyzes the linked brand identity's website and seeds the project with tracked prompts, competitors, conversations and settings, like creating a project in the dashboard. This can take up to a minute. Set startScan to also start scanning, which uses AI credits.
+         * @description Analyzes the linked brand identity's website and seeds the project with tracked prompts, competitors, conversations and settings, like creating a project in the dashboard. This can take up to a minute. Set startScan to also start scanning, which uses AI credits. Set analyticsOnly instead to save the project for website, AI traffic and MCP analytics right away, without the analysis; that needs no GEO plan. With analyticsOnly, pass websiteUrl to link the brand identity on that host or create one.
          */
         post: operations["createProject"];
         delete?: never;
@@ -2389,6 +2473,86 @@ export interface paths {
          * @description Accepts either structured `rows` or raw `csv` text. Existing competitors are updated in place rather than duplicated. One request takes a project's whole list (up to 2,000 competitors), so send it in a single call instead of splitting it.
          */
         post: operations["importGeoCompetitors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/keywords": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List keyword clusters with next steps
+         * @description Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. Each cluster has its demand, the tracked prompt that asks for the same thing with how often AI engines mention you, SEO metrics once a provider reports them, its `nextAction` and the Autopilot idea already on it. Strongest first. Returns 404 while Keywords is not enabled for the workspace.
+         */
+        get: operations["listGeoKeywords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/keywords/{clusterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a keyword cluster
+         * @description Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. One cluster with every keyword in it, its next step and the Autopilot idea already on it. Cluster ids change when a refresh regroups the keywords.
+         */
+        get: operations["getGeoKeywordCluster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/keywords/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rebuild keyword clusters
+         * @description Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. Reads the latest search engine queries and AI searches, regroups them with a model call and pairs each cluster with a tracked prompt. Takes up to a minute. Limited to 5 refreshes per workspace every 10 minutes. Returns the new clusters.
+         */
+        post: operations["refreshGeoKeywords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/keywords/{clusterId}/autopilot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a keyword cluster in Autopilot
+         * @description Saves the cluster's next step as an Autopilot idea, like the Keywords page: a fix for the page its searches land on (`nextAction` `fix_page`) or a new page (`write_page`). Nothing is written or charged until someone writes the idea. Needs a workspace owner's or admin's OAuth session or account API key and the Autopilot plan. Returns 400 for clusters whose next step is `track_prompt` or `covered`, or when Autopilot already has the idea.
+         */
+        post: operations["queueGeoKeywordAutopilot"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3364,6 +3528,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/geo/ingest/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check the tracking install
+         * @description Reports whether notra.js page views, AI crawler requests from the server tracker or a log drain, and MCP server requests have reached Notra for one project, plus the hosts ingest accepts and the hosts it dropped as untracked. Use it after installing tracking to confirm events arrive. AI crawlers visit on their own schedule, so `agent.detected` can stay false for hours on a new or quiet site even when the install is correct. AI referrals don't count toward `agent`, because notra.js records them too. A host in `rejectedHosts` means events arrive but are dropped until that domain is tracked.
+         */
+        get: operations["getGeoTrackingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/traffic/tracked-domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Track another domain
+         * @description Adds a domain whose events ingest accepts for the project, besides the brand website, like the dashboard's untracked-domain banner. Use it for a host listed in `rejectedHosts` by `GET /geo/ingest/status`. Subdomains of the brand website are already tracked. Extra domains are stored with the project's GEO settings, so a project created with `analyticsOnly` answers 400 until GEO tracking is set up. Adding a domain that is already tracked changes nothing.
+         */
+        post: operations["addGeoTrackedDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/geo/ingest/token": {
         parameters: {
             query?: never;
@@ -4030,6 +4234,40 @@ export interface components {
             /** Format: uri */
             claimUrl: string;
         };
+        PostImage: {
+            /**
+             * @description Public https URL of the stored image. Use it in post markdown (![alt](url)) or as metadata.coverImage.url.
+             * @example https://assets.usenotra.com/organization/org_123/content/V1StGXR8_Z5jdHi6B-myT.png
+             */
+            url: string;
+            /**
+             * @description Stored image type.
+             * @enum {string}
+             */
+            mimeType: "image/avif" | "image/gif" | "image/jpeg" | "image/png" | "image/webp";
+            /** @description Stored size in bytes after optimization. */
+            bytes: number;
+        };
+        UploadPostImageRequest: {
+            /**
+             * Format: uri
+             * @description Public https URL of an image for Notra to download. Redirects are followed up to 3 times, and every hop must resolve to a public address.
+             * @example https://images.example.com/screenshots/editor.png
+             */
+            url?: string;
+            /**
+             * @description Image bytes as base64, optionally as a data: URL (data:image/png;base64,...). Up to 20 MB decoded.
+             * @example iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==
+             */
+            base64?: string;
+        };
+        UploadPostImageFormRequest: {
+            /**
+             * Format: binary
+             * @description The image file, up to 20 MB.
+             */
+            file?: string;
+        };
         /** @description The latest sync of the post's edits to GitHub. Null when the post was never synced through the API. */
         PostGitHubSync: {
             /** @description The sync job. */
@@ -4063,7 +4301,7 @@ export interface components {
              * @description The event type.
              * @enum {string}
              */
-            type: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received";
+            type: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published";
             /**
              * @description Payload version, the same one webhooks send.
              * @example 2026-10-06
@@ -4090,6 +4328,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description The post's latest schedule with destinations that were not canceled, listing only those destinations. It stays after they published or failed, and destinations that already published remain after a cancel. Null when the post was never scheduled or all its destinations were canceled. */
             schedule: components["schemas"]["PostSchedule"] | null;
@@ -4204,6 +4447,11 @@ export interface components {
              * @default false
              */
             merge: boolean;
+            /**
+             * @description Notra Site from GET /v1/sites that the post publishes to. Needed when the repository backs more than one Site and the post was never published to one; otherwise Notra uses the Site the post was published to before, or the repository's only Site. Must be a Site built from this repository.
+             * @example site_123
+             */
+            siteId?: string;
         } | {
             /** @enum {string} */
             destination: "social";
@@ -4225,6 +4473,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description The pull request closed because withdraw was true. Null when the post had no open pull request. */
             withdrawn: {
@@ -4252,6 +4505,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             agentReach: components["schemas"]["PostAgentReach"];
         };
@@ -4366,7 +4624,7 @@ export interface components {
             sourceType?: "cron";
             /** @description Replaces the cron settings as a whole. Send every cron field the frequency needs. */
             sourceConfig?: {
-                /** @description When the schedule runs, in UTC. */
+                /** @description When the schedule runs, in `timezone` (UTC when it is omitted). */
                 cron: {
                     /**
                      * @description How often the schedule runs.
@@ -4375,7 +4633,7 @@ export interface components {
                      */
                     frequency: "daily" | "weekly" | "monthly" | "custom";
                     /**
-                     * @description Hour of the day to run, in UTC (0-23).
+                     * @description Hour of the day to run (0-23), on the clock of `timezone`, or UTC when it is omitted.
                      * @example 9
                      */
                     hour: number;
@@ -4400,10 +4658,15 @@ export interface components {
                      */
                     intervalDays?: number;
                     /**
-                     * @description UTC calendar date (YYYY-MM-DD) a custom interval counts from. Defaults to today.
+                     * @description Calendar date (YYYY-MM-DD) a custom interval counts from, on the clock of `timezone`. Defaults to today.
                      * @example 2026-09-03
                      */
                     anchorDate?: string;
+                    /**
+                     * @description IANA time zone the hour and days are read in, e.g. Europe/Berlin. Omit it to keep UTC. Daylight saving time is followed.
+                     * @example Europe/Berlin
+                     */
+                    timezone?: string;
                 };
             };
             /** @description Data source changes. The schedule must keep at least one GitHub or Linear integration. */
@@ -5048,6 +5311,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The Site and its settings. */
@@ -5203,6 +5471,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A production or preview build of the Site. */
@@ -5293,6 +5566,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The deployment with its build log. */
@@ -5312,6 +5590,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The post's private preview on the Site. */
@@ -5328,6 +5611,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         SitePostPreview: {
@@ -5391,6 +5679,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The workspaces the caller can act on and how the request was authenticated. */
@@ -5405,6 +5698,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description True when an account API key reaches several workspaces and the request selected none. Workspace endpoints then fail until X-Notra-Organization-Id names one of the workspaces listed here. Always false for organization keys and OAuth tokens. */
             selectionRequired: boolean;
@@ -5418,6 +5716,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                 /** @description Your role in the workspace, or the invited role for pending invitations. Null for single-organization API keys or when the role is unknown. */
                 role: string | null;
                 /**
@@ -5459,8 +5762,13 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
-            /** @description Null when the workspace has no AI credits, for example on a plan that includes AI usage, or when billing is off in local development. */
+            /** @description Null when there is no AI credit balance. Check includedAi for plan coverage. */
             credits: {
                 /** @description AI credits left, in US cents. Can go below zero when overage is allowed. */
                 remaining: number;
@@ -5477,6 +5785,13 @@ export interface components {
                  * @description When the included credits reset, as an ISO timestamp. Null when they don't reset.
                  */
                 nextResetAt: string | null;
+            } | null;
+            /** @description Plan coverage when there is no credit balance. Null when a balance exists, no plan includes AI, or billing is bypassed in local development. */
+            includedAi: {
+                /** @description ID of the active plan that includes AI usage. */
+                plan: string;
+                /** @description True only when long-form posts, image generations and GEO answers all have unlimited quotas. Other actions can have separate limits. */
+                unlimited: boolean;
             } | null;
         };
         /** @description Feedback as filed and whether it matched an earlier submission. */
@@ -5653,6 +5968,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A GEO project tracking one brand identity. */
@@ -5679,6 +5999,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         CreateGeoProjectRequest: {
@@ -5687,6 +6012,13 @@ export interface components {
             brandSettingsId?: string;
             /** @description Turn on recurring scans and start the first one now. Scans use AI credits. Defaults to false, which saves tracking as disabled; enable it later with the settings endpoint. */
             startScan?: boolean;
+            /** @description Save the project for website, AI traffic and MCP analytics only, like adding a website from the dashboard's analytics pages: no website analysis, prompts or GEO settings, and no GEO plan needed. Can't be combined with startScan. */
+            analyticsOnly?: boolean;
+            /**
+             * @description With analyticsOnly, the site to track instead of brandSettingsId. Links the brand identity on that host, or creates one without a website analysis. Ingest accepts events from this host and its subdomains.
+             * @example https://example.com
+             */
+            websiteUrl?: string;
         };
         PatchGeoProjectRequest: {
             name?: string;
@@ -5706,6 +6038,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's GEO settings and the workspace they belong to. */
@@ -5724,6 +6061,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's GEO tracking settings. */
@@ -5796,6 +6138,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description An AI engine that scans can run on. */
@@ -5863,6 +6210,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A prompt tracked in the project's scans. */
@@ -5915,6 +6267,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         CreateGeoPromptRequest: {
@@ -5940,6 +6297,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Counts of imported, skipped and rejected prompt rows. */
@@ -5969,6 +6331,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         ImportGeoPromptsRequest: {
@@ -5996,6 +6363,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A prompt suggested from Search Console queries, pending review. */
@@ -6046,6 +6418,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's multi-turn sequences and the workspace they belong to. */
@@ -6062,6 +6439,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A multi-turn conversation played against each engine in project scans. */
@@ -6090,6 +6472,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         CreateGeoSequenceRequest: {
@@ -6115,6 +6502,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Outcome of playing the sequence once against the project's engines, plus any scan queued for consumer apps. */
@@ -6145,6 +6537,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's personas and the workspace they belong to. */
@@ -6163,6 +6560,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A simulated buyer persona that plays conversations against AI engines. */
@@ -6228,6 +6630,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         PatchGeoPersonaRequest: {
@@ -6260,6 +6667,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A persona's conversation answers from one scan, the scans available to pick from and the workspace. */
@@ -6319,6 +6731,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Daily persona answer and mention counts over the requested window. */
@@ -6352,6 +6769,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Outcome of playing the persona once against the project's engines, plus any scan queued for consumer apps. */
@@ -6382,6 +6804,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's persona generation job and the workspace it belongs to. */
@@ -6397,6 +6824,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's current or most recent generation job. Starting a generation while one is queued or running returns that job instead of a new one. `null` when no job was recorded in the last 7 days. */
@@ -6440,6 +6872,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A competitor tracked in AI answers. */
@@ -6503,6 +6940,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Counts of imported, updated, skipped and rejected competitor rows, plus the resulting competitor list. */
@@ -6532,6 +6974,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         ImportGeoCompetitorsRequest: {
@@ -6547,6 +6994,181 @@ export interface components {
             }[];
             /** @description Raw CSV text with a `name` column (optionally `domain`, `kind`, `synonyms`). Used when `rows` is omitted. */
             csv?: string;
+        };
+        /** @description What people search on Google, Bing and through AI engines, grouped into clusters one page could answer, strongest first, each with its next step. */
+        GeoKeywordsResponse: {
+            /** @description Live connection state of each search engine. */
+            connections: {
+                searchConsole: boolean;
+                bing: boolean;
+            };
+            /** @description When the clusters were last built, or null before the first refresh. */
+            refreshedAt: string | null;
+            /** @description False when the model was unavailable and clusters were grouped by shared words. */
+            modelClustered: boolean;
+            /** @description Which SEO metrics at least one cluster has, so a client knows which to show. */
+            seo: {
+                searchVolume: boolean;
+                difficulty: boolean;
+                cpc: boolean;
+                serpFeatures: boolean;
+            };
+            clusters: components["schemas"]["GeoKeywordCluster"][];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        GeoKeywordCluster: {
+            id: string;
+            name: string;
+            primaryKeyword: string;
+            /** @enum {string} */
+            intent: "informational" | "commercial" | "transactional" | "navigational";
+            /** @description Google and Bing impressions across the cluster's keywords. */
+            impressions: number;
+            clicks: number;
+            position: number | null;
+            /** @description How often AI engines searched the web for these keywords while answering tracked prompts in the last 30 days. */
+            aiSearches: number;
+            /** @description Where the searches were seen: `gsc` (Google Search Console), `bing` (Bing Webmaster Tools) or `ai_grounding` (web searches AI engines ran while answering tracked prompts). */
+            sources: ("gsc" | "bing" | "ai_grounding")[];
+            /** @description The tracked prompt that asks for the same thing, if any. */
+            prompt: {
+                id: string;
+                prompt: string;
+                source: string;
+                enabled: boolean;
+                /** @description How the prompt was matched: `model`, `suggestion`, `searches` or `words`. */
+                pairedBy: string;
+                /** @description Share of scan answers in the last 30 days that named the brand, or null before a scan. */
+                mentionRate: number | null;
+                /** @description The same share per engine family. */
+                engines: {
+                    /** @description Engine family, such as `openai`. */
+                    engine: string;
+                    checks: number;
+                    mentioned: number;
+                    rate: number;
+                }[];
+            } | null;
+            /** @description A prompt to track for the cluster when none covers it. */
+            suggestedPrompt: string;
+            /** @description The page Google and Bing show most for the cluster. */
+            page: string | null;
+            /** @description SEO numbers rolled up from the keywords: volume summed, CPC weighted by volume, difficulty of the lead keyword. Null until a provider reports any. */
+            metrics: {
+                /** @description Average monthly searches, or null until a provider reports it. */
+                searchVolume: number | null;
+                /** @description Keyword difficulty from 0 (easy) to 100 (hard). */
+                difficulty: number | null;
+                /** @description Average cost per click, in `currency`. */
+                cpc: number | null;
+                /** @description ISO 4217 code of `cpc`. */
+                currency: string | null;
+                /** @description Result types on the search results page, such as `featured_snippet`. */
+                serpFeatures: string[];
+            } | null;
+            /**
+             * @description The cluster's next step. `fix_page`: queue an Autopilot fix for `page`. `write_page`: queue a new page in Autopilot. Both use the cluster's autopilot endpoint. `track_prompt`: track `suggestedPrompt` with the prompts endpoint. `covered`: a tracked prompt covers it, so its content gap is in the project's gaps.
+             * @enum {string}
+             */
+            nextAction: "fix_page" | "write_page" | "track_prompt" | "covered";
+            /** @description The Autopilot idea already acting on the cluster: the fix for its page or the new page. Read or write it with the Autopilot endpoints. */
+            idea: {
+                findingId: string;
+                /**
+                 * @description `suggested` means queued as an idea and nothing written yet; `open` while writing, `proposed` once a pull request is open, then `merged`, `dismissed`, `expired` or `failed`.
+                 * @enum {string}
+                 */
+                status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
+                pullRequestUrl: string | null;
+            } | null;
+            keywords: components["schemas"]["GeoKeyword"][];
+        };
+        GeoKeyword: {
+            keyword: string;
+            /** @description Where the searches were seen: `gsc` (Google Search Console), `bing` (Bing Webmaster Tools) or `ai_grounding` (web searches AI engines ran while answering tracked prompts). */
+            sources: ("gsc" | "bing" | "ai_grounding")[];
+            impressions: number;
+            clicks: number;
+            position: number | null;
+            /** @description The page Google or Bing showed most for the keyword. */
+            page: string | null;
+            aiSearches: number;
+            aiEngines: string[];
+            metrics: components["schemas"]["GeoKeywordSeoMetrics"];
+        };
+        /** @description Third-party SEO numbers for the keyword, or null until an SEO data provider reports them. */
+        GeoKeywordSeoMetrics: {
+            /** @description Average monthly searches, or null until a provider reports it. */
+            searchVolume: number | null;
+            /** @description Keyword difficulty from 0 (easy) to 100 (hard). */
+            difficulty: number | null;
+            /** @description Average cost per click, in `currency`. */
+            cpc: number | null;
+            /** @description ISO 4217 code of `cpc`. */
+            currency: string | null;
+            /** @description Result types on the search results page, such as `featured_snippet`. */
+            serpFeatures: string[];
+            /** @enum {string|null} */
+            intent: "informational" | "commercial" | "transactional" | "navigational" | null;
+            /** @description Which SEO data provider reported these numbers. */
+            source: string;
+            updatedAt: string;
+        } | null;
+        GeoKeywordClusterResponse: {
+            cluster: components["schemas"]["GeoKeywordCluster"];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /** @description The Autopilot idea the cluster queued. Nothing is written or charged until someone writes the idea. */
+        GeoKeywordAutopilotResponse: {
+            findingId: string;
+            /** @enum {string} */
+            action: "fix_page" | "write_page";
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
         };
         /** @description The project's not-confused-with list and its suggestions. */
         ListGeoNameCollisionsResponse: {
@@ -6564,6 +7186,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A different product that shares your brand's name. Answers about it don't count as mentions of you. */
@@ -6617,6 +7244,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         CreateGeoScanRequest: components["schemas"]["CreateGeoPromptScanRequest"] & {
@@ -6663,6 +7295,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A GEO scan run and its progress. */
@@ -6731,6 +7368,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Brand visibility per answer engine for the selected window or scan. */
@@ -6768,6 +7410,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Daily brand visibility per answer engine for the selected window. */
@@ -6801,6 +7448,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Content published for the project and whether AI answers cite it: the green dots on the visibility chart. */
@@ -6847,6 +7499,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description How the prompt its GEO brief targeted moved against all other prompts, before vs after publishing. Null when the brief targeted no tracked prompt or the post hasn't been cited. */
@@ -6910,6 +7567,17 @@ export interface components {
                     /** @description Source domain; empty when it cannot be derived from the URL. */
                     domain: string;
                 }[];
+                /** @description Pages the engine retrieved while searching but did not cite. Reported for ChatGPT, Perplexity and Copilot. */
+                retrievedSources: {
+                    /** @description Source title, falling back to its domain or URL. */
+                    title: string;
+                    /** @description Source page URL. */
+                    url: string;
+                    /** @description Source domain; empty when it cannot be derived from the URL. */
+                    domain: string;
+                    /** @description Whether the page is on your website or tracked domains. */
+                    owned: boolean;
+                }[];
                 /** @description ISO timestamp when this answer was captured. */
                 lastCheckedAt: string;
             }[];
@@ -6923,6 +7591,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A page of compact latest answers per tracked prompt and engine. */
@@ -6970,6 +7643,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description One stored answer engine result with its full answer text and sources. */
@@ -7007,6 +7685,17 @@ export interface components {
                     /** @description Source domain; empty when it cannot be derived from the URL. */
                     domain: string;
                 }[];
+                /** @description Pages the engine retrieved while searching but did not cite. Reported for ChatGPT, Perplexity and Copilot. */
+                retrievedSources: {
+                    /** @description Source title, falling back to its domain or URL. */
+                    title: string;
+                    /** @description Source page URL. */
+                    url: string;
+                    /** @description Source domain; empty when it cannot be derived from the URL. */
+                    domain: string;
+                    /** @description Whether the page is on your website or tracked domains. */
+                    owned: boolean;
+                }[];
                 /** @description ISO timestamp when this answer was captured. */
                 lastCheckedAt: string;
                 /** @description Why the engine stopped generating, as reported by its API. Null when not reported. */
@@ -7030,6 +7719,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description How often answers named each brand, including yours, in the selected window. */
@@ -7069,6 +7763,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Brand visibility per tracked language for the selected window. */
@@ -7111,6 +7810,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Daily mentions of one competitor brand and the prompts whose answers named it. */
@@ -7151,6 +7855,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description What changed in brand mentions, positions and citations between the two latest completed scans. */
@@ -7226,6 +7935,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Past answers to one tracked prompt across engines and scans. */
@@ -7267,6 +7981,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description How positively answers mention the brand, per engine and day, compared with the previous period. */
@@ -7499,6 +8218,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The stored AI analysis of what answers praise and criticize about the brand. */
@@ -7572,6 +8296,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A page of brand mentions filtered by sentiment. */
@@ -7616,6 +8345,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A page of the project's shelf sources, which are the pages AI answers cite, with their brand placements and listing tickets. */
@@ -7777,6 +8511,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Cited domains ranked by how consistently answer engines cite them, with their class and outreach opportunity. */
@@ -7900,6 +8639,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Shelf Space entries with their next step, why and what to do, best first. */
@@ -7918,6 +8662,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoShelfEntry: {
@@ -8043,6 +8792,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoShelfEntryUpdateRequest: {
@@ -8058,14 +8812,21 @@ export interface components {
              * @description Due date (ISO 8601), or null to clear it.
              */
             dueAt?: string | null;
-            /** @enum {string|null} */
+            /**
+             * @description Ticket priority the team sets: low, medium or high, or null to clear it. Opens a ticket when there is none. Separate from nextStep.priority, the score Notra computes for each entry.
+             * @enum {string|null}
+             */
             priority?: "low" | "medium" | "high" | null;
+            /** @description Free-text ticket notes, up to 2000 characters, or null to clear them. Replaces the existing notes. Opens a ticket when there is none. */
             notes?: string | null;
             /** @description Record what you saw on the page, as a teammate would in the dashboard. Use it after check_page. */
             onPage?: {
                 /** @description Tracked competitor id, or null for your own brand. */
                 competitorId: string | null;
-                /** @enum {string} */
+                /**
+                 * @description present: the brand is on the page. absent: it is not. unknown: not checked. Sending unknown for a competitor removes its recorded placement.
+                 * @enum {string}
+                 */
                 status: "present" | "absent" | "unknown";
             }[];
         };
@@ -8075,6 +8836,7 @@ export interface components {
              * @description Page to track. Fails with 409 when it is already on the shelf.
              */
             url: string;
+            /** @description Page title. Left out or null, Notra fills in the title it reads from the page. */
             title?: string | null;
             /**
              * @description Type of page. Guessed from the domain when left out.
@@ -8104,6 +8866,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Products ChatGPT showed, most often shown first. */
             products: {
@@ -8173,6 +8940,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Brands of the products shown, most often shown first. */
             brands: {
@@ -8208,6 +8980,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Merchants behind the product cards, most cards first. */
             merchants: {
@@ -8242,6 +9019,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Merchant links whose product page could be read. */
             checkedOffers: number;
@@ -8286,6 +9068,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         ClaimGeoContentRequest: {
@@ -8326,6 +9113,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         ReleaseGeoContentClaimRequest: {
@@ -8611,6 +9403,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The prompt gap's new ignored state and the workspace it belongs to. */
@@ -8629,6 +9426,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         UpdateGeoContentGapRequest: {
@@ -8649,6 +9451,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Overview of a content brief. */
@@ -8682,6 +9489,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description A content brief with its article plan and writer state. */
@@ -8798,6 +9610,15 @@ export interface components {
                     /** @description Engines whose answer cited this domain. */
                     engines: number;
                 }[];
+                /** @description Pages on your website or tracked domains that engines retrieved while searching but did not cite. */
+                ownRetrievedPages?: {
+                    /** @description Page URL. */
+                    url: string;
+                    /** @description Page title. */
+                    title: string;
+                    /** @description Engines that retrieved this page while searching without citing it. */
+                    engines: number;
+                }[];
                 /** @description ISO timestamp of the newest answer used. */
                 capturedAt: string | null;
             } | null;
@@ -8854,6 +9675,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         PlanGeoContentBriefRequest: {
@@ -8899,6 +9725,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The project's agent readiness reports, with the latest result, any running scan, the score history and the checks that changed. */
@@ -9025,6 +9856,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description One agent readiness scan of the project's website. As `report` it is the latest completed scan; as `scan` it is a newer run that is still running or failed. Either is null when there is none. */
@@ -9120,6 +9956,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoWhatsNextResponse: {
@@ -9229,6 +10070,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description AI crawler and AI referral traffic totals, sources and daily counts for the window. */
@@ -9302,6 +10148,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Recent individual AI crawler and AI referral requests. */
@@ -9350,6 +10201,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description AI crawler and AI referral journeys, each a group of requests from one agent session. */
@@ -9390,6 +10246,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The individual requests that make up one traffic journey. */
@@ -9425,6 +10286,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description AI crawler and AI referral requests per page, source and visitor type. */
@@ -9461,6 +10327,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Usage, errors, clients and tools of your MCP server for the window. */
@@ -9652,6 +10523,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Call sequences, failures and intents for one MCP server tool. */
@@ -9713,6 +10589,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Tracking install instructions without the secret token. */
@@ -9755,6 +10636,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Public key for the notra.js browser script, bound to one project. Safe to put in page HTML; it only records human page views on that project's tracked domains and survives token rotation. Only present when web analytics is enabled for the workspace and it has a project. */
             webKey?: string;
@@ -9782,6 +10668,131 @@ export interface components {
                 /** @description Where page views go when the script loads from Notra's script host; set it as the tag's data-api. */
                 collectUrl?: string;
             };
+            /** @description Ready-to-run coding-agent instructions, one per install method. Each names the token's environment variable and tells the agent to ask the user for its value instead of embedding it. */
+            agentPrompts: {
+                /** @description Prompt for AI crawler and referral tracking with @usenotra/sdk, per framework. It tells the agent to check how live requests are served first and to fall back to a log drain for static hosting. */
+                server: {
+                    next: string;
+                    nuxt: string;
+                    netlify: string;
+                    tanstack: string;
+                    astro: string;
+                    sveltekit: string;
+                    reactRouter: string;
+                };
+                /** @description Prompt for notra.js website analytics with the project's public web key filled in. Only present when the response has a webKey. */
+                script?: string;
+                /** @description Prompt for MCP server analytics, per transport. */
+                mcp: {
+                    /** @description Streamable HTTP servers. */
+                    http: string;
+                    /** @description stdio servers. */
+                    stdio: string;
+                };
+                /** @description Prompt that creates a Cloudflare Logpush job for sites proxied through Cloudflare. */
+                cloudflare: string;
+            };
+            /** @description Code that adds @usenotra/sdk/mcp tracking to an MCP server, per transport. It reads the token from NOTRA_GEO_TOKEN. */
+            mcpSnippets: {
+                /** @description Streamable HTTP servers. */
+                http: string;
+                /** @description stdio servers. */
+                stdio: string;
+            };
+            /** @description Install guides for each method. */
+            docs: {
+                agentSetup: string;
+                overview: string;
+                script: string;
+                mcp: string;
+                serverLogs: string;
+                vercel: string;
+                cloudflare: string;
+                frameworks: {
+                    next: string;
+                    nuxt: string;
+                    netlify: string;
+                    tanstack: string;
+                    astro: string;
+                    sveltekit: string;
+                    reactRouter: string;
+                };
+            };
+        };
+        /** @description Which kinds of tracking have reached Notra for one project. */
+        GeoTrackingStatusResponse: {
+            /** @description False when the analytics backend isn't configured for this deployment; every source then reads as not detected. */
+            configured: boolean;
+            /** @description The project checked. */
+            projectId: string;
+            /** @description Hosts ingest accepts for this project: the brand website plus its tracked domains, subdomains included. Events from other hosts are dropped. */
+            trackedHosts: string[];
+            /** @description Hosts that sent events with this project's token or key but aren't tracked, so ingest dropped them. Add them with POST /v1/projects/{projectId}/geo/traffic/tracked-domains if they belong to the site. */
+            rejectedHosts: string[];
+            /** @description notra.js website analytics. */
+            web: {
+                /** @description Notra has stored at least one event of this kind for the project. */
+                detected: boolean;
+                /** @description First day (YYYY-MM-DD) with a notra.js page view; null before the first one. */
+                firstDay: string | null;
+            };
+            /** @description AI crawlers seen by the server tracker, a log drain or a Notra Site. */
+            agent: {
+                /** @description Notra has stored at least one event of this kind for the project. */
+                detected: boolean;
+                /** @description Latest stored AI crawler or AI-cited fetch, as an ISO 8601 timestamp. Only the server tracker, a log drain or a Notra Site records these; AI referrals don't count here, because notra.js records them too. Crawlers visit on their own schedule, so a quiet new site can wait hours for the first one. */
+                lastEventAt: string | null;
+            };
+            /** @description MCP server analytics. */
+            mcp: {
+                /** @description Notra has stored at least one event of this kind for the project. */
+                detected: boolean;
+                /** @description Latest request your MCP server reported in the last 90 days, as an ISO 8601 timestamp. Events arrive in batches every few minutes. */
+                lastEventAt: string | null;
+            };
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        AddGeoTrackedDomainResponse: {
+            /** @description The project's tracked domains after the change, besides the brand website. */
+            domains: string[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        AddGeoTrackedDomainRequest: {
+            /**
+             * @description Domain to track, such as a host listed in rejectedHosts by GET /geo/ingest/status. Subdomains are included.
+             * @example docs.example.com
+             */
+            host: string;
         };
         /** @description A newly issued tracking token with its install instructions. */
         GeoIngestTokenResponse: {
@@ -9823,6 +10834,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
             /** @description Tracking token. Shown once per request; rotating invalidates every previously issued token. */
             token: string;
@@ -9851,6 +10867,56 @@ export interface components {
                 integrity: string;
                 /** @description Where page views go when the script loads from Notra's script host; set it as the tag's data-api. */
                 collectUrl?: string;
+            };
+            /** @description Ready-to-run coding-agent instructions, one per install method. Each names the token's environment variable and tells the agent to ask the user for its value instead of embedding it. */
+            agentPrompts: {
+                /** @description Prompt for AI crawler and referral tracking with @usenotra/sdk, per framework. It tells the agent to check how live requests are served first and to fall back to a log drain for static hosting. */
+                server: {
+                    next: string;
+                    nuxt: string;
+                    netlify: string;
+                    tanstack: string;
+                    astro: string;
+                    sveltekit: string;
+                    reactRouter: string;
+                };
+                /** @description Prompt for notra.js website analytics with the project's public web key filled in. Only present when the response has a webKey. */
+                script?: string;
+                /** @description Prompt for MCP server analytics, per transport. */
+                mcp: {
+                    /** @description Streamable HTTP servers. */
+                    http: string;
+                    /** @description stdio servers. */
+                    stdio: string;
+                };
+                /** @description Prompt that creates a Cloudflare Logpush job for sites proxied through Cloudflare. */
+                cloudflare: string;
+            };
+            /** @description Code that adds @usenotra/sdk/mcp tracking to an MCP server, per transport. It reads the token from NOTRA_GEO_TOKEN. */
+            mcpSnippets: {
+                /** @description Streamable HTTP servers. */
+                http: string;
+                /** @description stdio servers. */
+                stdio: string;
+            };
+            /** @description Install guides for each method. */
+            docs: {
+                agentSetup: string;
+                overview: string;
+                script: string;
+                mcp: string;
+                serverLogs: string;
+                vercel: string;
+                cloudflare: string;
+                frameworks: {
+                    next: string;
+                    nuxt: string;
+                    netlify: string;
+                    tanstack: string;
+                    astro: string;
+                    sveltekit: string;
+                    reactRouter: string;
+                };
             };
         };
         /** @description Human web analytics totals, daily views and hosts for the window. */
@@ -9918,6 +10984,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Human web analytics broken down by page, referrer, country, device and more. */
@@ -10050,6 +11121,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Sessions and visitors per value of one UTM parameter. */
@@ -10080,6 +11156,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description AI crawler and AI referral journey counts per source and per page. */
@@ -10149,6 +11230,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description Analytics history imports for the project and their progress. */
@@ -10229,9 +11315,15 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleResponse: {
+            /** @description Whether the project has this search engine connected. */
             connected: boolean;
             /**
              * @description `reauth_required` means the account owner has to reconnect in the dashboard. Null while nothing is connected.
@@ -10240,7 +11332,9 @@ export interface components {
             status: "active" | "reauth_required" | null;
             /** @description The property or site this project reads from. */
             siteUrl: string | null;
+            /** @description When the last successful sync finished, as an ISO timestamp. A failed sync leaves it unchanged. Null before the first successful sync. */
             lastSyncedAt: string | null;
+            /** @description The error stored from a failed sync, or null. A failure that needs reconnecting shows in status instead, so null alone does not mean the last sync succeeded. */
             lastError: string | null;
             /** @description The queries stored by the last sync, ranked by opportunity, not by clicks. */
             queries: components["schemas"]["GeoSearchEngineQuery"][];
@@ -10256,17 +11350,27 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchEngineQuery: {
+            /** @description The search query. */
             query: string;
+            /** @description Clicks to the site from this query over the sync window. */
             clicks: number;
+            /** @description Times the site appeared for this query over the sync window. */
             impressions: number;
             /** @description Average ranking position. */
             position: number;
             /** @description The page shown most often for this query. */
             page?: string;
+            /** @description Average position of `page` for this query. */
             pagePosition?: number;
+            /** @description Impressions of `page` for this query. */
             pageImpressions?: number;
             /** @description Impressions in Google AI Overviews and AI Mode over the same window. Google only. */
             aiImpressions?: number;
@@ -10274,6 +11378,7 @@ export interface components {
             aiClicks?: number;
         };
         GeoBingWebmasterResponse: {
+            /** @description Whether the project has this search engine connected. */
             connected: boolean;
             /**
              * @description `reauth_required` means the account owner has to reconnect in the dashboard. Null while nothing is connected.
@@ -10282,7 +11387,9 @@ export interface components {
             status: "active" | "reauth_required" | null;
             /** @description The property or site this project reads from. */
             siteUrl: string | null;
+            /** @description When the last successful sync finished, as an ISO timestamp. A failed sync leaves it unchanged. Null before the first successful sync. */
             lastSyncedAt: string | null;
+            /** @description The error stored from a failed sync, or null. A failure that needs reconnecting shows in status instead, so null alone does not mean the last sync succeeded. */
             lastError: string | null;
             /** @description The queries stored by the last sync, ranked by opportunity, not by clicks. */
             queries: components["schemas"]["GeoSearchEngineQuery"][];
@@ -10296,6 +11403,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleAiPerformanceResponse: {
@@ -10310,27 +11422,42 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
+        /** @description Null when Search Console is not connected, has no property, needs reconnecting or Google Search data is off. */
         GeoSearchConsoleAiPerformance: {
+            /** @description First day of the reported window, YYYY-MM-DD. */
             startDate: string;
+            /** @description Last day of the reported window, YYYY-MM-DD. */
             endDate: string;
             /** @description Totals from AI Overviews and AI Mode. */
             generativeAi: {
+                /** @description Clicks to the site. */
                 clicks: number;
+                /** @description Times the site appeared in results. */
                 impressions: number;
                 /** @description Click-through rate from 0 to 1. */
                 ctr: number;
             };
             /** @description Totals from all Google web search, to compare the AI share against. */
             overall: {
+                /** @description Clicks to the site. */
                 clicks: number;
+                /** @description Times the site appeared in results. */
                 impressions: number;
                 /** @description Click-through rate from 0 to 1. */
                 ctr: number;
             };
+            /** @description Pages that appeared in AI Overviews or AI Mode, with their totals. */
             pages: {
+                /** @description Clicks to the site. */
                 clicks: number;
+                /** @description Times the site appeared in results. */
                 impressions: number;
                 /** @description Click-through rate from 0 to 1. */
                 ctr: number;
@@ -10339,7 +11466,9 @@ export interface components {
             }[];
             /** @description Null when Google does not return queries for this scope. */
             queries: {
+                /** @description Clicks to the site. */
                 clicks: number;
+                /** @description Times the site appeared in results. */
                 impressions: number;
                 /** @description Click-through rate from 0 to 1. */
                 ctr: number;
@@ -10405,6 +11534,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleDecliningPagesResponse: {
@@ -10480,6 +11614,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleOpportunitiesResponse: {
@@ -10517,6 +11656,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleInspectionResponse: {
@@ -10599,6 +11743,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleSitemapsResponse: {
@@ -10647,6 +11796,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         GeoSearchConsoleSitesResponse: {
@@ -10674,6 +11828,11 @@ export interface components {
                 name: string;
                 /** @description Workspace logo image URL. Null when none is set. */
                 logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The newly started agent session. */
@@ -10745,6 +11904,9 @@ export type GeoHandoffCreateRequest = components['schemas']['GeoHandoffCreateReq
 export type GeoHandoffPayload = components['schemas']['GeoHandoffPayload'];
 export type ErrorResponse = components['schemas']['ErrorResponse'];
 export type GeoHandoffClaimRequest = components['schemas']['GeoHandoffClaimRequest'];
+export type PostImage = components['schemas']['PostImage'];
+export type UploadPostImageRequest = components['schemas']['UploadPostImageRequest'];
+export type UploadPostImageFormRequest = components['schemas']['UploadPostImageFormRequest'];
 export type PostGitHubSync = components['schemas']['PostGitHubSync'];
 export type NotraEvent = components['schemas']['NotraEvent'];
 export type PostScheduleResponse = components['schemas']['PostScheduleResponse'];
@@ -10850,6 +12012,12 @@ export type PutGeoCompetitorRequest = components['schemas']['PutGeoCompetitorReq
 export type GeoCompetitorSuggestionsResponse = components['schemas']['GeoCompetitorSuggestionsResponse'];
 export type ImportGeoCompetitorsResponse = components['schemas']['ImportGeoCompetitorsResponse'];
 export type ImportGeoCompetitorsRequest = components['schemas']['ImportGeoCompetitorsRequest'];
+export type GeoKeywordsResponse = components['schemas']['GeoKeywordsResponse'];
+export type GeoKeywordCluster = components['schemas']['GeoKeywordCluster'];
+export type GeoKeyword = components['schemas']['GeoKeyword'];
+export type GeoKeywordSeoMetrics = components['schemas']['GeoKeywordSeoMetrics'];
+export type GeoKeywordClusterResponse = components['schemas']['GeoKeywordClusterResponse'];
+export type GeoKeywordAutopilotResponse = components['schemas']['GeoKeywordAutopilotResponse'];
 export type ListGeoNameCollisionsResponse = components['schemas']['ListGeoNameCollisionsResponse'];
 export type GeoNameCollision = components['schemas']['GeoNameCollision'];
 export type AddGeoNameCollisionRequest = components['schemas']['AddGeoNameCollisionRequest'];
@@ -10915,6 +12083,9 @@ export type GeoTrafficPagesResponse = components['schemas']['GeoTrafficPagesResp
 export type GeoMcpAnalyticsResponse = components['schemas']['GeoMcpAnalyticsResponse'];
 export type GeoMcpToolDetailResponse = components['schemas']['GeoMcpToolDetailResponse'];
 export type GeoIngestSetupResponse = components['schemas']['GeoIngestSetupResponse'];
+export type GeoTrackingStatusResponse = components['schemas']['GeoTrackingStatusResponse'];
+export type AddGeoTrackedDomainResponse = components['schemas']['AddGeoTrackedDomainResponse'];
+export type AddGeoTrackedDomainRequest = components['schemas']['AddGeoTrackedDomainRequest'];
 export type GeoIngestTokenResponse = components['schemas']['GeoIngestTokenResponse'];
 export type GeoWebAnalyticsResponse = components['schemas']['GeoWebAnalyticsResponse'];
 export type GeoWebAnalyticsBreakdownsResponse = components['schemas']['GeoWebAnalyticsBreakdownsResponse'];
@@ -11292,6 +12463,141 @@ export interface operations {
             };
         };
     };
+    uploadPostImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadPostImageRequest"];
+                "multipart/form-data": components["schemas"]["UploadPostImageFormRequest"];
+            };
+        };
+        responses: {
+            /** @description Image stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Workspace the request ran in. */
+                        organization: {
+                            /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                            id: string;
+                            /** @description URL-safe workspace handle, unique across Notra. */
+                            slug: string;
+                            /** @description Workspace display name. */
+                            name: string;
+                            /** @description Workspace logo image URL. Null when none is set. */
+                            logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+                        };
+                        image: components["schemas"]["PostImage"];
+                    };
+                };
+            };
+            /** @description Invalid body, an image that is not a supported type or is too large, or a url that could not be downloaded or does not resolve to a public address */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden, or uploads are disabled in the demo */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported content type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description The image could not be stored; retry the request */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication service or image storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listPosts: {
         parameters: {
             query?: {
@@ -11331,6 +12637,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Posts on this page matching the filters, in the requested sort order. */
                         posts: {
@@ -11652,6 +12963,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description The created post. */
                         post: {
@@ -11902,6 +13218,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Every author in the organization, sorted by name. */
                         authors: {
@@ -12040,6 +13361,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Null when no post with this ID exists in the organization; the response is still 200. */
                         post: {
@@ -12280,6 +13606,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -12455,6 +13786,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description The post after the update was saved. */
                         post: {
@@ -12595,6 +13931,11 @@ export interface operations {
                             updatedAt: string;
                         };
                         githubSync: components["schemas"]["PostGitHubSync"] & unknown;
+                        /** @description Set when this update moved a published post on a Notra Site or GitHub to draft and took its page down. Null otherwise. */
+                        siteRemoval: {
+                            /** @description The pull request that removes the page once merged, when the branch needs a review. Null when the page is already gone. */
+                            pullRequestUrl: string | null;
+                        } | null;
                     };
                 };
             };
@@ -12616,7 +13957,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Forbidden, or moving a post on a Site to draft without the sites.write scope */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -12634,7 +13975,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Post slug already exists or concurrent modification */
+            /** @description Post slug already exists, concurrent modification, or another request is publishing the post */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12669,7 +14010,7 @@ export interface operations {
                     "application/json": components["schemas"]["RateLimitErrorResponse"];
                 };
             };
-            /** @description Post saved, but its GitHub sync could not be queued; send the update again */
+            /** @description Post saved, but its GitHub sync could not be queued; or, when moving to draft, its page could not be taken off its Site and nothing was saved. Send the update again */
             502: {
                 headers: {
                     [name: string]: unknown;
@@ -12678,7 +14019,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Authentication service unavailable */
+            /** @description Authentication service unavailable, or GitHub could not list the files of a post moving to draft; nothing was saved */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -12863,6 +14204,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Asynchronous post generation job. */
                         job: {
@@ -13043,6 +14389,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description The draft pull request holding the post. */
                         pullRequest: {
@@ -13347,7 +14698,7 @@ export interface operations {
                             /** @description HTTPS URL that receives signed POST requests. */
                             url: string;
                             /** @description Event types delivered to this endpoint. */
-                            events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received")[];
+                            events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published")[];
                             /** @description Disabled endpoints receive no deliveries. */
                             enabled: boolean;
                             /** @description When the endpoint was created, as an ISO 8601 timestamp. */
@@ -13445,7 +14796,7 @@ export interface operations {
                 "application/json": {
                     /** Format: uri */
                     url: string;
-                    events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received")[];
+                    events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published")[];
                 };
             };
         };
@@ -13466,7 +14817,7 @@ export interface operations {
                             /** @description HTTPS URL that receives signed POST requests. */
                             url: string;
                             /** @description Event types delivered to this endpoint. */
-                            events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received")[];
+                            events: ("post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published")[];
                             /** @description Disabled endpoints receive no deliveries. */
                             enabled: boolean;
                             /** @description When the endpoint was created, as an ISO 8601 timestamp. */
@@ -13695,7 +15046,7 @@ export interface operations {
                              * @description Type of event the delivery carries.
                              * @enum {string}
                              */
-                            eventType: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received";
+                            eventType: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published";
                             /**
                              * @description pending waits for its first attempt, sending is in flight and retrying waits for another attempt. succeeded got a 2xx response; failed ran out of attempts or hit an error that is not retried; cancelled stopped because the endpoint was removed or disabled.
                              * @enum {string}
@@ -13823,7 +15174,7 @@ export interface operations {
                              * @description Type of event the delivery carries.
                              * @enum {string}
                              */
-                            eventType: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received";
+                            eventType: "post.generation.completed" | "post.generation.failed" | "post.generation.skipped" | "brand_identity.generation.completed" | "brand_identity.generation.failed" | "post.published" | "post.created" | "post.updated" | "post.deleted" | "post.unpublished" | "geo.scan.completed" | "geo.scan.failed" | "geo.alert.triggered" | "autopilot.run.finished" | "autopilot.finding.proposed" | "autopilot.brief.ready" | "feedback.received" | "site.content.published";
                             /**
                              * @description pending waits for its first attempt, sending is in flight and retrying waits for another attempt. succeeded got a 2xx response; failed ran out of attempts or hit an error that is not retried; cancelled stopped because the endpoint was removed or disabled.
                              * @enum {string}
@@ -14043,7 +15394,7 @@ export interface operations {
             query?: {
                 /** @description nextCursor from the previous response. Omit on the first request to start at the oldest kept event, or at since. */
                 cursor?: string;
-                /** @description Comma-separated event types to return. Omit for every type. One or more of: post.generation.completed, post.generation.failed, post.generation.skipped, brand_identity.generation.completed, brand_identity.generation.failed, post.published, post.created, post.updated, post.deleted, post.unpublished, geo.scan.completed, geo.scan.failed, geo.alert.triggered, autopilot.run.finished, autopilot.finding.proposed, autopilot.brief.ready, feedback.received. */
+                /** @description Comma-separated event types to return. Omit for every type. One or more of: post.generation.completed, post.generation.failed, post.generation.skipped, brand_identity.generation.completed, brand_identity.generation.failed, post.published, post.created, post.updated, post.deleted, post.unpublished, geo.scan.completed, geo.scan.failed, geo.alert.triggered, autopilot.run.finished, autopilot.finding.proposed, autopilot.brief.ready, feedback.received, site.content.published. */
                 types?: string;
                 /** @description Only return events created at or after this ISO 8601 time. Events are kept for 30 days. */
                 since?: string;
@@ -14594,6 +15945,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -14695,6 +16051,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -14791,6 +16152,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description IDs of the threads this call resolved */
                         resolved: string[];
                         /** @description Threads that were already resolved, replies or not on this post */
                         skipped: string[];
@@ -14898,6 +16260,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description ID of the reply that was posted */
                         id: string;
                     };
                 };
@@ -15001,6 +16364,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Every brand identity in the organization, default first. */
                         brandIdentities: {
@@ -15133,6 +16501,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Website analysis job that fills in a brand identity's details. */
                         job: {
@@ -15281,6 +16654,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Website analysis job that fills in a brand identity's details. */
                         job: {
@@ -15439,6 +16817,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -15540,6 +16923,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Schedules that targeted the deleted resource. They are kept but set to enabled: false and stop running. IDs work with the /v1/schedules endpoints. */
                         disabledSchedules: {
@@ -15701,6 +17089,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description The brand identity after the update was saved. */
                         brandIdentity: {
@@ -15844,6 +17237,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Colors of the brand identity in display order. */
                         colors: {
@@ -15982,6 +17380,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description A color in a brand identity's palette. */
                         color: {
@@ -16113,6 +17516,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description ID of the deleted color. */
                         id: string;
@@ -16230,6 +17638,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description A color in a brand identity's palette. */
                         color: {
@@ -16385,6 +17798,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -16511,6 +17929,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -16692,6 +18115,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -16793,6 +18221,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                         /** @description Schedules that targeted the deleted resource. They are kept but set to enabled: false and stop running. IDs work with the /v1/schedules endpoints. */
                         disabledSchedules: {
@@ -16909,7 +18342,7 @@ export interface operations {
                             sourceType: "cron";
                             /** @description Timing settings for the schedule. */
                             sourceConfig: {
-                                /** @description When the schedule runs, in UTC. */
+                                /** @description When the schedule runs, in `timezone` (UTC when it is omitted). */
                                 cron: {
                                     /**
                                      * @description How often the schedule runs.
@@ -16918,7 +18351,7 @@ export interface operations {
                                      */
                                     frequency: "daily" | "weekly" | "monthly" | "custom";
                                     /**
-                                     * @description Hour of the day to run, in UTC (0-23).
+                                     * @description Hour of the day to run (0-23), on the clock of `timezone`, or UTC when it is omitted.
                                      * @example 9
                                      */
                                     hour: number;
@@ -16943,10 +18376,15 @@ export interface operations {
                                      */
                                     intervalDays?: number;
                                     /**
-                                     * @description UTC calendar date (YYYY-MM-DD) a custom interval counts from. Defaults to today.
+                                     * @description Calendar date (YYYY-MM-DD) a custom interval counts from, on the clock of `timezone`. Defaults to today.
                                      * @example 2026-09-03
                                      */
                                     anchorDate?: string;
+                                    /**
+                                     * @description IANA time zone the hour and days are read in, e.g. Europe/Berlin. Omit it to keep UTC. Daylight saving time is followed.
+                                     * @example Europe/Berlin
+                                     */
+                                    timezone?: string;
                                 };
                             };
                             /** @description Data sources each run reads from. */
@@ -17039,6 +18477,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -17141,7 +18584,7 @@ export interface operations {
                     sourceType: "cron";
                     /** @description Timing settings for the schedule. */
                     sourceConfig: {
-                        /** @description When the schedule runs, in UTC. */
+                        /** @description When the schedule runs, in `timezone` (UTC when it is omitted). */
                         cron: {
                             /**
                              * @description How often the schedule runs.
@@ -17150,7 +18593,7 @@ export interface operations {
                              */
                             frequency: "daily" | "weekly" | "monthly" | "custom";
                             /**
-                             * @description Hour of the day to run, in UTC (0-23).
+                             * @description Hour of the day to run (0-23), on the clock of `timezone`, or UTC when it is omitted.
                              * @example 9
                              */
                             hour: number;
@@ -17175,10 +18618,15 @@ export interface operations {
                              */
                             intervalDays?: number;
                             /**
-                             * @description UTC calendar date (YYYY-MM-DD) a custom interval counts from. Defaults to today.
+                             * @description Calendar date (YYYY-MM-DD) a custom interval counts from, on the clock of `timezone`. Defaults to today.
                              * @example 2026-09-03
                              */
                             anchorDate?: string;
+                            /**
+                             * @description IANA time zone the hour and days are read in, e.g. Europe/Berlin. Omit it to keep UTC. Daylight saving time is followed.
+                             * @example Europe/Berlin
+                             */
+                            timezone?: string;
                         };
                     };
                     /** @description Data sources each run reads from. Set at least one GitHub or Linear integration. */
@@ -17299,7 +18747,7 @@ export interface operations {
                             sourceType: "cron";
                             /** @description Timing settings for the schedule. */
                             sourceConfig: {
-                                /** @description When the schedule runs, in UTC. */
+                                /** @description When the schedule runs, in `timezone` (UTC when it is omitted). */
                                 cron: {
                                     /**
                                      * @description How often the schedule runs.
@@ -17308,7 +18756,7 @@ export interface operations {
                                      */
                                     frequency: "daily" | "weekly" | "monthly" | "custom";
                                     /**
-                                     * @description Hour of the day to run, in UTC (0-23).
+                                     * @description Hour of the day to run (0-23), on the clock of `timezone`, or UTC when it is omitted.
                                      * @example 9
                                      */
                                     hour: number;
@@ -17333,10 +18781,15 @@ export interface operations {
                                      */
                                     intervalDays?: number;
                                     /**
-                                     * @description UTC calendar date (YYYY-MM-DD) a custom interval counts from. Defaults to today.
+                                     * @description Calendar date (YYYY-MM-DD) a custom interval counts from, on the clock of `timezone`. Defaults to today.
                                      * @example 2026-09-03
                                      */
                                     anchorDate?: string;
+                                    /**
+                                     * @description IANA time zone the hour and days are read in, e.g. Europe/Berlin. Omit it to keep UTC. Daylight saving time is followed.
+                                     * @example Europe/Berlin
+                                     */
+                                    timezone?: string;
                                 };
                             };
                             /** @description Data sources each run reads from. */
@@ -17425,6 +18878,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -17553,6 +19011,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -17670,7 +19133,7 @@ export interface operations {
                             sourceType: "cron";
                             /** @description Timing settings for the schedule. */
                             sourceConfig: {
-                                /** @description When the schedule runs, in UTC. */
+                                /** @description When the schedule runs, in `timezone` (UTC when it is omitted). */
                                 cron: {
                                     /**
                                      * @description How often the schedule runs.
@@ -17679,7 +19142,7 @@ export interface operations {
                                      */
                                     frequency: "daily" | "weekly" | "monthly" | "custom";
                                     /**
-                                     * @description Hour of the day to run, in UTC (0-23).
+                                     * @description Hour of the day to run (0-23), on the clock of `timezone`, or UTC when it is omitted.
                                      * @example 9
                                      */
                                     hour: number;
@@ -17704,10 +19167,15 @@ export interface operations {
                                      */
                                     intervalDays?: number;
                                     /**
-                                     * @description UTC calendar date (YYYY-MM-DD) a custom interval counts from. Defaults to today.
+                                     * @description Calendar date (YYYY-MM-DD) a custom interval counts from, on the clock of `timezone`. Defaults to today.
                                      * @example 2026-09-03
                                      */
                                     anchorDate?: string;
+                                    /**
+                                     * @description IANA time zone the hour and days are read in, e.g. Europe/Berlin. Omit it to keep UTC. Daylight saving time is followed.
+                                     * @example Europe/Berlin
+                                     */
+                                    timezone?: string;
                                 };
                             };
                             /** @description Data sources each run reads from. */
@@ -17796,6 +19264,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -17924,6 +19397,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -18063,6 +19541,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -18142,7 +19625,10 @@ export interface operations {
     };
     getAutopilotStatus: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -18234,7 +19720,7 @@ export interface operations {
                         workflows: {
                             id: string;
                             name: string;
-                            /** @description On means it runs every day with the daily Autopilot run */
+                            /** @description On means it runs on its own, daily or weekly, at the daily Autopilot run's hour */
                             enabled: boolean;
                             /** Format: date-time */
                             lastRunAt: string | null;
@@ -18254,7 +19740,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request or Autopilot cannot run */
+            /** @description Invalid request or Autopilot cannot run, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18331,6 +19817,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
             };
             header?: never;
             path?: never;
@@ -18345,31 +19833,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Runs, newest first */
                         runs: {
+                            /** @description Run id, for reading or stopping the run */
                             id: string;
-                            /** @enum {string} */
+                            /**
+                             * @description What started it: manual (a person or agent), cron (the daily schedule), onboarding, github (a @notra mention or a merge), suggestion (writing a dashboard suggestion) or slack. workflowKey says which automations ran
+                             * @enum {string}
+                             */
                             trigger: "manual" | "cron" | "onboarding" | "github" | "suggestion" | "slack";
-                            /** @enum {string} */
+                            /**
+                             * @description running, completed, failed, stopped (a person stopped it) or skipped (a scheduled run that never started, for example with no credits left)
+                             * @enum {string}
+                             */
                             status: "running" | "completed" | "failed" | "stopped" | "skipped";
+                            /** @description Which automations ran: autopilot.daily for all enabled ones, a single built-in automation such as autopilot.readiness, or autopilot.custom.<id> for a custom workflow */
                             workflowKey: string | null;
                             /** @description What a single-item run was about */
                             headline: string | null;
                             /** @description What it came to */
                             outcome: string | null;
+                            /** @description Findings the run created; null when it recorded no summary */
                             findings: number | null;
+                            /** @description Findings it turned into a pull request or draft for review */
                             proposed: number | null;
+                            /** @description Findings it could not finish */
                             failed: number | null;
+                            /** @description Short notes the run recorded about what it found */
                             insights: string[];
+                            /** @description Why the run failed, if it did */
                             error: string | null;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When the run started
+                             */
                             startedAt: string;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When it ended; null while it runs
+                             */
                             finishedAt: string | null;
                         }[];
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18444,7 +19952,10 @@ export interface operations {
     };
     startAutopilotRun: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -18471,12 +19982,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run's id, for reading or stopping it */
                         runId: string;
+                        /** @description true when a run was already going and runId names that run */
                         alreadyRunning: boolean;
                     };
                 };
             };
-            /** @description Invalid request or Autopilot cannot run */
+            /** @description Invalid request or Autopilot cannot run, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18560,7 +20073,10 @@ export interface operations {
     };
     stopAutopilotRun: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -18585,7 +20101,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request or Autopilot cannot run */
+            /** @description Invalid request or Autopilot cannot run, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18669,7 +20185,10 @@ export interface operations {
     };
     startAutopilotWorkflowRun: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -18698,11 +20217,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The started run's id, for stopping it */
                         runId: string;
                     };
                 };
             };
-            /** @description Invalid request or Autopilot cannot run */
+            /** @description Invalid request or Autopilot cannot run, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18794,9 +20314,225 @@ export interface operations {
             };
         };
     };
+    getAutopilotSettings: {
+        parameters: {
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+                /** @description Also list choices for one section. Slack and publishing require an owner or admin using an account key or OAuth. */
+                options?: "slack" | "publishing" | "schedule" | "usage";
+                /** @description For Slack: select a connected workspace. Defaults to the current one, then the first available. */
+                integrationId?: string;
+                /** @description For Slack: include the people who can be mentioned in this channel. */
+                channelId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settings and requested options */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        projectId: string;
+                        canManage: boolean;
+                        canResetOnboarding: boolean;
+                        outreachAvailable: boolean;
+                        settings: {
+                            enabled: boolean;
+                            dailyBrief: boolean;
+                            briefHour: number;
+                            timezone: string;
+                            jobs: {
+                                [key: string]: boolean;
+                            };
+                            repository: string | null;
+                            slackChannelName: string | null;
+                            reviewers: string[];
+                            /** Format: date-time */
+                            lastRunAt: string | null;
+                            repositoryBranch?: string | null;
+                            /** @description Folder new posts go into; null lets Autopilot find it */
+                            contentPath?: string | null;
+                            approvals?: {
+                                /**
+                                 * @description New posts
+                                 * @enum {string}
+                                 */
+                                posts: "ask" | "auto";
+                                /**
+                                 * @description Updates to existing pages
+                                 * @enum {string}
+                                 */
+                                updates: "ask" | "auto";
+                                /**
+                                 * @description Technical fixes
+                                 * @enum {string}
+                                 */
+                                fixes: "ask" | "auto";
+                            };
+                            /** @description Days before an untouched draft closes; null never */
+                            stalePullRequestDays?: number | null;
+                            maxOpenPullRequests?: number;
+                            /** @enum {string} */
+                            draftEmails?: "without_slack" | "always";
+                            /**
+                             * @description daily: a new Slack message each day. single: one message edited each day
+                             * @enum {string}
+                             */
+                            slackBriefStyle?: "daily" | "single";
+                            /** @description Who the brief mentions when something needs a decision: here, channel, Slack member or user group ids */
+                            slackBriefMentions?: string[];
+                            releaseFilters?: {
+                                excludedAuthors: string[];
+                                paths: {
+                                    [key: string]: string[];
+                                };
+                                repositories: string[];
+                            };
+                            projectId?: string | null;
+                            siteId?: string | null;
+                            onboarded: boolean;
+                            slackIntegrationId: string | null;
+                            slackChannelId: string | null;
+                            slackDirectMessage: boolean;
+                        } | null;
+                        schedule?: {
+                            timezones: string[];
+                            briefHours: number[];
+                        };
+                        slack?: {
+                            integrations: {
+                                id: string;
+                                name: string;
+                            }[];
+                            integrationId: string | null;
+                            channels: {
+                                id: string;
+                                name: string;
+                            }[];
+                            /**
+                             * @description Use as channelId to send the brief to yourself. Requires a verified Notra email matching a Slack member.
+                             * @enum {string|null}
+                             */
+                            directMessage: "me" | null;
+                            broadcasts: string[];
+                            members?: {
+                                id: string;
+                                name: string;
+                            }[];
+                        };
+                        publishing?: {
+                            sites: {
+                                id: string;
+                                name: string;
+                                repository: string;
+                                branch: string;
+                                contentPath: string;
+                            }[];
+                            repositories: {
+                                owner: string;
+                                name: string;
+                                defaultBranch: string;
+                            }[];
+                            authors: string[];
+                        };
+                        usage?: {
+                            /** @enum {string} */
+                            state: "available" | "exhausted" | "unknown" | "fair_use";
+                            credits: {
+                                usedFraction: number | null;
+                                unlimited: boolean;
+                                nextResetAt: number | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot entitlement required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A credential with the required scope and workspace role is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Autopilot is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot did not respond in time */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     updateAutopilotSettings: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -18809,11 +20545,11 @@ export interface operations {
                 "application/json": {
                     /** @description false pauses Autopilot entirely, true turns it back on */
                     enabled?: boolean;
-                    /** @description false stops the daily brief for the whole workspace; drafts are then emailed */
+                    /** @description false stops the daily brief for this project; drafts are then emailed */
                     dailyBrief?: boolean;
                     /** @description Hour of day (0-23) the daily run and brief happen */
                     briefHour?: number;
-                    /** @description IANA timezone such as Europe/Berlin */
+                    /** @description Workspace-wide IANA timezone such as Europe/Berlin, shared by Autopilot and Automations */
                     timezone?: string;
                     /** @description Automations to turn on (true) or off (false); omitted ones keep their setting. readiness: fixes from the Agent Readiness checks. keywords: posts for AI search gaps. commits: posts about shipped releases. prompts: suggests prompts to pause. refresh: updates stale pages. comparisons: comparison pages. rendering: makes pages readable by AI crawlers. links: internal links. landing: landing page copy. outreach: pitches to pages AI cites. */
                     jobs?: {
@@ -18848,6 +20584,24 @@ export interface operations {
                     };
                     /** @description Days before an untouched draft pull request is closed; null never */
                     stalePullRequestDays?: 7 | 14 | 30 | null;
+                    /** @description A site with a blog from the publishing options. The site determines the repository and folder. Set null to unlink it. */
+                    siteId?: string | null;
+                    /** @description Choose a connected GitHub repository and branch from the publishing options, or null to clear it. Unlink any site first or in the same request. */
+                    repository?: {
+                        owner: string;
+                        name: string;
+                        branch: string;
+                    } | null;
+                    /** @description Use integrationId and channelId from the Slack options. channelId `me` sends a welcome DM to the verified caller and selects that conversation. Use null to disconnect the brief. */
+                    slack?: {
+                        integrationId: string;
+                        channelId: string;
+                    } | null;
+                    /**
+                     * @description Only if canResetOnboarding is true: pause this Autopilot and restart setup. Send alone after explicit confirmation.
+                     * @enum {boolean}
+                     */
+                    resetOnboarding?: true;
                     /** @description Folder in the repository new posts go into, e.g. content/blog; null lets Autopilot find it */
                     contentPath?: string | null;
                     /**
@@ -18886,14 +20640,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @enum {boolean} */
+                        /**
+                         * @description Always true once the settings are saved
+                         * @enum {boolean}
+                         */
                         success: true;
                         /** @description Something the caller should tell the person */
                         note?: string;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18984,6 +20741,8 @@ export interface operations {
                 kind?: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing";
                 /** @description Newest first; at most 100 */
                 limit?: number;
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
             };
             header?: never;
             path?: never;
@@ -18998,33 +20757,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Matching findings, newest first */
                         findings: {
+                            /** @description When present, ask the user to choose a blog destination before writing or sending this item. */
+                            destinationNotice?: string;
+                            /** @description Finding id, for the finding tools and routes */
                             id: string;
-                            /** @enum {string} */
+                            /**
+                             * @description The automation that produced it
+                             * @enum {string}
+                             */
                             kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
-                            /** @enum {string} */
+                            /**
+                             * @description suggested: an idea not written yet. open: being written. proposed: a pull request or draft waits for review. merged: merged or published. dismissed: a person turned it down. expired: a stale draft that was closed. failed: Autopilot could not finish it
+                             * @enum {string}
+                             */
                             status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
                             /**
                              * @description What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed
                              * @enum {string}
                              */
                             state: "idea" | "writing" | "in_review" | "published" | "verified" | "not_moving" | "closed" | "failed";
+                            /** @description What the change is about */
                             title: string;
+                            /** @description The GitHub pull request with the change, null before one exists */
                             pullRequestUrl: string | null;
                             /**
                              * Format: date-time
                              * @description When Autopilot publishes it on its own, if it will
                              */
                             publishAt: string | null;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When Autopilot created the finding
+                             */
                             createdAt: string;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When the finding last changed
+                             */
                             updatedAt: string;
                         }[];
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19099,7 +20876,10 @@ export interface operations {
     };
     getAutopilotFinding: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: never;
             path: {
                 /** @description A finding's id from the finding list or status */
@@ -19117,26 +20897,43 @@ export interface operations {
                 content: {
                     "application/json": {
                         finding: {
+                            /** @description When present, ask the user to choose a blog destination before writing or sending this item. */
+                            destinationNotice?: string;
+                            /** @description Finding id, for the finding tools and routes */
                             id: string;
-                            /** @enum {string} */
+                            /**
+                             * @description The automation that produced it
+                             * @enum {string}
+                             */
                             kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
-                            /** @enum {string} */
+                            /**
+                             * @description suggested: an idea not written yet. open: being written. proposed: a pull request or draft waits for review. merged: merged or published. dismissed: a person turned it down. expired: a stale draft that was closed. failed: Autopilot could not finish it
+                             * @enum {string}
+                             */
                             status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
                             /**
                              * @description What it means for you, as the dashboard's review list shows it. idea: not written yet. writing. in_review: an open pull request or a draft waiting in Notra. published: merged or published, not measured yet. verified: merged and it earned citations or clicks. not_moving: merged and it didn't. closed. failed
                              * @enum {string}
                              */
                             state: "idea" | "writing" | "in_review" | "published" | "verified" | "not_moving" | "closed" | "failed";
+                            /** @description What the change is about */
                             title: string;
+                            /** @description The GitHub pull request with the change, null before one exists */
                             pullRequestUrl: string | null;
                             /**
                              * Format: date-time
                              * @description When Autopilot publishes it on its own, if it will
                              */
                             publishAt: string | null;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When Autopilot created the finding
+                             */
                             createdAt: string;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When the finding last changed
+                             */
                             updatedAt: string;
                             /** @description Why Autopilot picked it */
                             summary: string;
@@ -19165,7 +20962,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19249,7 +21046,10 @@ export interface operations {
     };
     writeAutopilotFinding: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19260,7 +21060,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Only for an unwritten idea without a connected blog. Set true to save a private draft in Notra instead of opening a pull request. */
+                    draftOnly?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description Writing started */
             200: {
@@ -19269,16 +21076,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
                         status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
                         /** @description The run writing it, after write */
                         runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
                         pullRequestUrl?: string | null;
                         /** @description The standing rule learned from a dismissal reason */
                         rule?: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19316,6 +21125,15 @@ export interface operations {
             };
             /** @description Finding not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -19362,7 +21180,10 @@ export interface operations {
     };
     dismissAutopilotFinding: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19389,16 +21210,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
                         status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
                         /** @description The run writing it, after write */
                         runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
                         pullRequestUrl?: string | null;
                         /** @description The standing rule learned from a dismissal reason */
                         rule?: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19491,7 +21314,10 @@ export interface operations {
     };
     mergeAutopilotFinding: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19523,16 +21349,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
                         status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
                         /** @description The run writing it, after write */
                         runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
                         pullRequestUrl?: string | null;
                         /** @description The standing rule learned from a dismissal reason */
                         rule?: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19625,7 +21453,10 @@ export interface operations {
     };
     holdAutopilotFinding: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19645,16 +21476,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
                         status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
                         /** @description The run writing it, after write */
                         runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
                         pullRequestUrl?: string | null;
                         /** @description The standing rule learned from a dismissal reason */
                         rule?: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19738,7 +21571,10 @@ export interface operations {
     };
     requestAutopilotChanges: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19765,16 +21601,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
                         status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
                         /** @description The run writing it, after write */
                         runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
                         pullRequestUrl?: string | null;
                         /** @description The standing rule learned from a dismissal reason */
                         rule?: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19867,7 +21705,10 @@ export interface operations {
     };
     addAutopilotRule: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -19892,15 +21733,16 @@ export interface operations {
                 content: {
                     "application/json": {
                         /**
-                         * @description duplicate: an equal rule was already there
+                         * @description added: the rule was saved. duplicate: an equal rule was already there
                          * @enum {string}
                          */
                         status: "added" | "duplicate";
+                        /** @description The rule's id, for deleting it later; null when it was not saved */
                         ruleId: string | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -19984,7 +21826,10 @@ export interface operations {
     };
     deleteAutopilotRule: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -20009,7 +21854,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20093,7 +21938,10 @@ export interface operations {
     };
     deleteAutopilotWorkflow: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -20118,7 +21966,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20202,7 +22050,10 @@ export interface operations {
     };
     setAutopilotWorkflowEnabled: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -20229,11 +22080,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Whether the workflow now runs with the daily Autopilot run */
                         enabled: boolean;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20326,7 +22178,10 @@ export interface operations {
     };
     getAutopilotRun: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: never;
             path: {
                 /** @description A run's id from the run list */
@@ -20343,40 +22198,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run's summary */
                         run: {
+                            /** @description Run id, for reading or stopping the run */
                             id: string;
-                            /** @enum {string} */
+                            /**
+                             * @description What started it: manual (a person or agent), cron (the daily schedule), onboarding, github (a @notra mention or a merge), suggestion (writing a dashboard suggestion) or slack. workflowKey says which automations ran
+                             * @enum {string}
+                             */
                             trigger: "manual" | "cron" | "onboarding" | "github" | "suggestion" | "slack";
-                            /** @enum {string} */
+                            /**
+                             * @description running, completed, failed, stopped (a person stopped it) or skipped (a scheduled run that never started, for example with no credits left)
+                             * @enum {string}
+                             */
                             status: "running" | "completed" | "failed" | "stopped" | "skipped";
+                            /** @description Which automations ran: autopilot.daily for all enabled ones, a single built-in automation such as autopilot.readiness, or autopilot.custom.<id> for a custom workflow */
                             workflowKey: string | null;
                             /** @description What a single-item run was about */
                             headline: string | null;
                             /** @description What it came to */
                             outcome: string | null;
+                            /** @description Findings the run created; null when it recorded no summary */
                             findings: number | null;
+                            /** @description Findings it turned into a pull request or draft for review */
                             proposed: number | null;
+                            /** @description Findings it could not finish */
                             failed: number | null;
+                            /** @description Short notes the run recorded about what it found */
                             insights: string[];
+                            /** @description Why the run failed, if it did */
                             error: string | null;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When the run started
+                             */
                             startedAt: string;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When it ended; null while it runs
+                             */
                             finishedAt: string | null;
                         };
                         /** @description What it did, oldest first; the latest 300 at most */
                         events: {
+                            /** @description The automation that logged it; null for the run itself */
                             job: string | null;
-                            /** @enum {string} */
+                            /**
+                             * @description info, skip (something passed over), decision, action (a change made) or error
+                             * @enum {string}
+                             */
                             level: "info" | "skip" | "decision" | "action" | "error";
+                            /** @description What happened */
                             message: string;
-                            /** Format: date-time */
+                            /**
+                             * Format: date-time
+                             * @description When it happened
+                             */
                             at: string;
                         }[];
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20460,7 +22343,12 @@ export interface operations {
     };
     getAutopilotBrief: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description A day (YYYY-MM-DD) in the workspace's timezone; returns that day's latest brief. Omit for today */
+                date?: string;
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -20474,24 +22362,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Today's daily brief, or null when none was written today or the brief is off */
+                        /** @description The daily brief, or null when none was written that day or the brief is off */
                         brief: {
                             id: string;
+                            /**
+                             * Format: date
+                             * @description The day it was written, in the workspace's timezone
+                             */
+                            date: string;
                             headline: string;
                             summary: string;
                             sectionTitles: string[];
                             /** Format: date-time */
                             createdAt: string;
+                            /** @description Everything the brief lists, in its order, as each item stands now: the item to decide first, the rest that wait, what merged and the outreach pitches */
                             items: {
                                 id: string;
+                                /** @enum {string} */
+                                kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
                                 title: string;
-                                status: string;
+                                /** @enum {string} */
+                                status: "suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed";
+                                /** @enum {string} */
+                                state: "idea" | "writing" | "in_review" | "published" | "verified" | "not_moving" | "closed" | "failed";
+                                /** @description When present, ask the user to choose a blog destination before writing or sending this item. */
+                                destinationNotice?: string;
+                                /**
+                                 * @description What approving it does while it waits for a person; null once nothing waits
+                                 * @enum {string|null}
+                                 */
+                                action: "merge" | "write" | "publish" | "open_pull_request" | "send" | null;
                             }[];
                         } | null;
                     };
                 };
             };
-            /** @description Invalid request, or Autopilot can't do that now */
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20564,6 +22470,453 @@ export interface operations {
             };
         };
     };
+    listAutopilotApprovals: {
+        parameters: {
+            query?: {
+                /** @description Newest first; at most 100 */
+                limit?: number;
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Items waiting for a decision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @description Pass it to approve or decline */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "readiness" | "keywords" | "commits" | "prompts" | "competitors" | "refresh" | "comparisons" | "rendering" | "links" | "landing" | "outreach";
+                            title: string;
+                            /** @description Why Autopilot picked it */
+                            summary: string;
+                            /**
+                             * @description What approval requests. merge: merge its pull request, which publishes it. write: write the idea, using AI credits. publish: an existing Notra draft without a blog; connect a blog and read again before approving. open_pull_request: open a pull request from its draft. send: send the outreach pitch
+                             * @enum {string}
+                             */
+                            action: "merge" | "write" | "publish" | "open_pull_request" | "send";
+                            /** @description When present, ask the user to choose a blog destination before writing or sending this item. */
+                            destinationNotice?: string;
+                            pullRequestUrl: string | null;
+                            /** @description The commit Autopilot pushed to its pull request. Read the finding for the commit it is on now */
+                            headSha: string | null;
+                            /** @description The draft in Notra, if any */
+                            postId: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When Autopilot publishes it on its own, if it will
+                             */
+                            publishAt: string | null;
+                            /** @description For send: exactly what goes out. null for other actions */
+                            pitch: {
+                                /** @description The mailbox it goes from; null until one is connected */
+                                from: string | null;
+                                to: string;
+                                subject: string;
+                                body: string;
+                                /** @description Pass it to approve to send exactly this; refused when the pitch, its address or the mailbox changed */
+                                version: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot entitlement required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A credential with the required scope and workspace role is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Autopilot is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot did not respond in time */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approveAutopilotItem: {
+        parameters: {
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description An item's id from the pending approvals or the brief */
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Only for an unwritten idea without a connected blog. Set true to save a private draft in Notra instead of opening a pull request. */
+                    draftOnly?: boolean;
+                    /**
+                     * @description The action the item showed when you read it. Refused when the item changed since, so nothing is approved unread
+                     * @enum {string}
+                     */
+                    action: "merge" | "write" | "publish" | "open_pull_request" | "send";
+                    /** @description For merge: the commit you reviewed; the merge is refused if the branch moved past it */
+                    headSha?: string;
+                    /** @description For send, required: the pitch's version from the pending approvals, so only the text, address and mailbox you read go out */
+                    version?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Approved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
+                        status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
+                        /** @description The run writing it, after write */
+                        runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
+                        pullRequestUrl?: string | null;
+                        /** @description The standing rule learned from a dismissal reason */
+                        rule?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When a sent pitch leaves, if it was scheduled
+                         */
+                        scheduledAt?: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot entitlement required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A credential with the required scope and workspace role is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The item changed since you read it, or no longer waits for a decision */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Autopilot is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot did not respond in time */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declineAutopilotItem: {
+        parameters: {
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description An item's id from the pending approvals or the brief */
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The action the item showed when you read it. Refused when the item changed since
+                     * @enum {string}
+                     */
+                    action: "merge" | "write" | "publish" | "open_pull_request" | "send";
+                    /** @description Why, in the person's words. A stated preference becomes a standing rule */
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Declined */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The finding's status after the action, such as merged, dismissed or proposed; writing while a run writes it */
+                        status: ("suggested" | "open" | "proposed" | "merged" | "dismissed" | "expired" | "failed") | "writing";
+                        /** @description The run writing it, after write */
+                        runId?: string | null;
+                        /** @description The finding's pull request, when it has one */
+                        pullRequestUrl?: string | null;
+                        /** @description The standing rule learned from a dismissal reason */
+                        rule?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When a sent pitch leaves, if it was scheduled
+                         */
+                        scheduledAt?: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request, or Autopilot can't do that now, or no projectId while the workspace runs Autopilot on several projects */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot entitlement required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A credential with the required scope and workspace role is required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The item changed since you read it, or no longer waits for a decision */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Autopilot is temporarily unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Autopilot did not respond in time */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listOutreachPitches: {
         parameters: {
             query?: {
@@ -20575,6 +22928,8 @@ export interface operations {
                 followUpDue?: "true" | "false";
                 /** @description Matches the contact, address, site, page title or subject */
                 search?: string;
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
             };
             header?: never;
             path?: never;
@@ -20649,7 +23004,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20724,7 +23079,10 @@ export interface operations {
     };
     logOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -20878,7 +23236,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20971,7 +23329,10 @@ export interface operations {
     };
     getOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: never;
             path: {
                 /** @description A pitch's id from the pitch list */
@@ -21083,7 +23444,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -21167,7 +23528,10 @@ export interface operations {
     };
     deleteOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -21192,7 +23556,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -21276,7 +23640,10 @@ export interface operations {
     };
     editOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -21401,7 +23768,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -21494,7 +23861,10 @@ export interface operations {
     };
     sendOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -21621,7 +23991,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -21714,7 +24084,10 @@ export interface operations {
     };
     cancelOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -21829,7 +24202,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -21913,7 +24286,10 @@ export interface operations {
     };
     markOutreachPitchSent: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -22028,7 +24404,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -22112,7 +24488,10 @@ export interface operations {
     };
     markOutreachPitchListed: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -22227,7 +24606,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -22311,7 +24690,10 @@ export interface operations {
     };
     laterOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -22426,7 +24808,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -22510,7 +24892,10 @@ export interface operations {
     };
     undoLaterOutreachPitch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -22625,7 +25010,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -22709,7 +25094,10 @@ export interface operations {
     };
     updateOutreachPitchDetails: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The project whose Autopilot to use, from GET /v1/projects. Leave it out while the workspace runs Autopilot on one project; with several, a request without it is refused with a 400 */
+                projectId?: string;
+            };
             header?: {
                 /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
@@ -22852,7 +25240,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -22977,7 +25365,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -23074,7 +25462,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Invalid request, or the pitch can't do that now */
+            /** @description Invalid request, or the pitch can't do that now, or no projectId while the workspace runs Autopilot on several projects */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -23270,6 +25658,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -23541,6 +25934,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -23754,6 +26152,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -23864,6 +26267,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -24066,6 +26474,11 @@ export interface operations {
                             name: string;
                             /** @description Workspace logo image URL. Null when none is set. */
                             logo: string | null;
+                            /**
+                             * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                             * @enum {string|null}
+                             */
+                            category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
                         };
                     };
                 };
@@ -27177,11 +29590,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Email the workspace owners when a schedule or an event trigger creates content. Off when the workspace never saved its notification settings. A schedule or trigger set to email on its own sends even when this is off. */
                         scheduledContentCreation: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run fails. Also covers a scheduled post that fails to publish; that email goes to the member who scheduled the post when known, otherwise to the owners. Off when the workspace never saved its notification settings. */
                         scheduledContentFailed: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run is skipped. Off when the workspace never saved its notification settings. */
                         scheduledContentSkipped: boolean;
+                        /** @description GEO emails, labelled Weekly recap in the dashboard. Despite the name this is not a daily email. It covers the Monday recap of last week's AI visibility, changes and competitor moves, the alert when visibility drops sharply between recaps, and the baseline email to the owners after a project's first scan. On when the workspace never saved its notification settings. */
                         dailySummary: boolean;
+                        /** @description Email every workspace member Autopilot's morning brief when drafts or to-dos are waiting, and the draft emails Autopilot settings ask for. When the brief goes to Slack it is not emailed. On when the workspace never saved its notification settings. */
                         autopilotDrafts: boolean;
+                        /** @description Email the workspace owners when Autopilot has used 80% of the plan's included pull request credits, and when scheduled Autopilot runs pause because the credits ran out. At most once each per credit period. On when the workspace never saved its notification settings. */
                         autopilotUsage: boolean;
                     };
                 };
@@ -27238,11 +29657,17 @@ export interface operations {
                 "application/json": {
                     expectedWorkspaceId: string;
                     changes: {
+                        /** @description Email the workspace owners when a schedule or an event trigger creates content. Off when the workspace never saved its notification settings. A schedule or trigger set to email on its own sends even when this is off. */
                         scheduledContentCreation?: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run fails. Also covers a scheduled post that fails to publish; that email goes to the member who scheduled the post when known, otherwise to the owners. Off when the workspace never saved its notification settings. */
                         scheduledContentFailed?: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run is skipped. Off when the workspace never saved its notification settings. */
                         scheduledContentSkipped?: boolean;
+                        /** @description GEO emails, labelled Weekly recap in the dashboard. Despite the name this is not a daily email. It covers the Monday recap of last week's AI visibility, changes and competitor moves, the alert when visibility drops sharply between recaps, and the baseline email to the owners after a project's first scan. On when the workspace never saved its notification settings. */
                         dailySummary?: boolean;
+                        /** @description Email every workspace member Autopilot's morning brief when drafts or to-dos are waiting, and the draft emails Autopilot settings ask for. When the brief goes to Slack it is not emailed. On when the workspace never saved its notification settings. */
                         autopilotDrafts?: boolean;
+                        /** @description Email the workspace owners when Autopilot has used 80% of the plan's included pull request credits, and when scheduled Autopilot runs pause because the credits ran out. At most once each per credit period. On when the workspace never saved its notification settings. */
                         autopilotUsage?: boolean;
                     };
                 };
@@ -27256,11 +29681,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Email the workspace owners when a schedule or an event trigger creates content. Off when the workspace never saved its notification settings. A schedule or trigger set to email on its own sends even when this is off. */
                         scheduledContentCreation: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run fails. Also covers a scheduled post that fails to publish; that email goes to the member who scheduled the post when known, otherwise to the owners. Off when the workspace never saved its notification settings. */
                         scheduledContentFailed: boolean;
+                        /** @description Email the workspace owners when a scheduled content generation run is skipped. Off when the workspace never saved its notification settings. */
                         scheduledContentSkipped: boolean;
+                        /** @description GEO emails, labelled Weekly recap in the dashboard. Despite the name this is not a daily email. It covers the Monday recap of last week's AI visibility, changes and competitor moves, the alert when visibility drops sharply between recaps, and the baseline email to the owners after a project's first scan. On when the workspace never saved its notification settings. */
                         dailySummary: boolean;
+                        /** @description Email every workspace member Autopilot's morning brief when drafts or to-dos are waiting, and the draft emails Autopilot settings ask for. When the brief goes to Slack it is not emailed. On when the workspace never saved its notification settings. */
                         autopilotDrafts: boolean;
+                        /** @description Email the workspace owners when Autopilot has used 80% of the plan's included pull request credits, and when scheduled Autopilot runs pause because the credits ran out. At most once each per credit period. On when the workspace never saved its notification settings. */
                         autopilotUsage: boolean;
                     };
                 };
@@ -31986,6 +34417,458 @@ export interface operations {
                 };
             };
             /** @description Rate limit exceeded. This endpoint allows 10 requests per 10 minutes per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoKeywords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Keyword clusters fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoKeywordsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getGeoKeywordCluster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                clusterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Keyword cluster fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoKeywordClusterResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refreshGeoKeywords: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Keyword clusters rebuilt successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoKeywordsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    queueGeoKeywordAutopilot: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                clusterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cluster queued in Autopilot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoKeywordAutopilotResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
             429: {
                 headers: {
                     /** @description Maximum requests allowed in the current window. */
@@ -38426,6 +41309,245 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getGeoTrackingStatus: {
+        parameters: {
+            query?: {
+                /** @description Project to check. Omit for the organization's oldest project. */
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoTrackingStatusResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addGeoTrackedDomain: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddGeoTrackedDomainRequest"];
+            };
+        };
+        responses: {
+            /** @description Domain tracked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddGeoTrackedDomainResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
