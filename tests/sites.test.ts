@@ -1,0 +1,119 @@
+import { expect, test } from "bun:test";
+
+import { NotraContentError, NotraSiteContent } from "../src/sites.js";
+
+const KEY = "npk_TestKeyForTheSdkSuiteOnly00001";
+
+function content(replies: Response[], init: RequestInit = { headers: { "x-extra": "1" } }) {
+  const calls: Array<{ url: URL; init: RequestInit }> = [];
+  const sites = new NotraSiteContent({
+    site: "https://acme.notra.site/blog",
+    key: KEY,
+    init,
+    fetch: async (input, init = {}) => {
+      calls.push({ url: new URL(input), init });
+      const reply = replies.shift();
+      if (!reply) {
+        throw new Error("No reply left");
+      }
+      return reply;
+    },
+  });
+  return { sites, calls };
+}
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+const pagination = (currentPage: number, nextPage: number | null) => ({
+  limit: 100,
+  currentPage,
+  nextPage,
+  previousPage: currentPage > 1 ? currentPage - 1 : null,
+  totalPages: 2,
+  totalItems: 3,
+});
+
+test("sends the key as a Bearer token to the site's own origin", async () => {
+  const { sites, calls } = content([json({ entries: [], pagination: pagination(1, null) })]);
+  await sites.entries("blog", { tag: "product", limit: 5, featured: true, locale: undefined });
+  const [call] = calls;
+  expect(call?.url.href).toBe("https://acme.notra.site/_notra/api/v1/blog/entries?limit=5&tag=product&featured=true");
+  const headers = new Headers(call?.init.headers);
+  expect(headers.get("authorization")).toBe(`Bearer ${KEY}`);
+  expect(headers.get("x-extra")).toBe("1");
+  expect(call?.init.method).toBe("GET");
+});
+
+test("keeps the slashes of nested slugs and returns null for a missing entry", async () => {
+  const { sites, calls } = content([
+    json({ entry: { slug: "2026/launch", title: "Launch" } }),
+    json({ error: { code: "not_found", message: "No blog entry" } }, 404),
+  ]);
+  expect((await sites.entry("blog", "2026/launch", { locale: "de" }))?.title).toBe("Launch");
+  expect(calls[0]?.url.pathname).toBe("/_notra/api/v1/blog/entries/2026/launch");
+  expect(calls[0]?.url.search).toBe("?locale=de");
+  expect(await sites.entry("blog", "missing")).toBeNull();
+});
+
+test("throws the API's error code and Retry-After", async () => {
+  const { sites } = content([
+    json({ error: { code: "rate_limited", message: "Too many requests." } }, 429, { "retry-after": "60" }),
+    new Response("<html>Bad gateway</html>", { status: 502 }),
+  ]);
+  const limited = await sites.site().catch((error: unknown) => error);
+  expect(limited).toBeInstanceOf(NotraContentError);
+  expect((limited as NotraContentError).code).toBe("rate_limited");
+  expect((limited as NotraContentError).retryAfter).toBe(60);
+  const proxy = await sites.site().catch((error: unknown) => error);
+  expect((proxy as NotraContentError).status).toBe(502);
+  expect((proxy as NotraContentError).code).toBeUndefined();
+});
+
+test("reads Retry-After as a date and keeps unknown error codes", async () => {
+  const later = new Date(Date.now() + 30_000).toUTCString();
+  const { sites } = content([json({ error: { code: "new_code", message: "Later." } }, 503, { "retry-after": later })]);
+  const error = (await sites.site().catch((caught: unknown) => caught)) as NotraContentError;
+  expect(error.code).toBe("new_code");
+  expect(error.retryAfter).toBeGreaterThan(25);
+  expect(error.retryAfter).toBeLessThanOrEqual(31);
+});
+
+test("init headers can't add a second Authorization or Accept", async () => {
+  const { sites, calls } = content([json({ urls: [] })], {
+    headers: { authorization: "Bearer npk_old", accept: "text/html", "x-extra": "1" },
+  });
+  await sites.sitemap();
+  const headers = new Headers(calls[0]?.init.headers);
+  expect(headers.get("authorization")).toBe(`Bearer ${KEY}`);
+  expect(headers.get("accept")).toBe("application/json");
+  expect(headers.get("x-extra")).toBe("1");
+});
+
+test("rejects dot segments in a slug and a 2xx that isn't JSON", async () => {
+  const { sites, calls } = content([new Response("<html>fallback</html>", { status: 200 })]);
+  expect(await sites.entry("blog", "../site")).toBeNull();
+  expect(await sites.entry("blog", "2026/./launch")).toBeNull();
+  expect(calls).toHaveLength(0);
+  const error = await sites.site().catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(NotraContentError);
+  expect((error as NotraContentError).status).toBe(200);
+});
+
+test("allEntries follows the pages", async () => {
+  const { sites, calls } = content([
+    json({ entries: [{ slug: "a" }, { slug: "b" }], pagination: pagination(1, 2) }),
+    json({ entries: [{ slug: "c" }], pagination: pagination(2, null) }),
+  ]);
+  const slugs: string[] = [];
+  for await (const entry of sites.allEntries("changelog")) {
+    slugs.push(entry.slug);
+  }
+  expect(slugs).toEqual(["a", "b", "c"]);
+  expect(calls.map((call) => call.url.searchParams.get("page"))).toEqual(["1", "2"]);
+});
+
+test("refuses a secret API key or a non-http site", () => {
+  expect(() => new NotraSiteContent({ site: "https://acme.notra.site", key: "ntr_secret" })).toThrow(TypeError);
+  expect(() => new NotraSiteContent({ site: "ftp://acme.notra.site", key: KEY })).toThrow(TypeError);
+});

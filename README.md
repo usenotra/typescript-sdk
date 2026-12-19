@@ -135,6 +135,25 @@ It polls every 2 seconds (`intervalMs`) and throws `NotraTimeoutError` after `ti
 const result = await notra.request("GET", "/v1/new-endpoint", { query: { limit: 10 } });
 ```
 
+## Headless Sites
+
+`@usenotra/sdk/sites` reads a headless Notra Site's published posts and changelog with a publishable `npk_` key from the site's **Settings → Headless**. The key only reads what's already public, so it's safe in a browser. It's a different key from your API key.
+
+```ts
+import { NotraSiteContent } from "@usenotra/sdk/sites";
+
+const site = new NotraSiteContent({
+  site: "https://acme.notra.site",
+  key: process.env.NOTRA_CONTENT_KEY!,
+  init: { next: { revalidate: 60 } } as RequestInit,
+});
+
+const { entries, pagination } = await site.entries("blog", { limit: 20, tag: "product" });
+const post = await site.entry("blog", "2026/launch"); // null when there's no such post
+```
+
+`site()`, `tags()`, `authors()` and `sitemap()` read the rest, and `allEntries()` follows the pages. Errors are `NotraContentError` with the API's `code` (`invalid_key`, `rate_limited`, …) and `retryAfter`. See [Headless sites](https://docs.usenotra.com/sites/headless).
+
 ## AI traffic
 
 Add the middleware for your framework to see AI crawlers, AI assistant fetches and AI referrals in Notra. Tracking never blocks or slows a response and runs on edge runtimes; only the optional Next.js `tagLinks`, which rewrites links in responses for AI agents, fetches the page before answering.

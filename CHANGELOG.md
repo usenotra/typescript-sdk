@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`@usenotra/sdk/sites`**: `NotraSiteContent` reads a headless Notra Site's content API (`/_notra/api/v1`) with a publishable `npk_` key: `site()`, `entries()`, `allEntries()`, `entry()`, `tags()`, `authors()` and `sitemap()`, with typed entries, SEO and pagination, and `NotraContentError` for the API's error codes (usenotra/notra headless Sites).
+
 ## 2.3.0
 
 - Synced with the latest Notra API spec.

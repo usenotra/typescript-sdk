@@ -1,0 +1,140 @@
+import { NotraContentError } from "./errors.js";
+import type {
+  SiteContentArea,
+  SiteContentAuthor,
+  SiteContentEntry,
+  SiteContentEntrySummary,
+  SiteContentListOptions,
+  SiteContentLocaleOptions,
+  SiteContentOptions,
+  SiteContentPagination,
+  SiteContentSite,
+  SiteContentSitemapUrl,
+  SiteContentTag,
+} from "./types.js";
+
+const VERSION_PATH = "/_notra/api/v1";
+
+/**
+ * Reads a headless Notra Site's published content with a publishable key.
+ * Safe in the browser: the key only reads what's already public.
+ */
+export class NotraSiteContent {
+  readonly #base: string;
+  readonly #key: string;
+  readonly #fetch: (input: string, init?: RequestInit) => Promise<Response>;
+  readonly #init: RequestInit | undefined;
+
+  constructor(options: SiteContentOptions) {
+    const site = new URL(options.site);
+    if (site.protocol !== "https:" && site.protocol !== "http:") {
+      throw new TypeError("site must be an http(s) address");
+    }
+    if (!options.key.startsWith("npk_")) {
+      throw new TypeError("key must be a publishable npk_ key from the site's Headless settings");
+    }
+    this.#base = `${site.origin}${VERSION_PATH}`;
+    this.#key = options.key;
+    this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
+    this.#init = options.init;
+  }
+
+  /** The site's name, languages, sections and live deployment. */
+  async site(): Promise<SiteContentSite> {
+    return (await this.#get<{ site: SiteContentSite }>("/site")).site;
+  }
+
+  /** Listed entries of a section, newest first. */
+  entries(
+    area: SiteContentArea,
+    options: SiteContentListOptions = {}
+  ): Promise<{ entries: SiteContentEntrySummary[]; pagination: SiteContentPagination }> {
+    return this.#get(`/${area}/entries`, {
+      page: options.page,
+      limit: options.limit,
+      tag: options.tag,
+      author: options.author,
+      featured: options.featured,
+      locale: options.locale,
+    });
+  }
+
+  /** One entry with its HTML, Markdown and SEO, or `null` when there's none with that slug. */
+  async entry(
+    area: SiteContentArea,
+    slug: string,
+    options: SiteContentLocaleOptions = {}
+  ): Promise<SiteContentEntry | null> {
+    const segments = slug.split("/");
+    // "", "." or ".." would read another route once the URL is normalized.
+    if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+      return null;
+    }
+    const path = segments.map(encodeURIComponent).join("/");
+    try {
+      return (await this.#get<{ entry: SiteContentEntry }>(`/${area}/entries/${path}`, { locale: options.locale })).entry;
+    } catch (error) {
+      if (error instanceof NotraContentError && error.code === "not_found") {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** Tags of a section with how many entries use each. */
+  async tags(area: SiteContentArea, options: SiteContentLocaleOptions = {}): Promise<Array<SiteContentTag & { count: number }>> {
+    return (await this.#get<{ tags: Array<SiteContentTag & { count: number }> }>(`/${area}/tags`, { locale: options.locale })).tags;
+  }
+
+  /** Authors with how many entries each wrote. */
+  async authors(options: SiteContentLocaleOptions = {}): Promise<Array<SiteContentAuthor & { count: number }>> {
+    return (await this.#get<{ authors: Array<SiteContentAuthor & { count: number }> }>("/authors", { locale: options.locale })).authors;
+  }
+
+  /** Every listed entry's canonical URL, for your own sitemap. */
+  async sitemap(): Promise<SiteContentSitemapUrl[]> {
+    return (await this.#get<{ urls: SiteContentSitemapUrl[] }>("/sitemap")).urls;
+  }
+
+  /** Every listed entry of a section, following the pages. */
+  async *allEntries(
+    area: SiteContentArea,
+    options: Omit<SiteContentListOptions, "page" | "limit"> = {}
+  ): AsyncGenerator<SiteContentEntrySummary> {
+    for (let page: number | null = 1; page !== null; ) {
+      const result = await this.entries(area, { ...options, page, limit: 100 });
+      yield* result.entries;
+      page = result.pagination.nextPage;
+    }
+  }
+
+  async #get<T>(path: string, query: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
+    const params = new URLSearchParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined) {
+        params.set(name, String(value));
+      }
+    }
+    const search = params.size > 0 ? `?${params}` : "";
+    const headers = new Headers(this.#init?.headers);
+    headers.set("Authorization", `Bearer ${this.#key}`);
+    headers.set("Accept", "application/json");
+    const response = await this.#fetch(`${this.#base}${path}${search}`, {
+      ...this.#init,
+      method: "GET",
+      headers: Object.fromEntries(headers),
+    });
+    const text = await response.text();
+    let body: unknown = text;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      // Not the API's JSON, for example a proxy's error page.
+    }
+    // A 2xx that isn't JSON, like a frontend's HTML fallback, is an error too.
+    if (!response.ok || typeof body !== "object" || body === null) {
+      throw new NotraContentError(response.status, body, response.headers);
+    }
+    return body as T;
+  }
+}
