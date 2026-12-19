@@ -43,6 +43,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 
 | Method | Endpoint | Summary |
 | --- | --- | --- |
+| `notra.content.uploadPostImage()` | `POST /v1/posts/images` | Upload an image for a post |
 | `notra.content.listPosts()` | `GET /v1/posts` | List posts |
 | `notra.content.createPost()` | `POST /v1/posts` | Create a post |
 | `notra.content.listPostAuthors()` | `GET /v1/posts/authors` | List post authors |
@@ -112,6 +113,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.autopilot.startAutopilotRun()` | `POST /v1/autopilot/runs` | Start an Autopilot run |
 | `notra.autopilot.stopAutopilotRun()` | `POST /v1/autopilot/runs/{runId}/stop` | Stop an active Autopilot run |
 | `notra.autopilot.startAutopilotWorkflowRun()` | `POST /v1/autopilot/workflows/{workflowId}/run` | Start an Autopilot custom workflow |
+| `notra.autopilot.getAutopilotSettings()` | `GET /v1/autopilot/settings` | Read Autopilot settings and available choices |
 | `notra.autopilot.updateAutopilotSettings()` | `PATCH /v1/autopilot/settings` | Update Autopilot settings |
 | `notra.autopilot.listAutopilotFindings()` | `GET /v1/autopilot/findings` | List Autopilot findings |
 | `notra.autopilot.getAutopilotFinding()` | `GET /v1/autopilot/findings/{findingId}` | Get an Autopilot finding |
@@ -125,7 +127,10 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.autopilot.setAutopilotWorkflowEnabled()` | `PATCH /v1/autopilot/workflows/{workflowId}` | Turn a custom workflow on or off |
 | `notra.autopilot.deleteAutopilotWorkflow()` | `DELETE /v1/autopilot/workflows/{workflowId}` | Delete a custom workflow |
 | `notra.autopilot.getAutopilotRun()` | `GET /v1/autopilot/runs/{runId}` | Get an Autopilot run and its log |
-| `notra.autopilot.getAutopilotBrief()` | `GET /v1/autopilot/brief` | Get today's daily brief |
+| `notra.autopilot.getAutopilotBrief()` | `GET /v1/autopilot/brief` | Get a daily brief |
+| `notra.autopilot.listAutopilotApprovals()` | `GET /v1/autopilot/approvals` | List items waiting for approval |
+| `notra.autopilot.approveAutopilotItem()` | `POST /v1/autopilot/approvals/{itemId}/approve` | Approve a waiting item |
+| `notra.autopilot.declineAutopilotItem()` | `POST /v1/autopilot/approvals/{itemId}/decline` | Decline a waiting item |
 
 ## Autopilot outreach
 
@@ -247,6 +252,10 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.suggestGeoCompetitors()` | `GET /v1/projects/{projectId}/geo/competitors/suggestions` | Suggest GEO competitors for a domain |
 | `notra.geo.deleteGeoCompetitor()` | `DELETE /v1/projects/{projectId}/geo/competitors/{name}` | Stop tracking a GEO competitor |
 | `notra.geo.importGeoCompetitors()` | `POST /v1/projects/{projectId}/geo/competitors/import` | Bulk import GEO competitors |
+| `notra.geo.listGeoKeywords()` | `GET /v1/projects/{projectId}/geo/keywords` | List keyword clusters with next steps |
+| `notra.geo.getGeoKeywordCluster()` | `GET /v1/projects/{projectId}/geo/keywords/{clusterId}` | Get a keyword cluster |
+| `notra.geo.refreshGeoKeywords()` | `POST /v1/projects/{projectId}/geo/keywords/refresh` | Rebuild keyword clusters |
+| `notra.geo.queueGeoKeywordAutopilot()` | `POST /v1/projects/{projectId}/geo/keywords/{clusterId}/autopilot` | Queue a keyword cluster in Autopilot |
 | `notra.geo.listGeoNameCollisions()` | `GET /v1/projects/{projectId}/geo/name-collisions` | List the not-confused-with list |
 | `notra.geo.addGeoNameCollision()` | `POST /v1/projects/{projectId}/geo/name-collisions` | Add a product to the not-confused-with list |
 | `notra.geo.acceptGeoNameCollision()` | `POST /v1/projects/{projectId}/geo/name-collisions/{collisionId}/accept` | Accept a name collision suggestion |
@@ -301,6 +310,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoMcpAnalytics()` | `GET /v1/projects/{projectId}/geo/traffic/mcp` | Get MCP server analytics |
 | `notra.geo.getGeoMcpToolDetail()` | `GET /v1/projects/{projectId}/geo/traffic/mcp/tools/{toolName}` | Get one MCP tool's analytics |
 | `notra.geo.getGeoIngestSetup()` | `GET /v1/geo/ingest/setup` | Get the install snippets |
+| `notra.geo.getGeoTrackingStatus()` | `GET /v1/geo/ingest/status` | Check the tracking install |
+| `notra.geo.addGeoTrackedDomain()` | `POST /v1/projects/{projectId}/geo/traffic/tracked-domains` | Track another domain |
 | `notra.geo.issueGeoIngestToken()` | `POST /v1/geo/ingest/token` | Issue the tracking token |
 | `notra.geo.rotateGeoIngestToken()` | `POST /v1/geo/ingest/rotate-token` | Rotate the tracking token |
 | `notra.geo.getGeoWebAnalytics()` | `GET /v1/projects/{projectId}/geo/traffic/web` | Get website analytics totals and trend |

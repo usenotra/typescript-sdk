@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+
+- Synced with the latest Notra API spec.
+
 ## 2.3.0
 
 - Synced with the latest Notra API spec.

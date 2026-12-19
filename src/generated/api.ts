@@ -27,6 +27,11 @@ export type ReplaceGeoHandoffClaimParams = Prettify<operations["replaceGeoHandof
 /** What `geoHandOffs.replaceGeoHandoffClaim()` resolves to. */
 export type ReplaceGeoHandoffClaimResult = operations["replaceGeoHandoffClaim"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `content.uploadPostImage()`. */
+export type UploadPostImageParams = Prettify<{ body: operations["uploadPostImage"]["requestBody"]["content"]["application/json"] }>;
+/** What `content.uploadPostImage()` resolves to. */
+export type UploadPostImageResult = operations["uploadPostImage"]["responses"][201]["content"]["application/json"];
+
 /** Parameters of `content.listPosts()`. */
 export type ListPostsParams = Prettify<NonNullable<operations["listPosts"]["parameters"]["query"]>>;
 /** What `content.listPosts()` resolves to. */
@@ -239,6 +244,8 @@ export type ListScheduleRunsParams = Prettify<operations["listScheduleRuns"]["pa
 /** What `schedules.listScheduleRuns()` resolves to. */
 export type ListScheduleRunsResult = operations["listScheduleRuns"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `autopilot.getAutopilotStatus()`. */
+export type GetAutopilotStatusParams = Prettify<NonNullable<operations["getAutopilotStatus"]["parameters"]["query"]>>;
 /** What `autopilot.getAutopilotStatus()` resolves to. */
 export type GetAutopilotStatusResult = operations["getAutopilotStatus"]["responses"][200]["content"]["application/json"];
 
@@ -248,22 +255,27 @@ export type ListAutopilotRunsParams = Prettify<NonNullable<operations["listAutop
 export type ListAutopilotRunsResult = operations["listAutopilotRuns"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.startAutopilotRun()`. */
-export type StartAutopilotRunParams = Prettify<{ body?: NonNullable<operations["startAutopilotRun"]["requestBody"]>["content"]["application/json"] }>;
+export type StartAutopilotRunParams = Prettify<NonNullable<operations["startAutopilotRun"]["parameters"]["query"]> & { body?: NonNullable<operations["startAutopilotRun"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.startAutopilotRun()` resolves to. */
 export type StartAutopilotRunResult = operations["startAutopilotRun"]["responses"][202]["content"]["application/json"];
 
 /** Parameters of `autopilot.stopAutopilotRun()`. */
-export type StopAutopilotRunParams = Prettify<operations["stopAutopilotRun"]["parameters"]["path"]>;
+export type StopAutopilotRunParams = Prettify<operations["stopAutopilotRun"]["parameters"]["path"] & NonNullable<operations["stopAutopilotRun"]["parameters"]["query"]>>;
 /** What `autopilot.stopAutopilotRun()` resolves to. */
 export type StopAutopilotRunResult = operations["stopAutopilotRun"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.startAutopilotWorkflowRun()`. */
-export type StartAutopilotWorkflowRunParams = Prettify<operations["startAutopilotWorkflowRun"]["parameters"]["path"] & { body?: NonNullable<operations["startAutopilotWorkflowRun"]["requestBody"]>["content"]["application/json"] }>;
+export type StartAutopilotWorkflowRunParams = Prettify<operations["startAutopilotWorkflowRun"]["parameters"]["path"] & NonNullable<operations["startAutopilotWorkflowRun"]["parameters"]["query"]> & { body?: NonNullable<operations["startAutopilotWorkflowRun"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.startAutopilotWorkflowRun()` resolves to. */
 export type StartAutopilotWorkflowRunResult = operations["startAutopilotWorkflowRun"]["responses"][202]["content"]["application/json"];
 
+/** Parameters of `autopilot.getAutopilotSettings()`. */
+export type GetAutopilotSettingsParams = Prettify<NonNullable<operations["getAutopilotSettings"]["parameters"]["query"]>>;
+/** What `autopilot.getAutopilotSettings()` resolves to. */
+export type GetAutopilotSettingsResult = operations["getAutopilotSettings"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `autopilot.updateAutopilotSettings()`. */
-export type UpdateAutopilotSettingsParams = Prettify<{ body?: NonNullable<operations["updateAutopilotSettings"]["requestBody"]>["content"]["application/json"] }>;
+export type UpdateAutopilotSettingsParams = Prettify<NonNullable<operations["updateAutopilotSettings"]["parameters"]["query"]> & { body?: NonNullable<operations["updateAutopilotSettings"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.updateAutopilotSettings()` resolves to. */
 export type UpdateAutopilotSettingsResult = operations["updateAutopilotSettings"]["responses"][200]["content"]["application/json"];
 
@@ -273,62 +285,79 @@ export type ListAutopilotFindingsParams = Prettify<NonNullable<operations["listA
 export type ListAutopilotFindingsResult = operations["listAutopilotFindings"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.getAutopilotFinding()`. */
-export type GetAutopilotFindingParams = Prettify<operations["getAutopilotFinding"]["parameters"]["path"]>;
+export type GetAutopilotFindingParams = Prettify<operations["getAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["getAutopilotFinding"]["parameters"]["query"]>>;
 /** What `autopilot.getAutopilotFinding()` resolves to. */
 export type GetAutopilotFindingResult = operations["getAutopilotFinding"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.writeAutopilotFinding()`. */
-export type WriteAutopilotFindingParams = Prettify<operations["writeAutopilotFinding"]["parameters"]["path"]>;
+export type WriteAutopilotFindingParams = Prettify<operations["writeAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["writeAutopilotFinding"]["parameters"]["query"]> & { body?: NonNullable<operations["writeAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.writeAutopilotFinding()` resolves to. */
 export type WriteAutopilotFindingResult = operations["writeAutopilotFinding"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.dismissAutopilotFinding()`. */
-export type DismissAutopilotFindingParams = Prettify<operations["dismissAutopilotFinding"]["parameters"]["path"] & { body?: NonNullable<operations["dismissAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
+export type DismissAutopilotFindingParams = Prettify<operations["dismissAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["dismissAutopilotFinding"]["parameters"]["query"]> & { body?: NonNullable<operations["dismissAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.dismissAutopilotFinding()` resolves to. */
 export type DismissAutopilotFindingResult = operations["dismissAutopilotFinding"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.mergeAutopilotFinding()`. */
-export type MergeAutopilotFindingParams = Prettify<operations["mergeAutopilotFinding"]["parameters"]["path"] & { body?: NonNullable<operations["mergeAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
+export type MergeAutopilotFindingParams = Prettify<operations["mergeAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["mergeAutopilotFinding"]["parameters"]["query"]> & { body?: NonNullable<operations["mergeAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.mergeAutopilotFinding()` resolves to. */
 export type MergeAutopilotFindingResult = operations["mergeAutopilotFinding"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.holdAutopilotFinding()`. */
-export type HoldAutopilotFindingParams = Prettify<operations["holdAutopilotFinding"]["parameters"]["path"]>;
+export type HoldAutopilotFindingParams = Prettify<operations["holdAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["holdAutopilotFinding"]["parameters"]["query"]>>;
 /** What `autopilot.holdAutopilotFinding()` resolves to. */
 export type HoldAutopilotFindingResult = operations["holdAutopilotFinding"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.requestAutopilotChanges()`. */
-export type RequestAutopilotChangesParams = Prettify<operations["requestAutopilotChanges"]["parameters"]["path"] & { body?: NonNullable<operations["requestAutopilotChanges"]["requestBody"]>["content"]["application/json"] }>;
+export type RequestAutopilotChangesParams = Prettify<operations["requestAutopilotChanges"]["parameters"]["path"] & NonNullable<operations["requestAutopilotChanges"]["parameters"]["query"]> & { body?: NonNullable<operations["requestAutopilotChanges"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.requestAutopilotChanges()` resolves to. */
 export type RequestAutopilotChangesResult = operations["requestAutopilotChanges"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.addAutopilotRule()`. */
-export type AddAutopilotRuleParams = Prettify<{ body?: NonNullable<operations["addAutopilotRule"]["requestBody"]>["content"]["application/json"] }>;
+export type AddAutopilotRuleParams = Prettify<NonNullable<operations["addAutopilotRule"]["parameters"]["query"]> & { body?: NonNullable<operations["addAutopilotRule"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.addAutopilotRule()` resolves to. */
 export type AddAutopilotRuleResult = operations["addAutopilotRule"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.deleteAutopilotRule()`. */
-export type DeleteAutopilotRuleParams = Prettify<operations["deleteAutopilotRule"]["parameters"]["path"]>;
+export type DeleteAutopilotRuleParams = Prettify<operations["deleteAutopilotRule"]["parameters"]["path"] & NonNullable<operations["deleteAutopilotRule"]["parameters"]["query"]>>;
 /** What `autopilot.deleteAutopilotRule()` resolves to. */
 export type DeleteAutopilotRuleResult = operations["deleteAutopilotRule"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.setAutopilotWorkflowEnabled()`. */
-export type SetAutopilotWorkflowEnabledParams = Prettify<operations["setAutopilotWorkflowEnabled"]["parameters"]["path"] & { body?: NonNullable<operations["setAutopilotWorkflowEnabled"]["requestBody"]>["content"]["application/json"] }>;
+export type SetAutopilotWorkflowEnabledParams = Prettify<operations["setAutopilotWorkflowEnabled"]["parameters"]["path"] & NonNullable<operations["setAutopilotWorkflowEnabled"]["parameters"]["query"]> & { body?: NonNullable<operations["setAutopilotWorkflowEnabled"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.setAutopilotWorkflowEnabled()` resolves to. */
 export type SetAutopilotWorkflowEnabledResult = operations["setAutopilotWorkflowEnabled"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.deleteAutopilotWorkflow()`. */
-export type DeleteAutopilotWorkflowParams = Prettify<operations["deleteAutopilotWorkflow"]["parameters"]["path"]>;
+export type DeleteAutopilotWorkflowParams = Prettify<operations["deleteAutopilotWorkflow"]["parameters"]["path"] & NonNullable<operations["deleteAutopilotWorkflow"]["parameters"]["query"]>>;
 /** What `autopilot.deleteAutopilotWorkflow()` resolves to. */
 export type DeleteAutopilotWorkflowResult = operations["deleteAutopilotWorkflow"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.getAutopilotRun()`. */
-export type GetAutopilotRunParams = Prettify<operations["getAutopilotRun"]["parameters"]["path"]>;
+export type GetAutopilotRunParams = Prettify<operations["getAutopilotRun"]["parameters"]["path"] & NonNullable<operations["getAutopilotRun"]["parameters"]["query"]>>;
 /** What `autopilot.getAutopilotRun()` resolves to. */
 export type GetAutopilotRunResult = operations["getAutopilotRun"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `autopilot.getAutopilotBrief()`. */
+export type GetAutopilotBriefParams = Prettify<NonNullable<operations["getAutopilotBrief"]["parameters"]["query"]>>;
 /** What `autopilot.getAutopilotBrief()` resolves to. */
 export type GetAutopilotBriefResult = operations["getAutopilotBrief"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.listAutopilotApprovals()`. */
+export type ListAutopilotApprovalsParams = Prettify<NonNullable<operations["listAutopilotApprovals"]["parameters"]["query"]>>;
+/** What `autopilot.listAutopilotApprovals()` resolves to. */
+export type ListAutopilotApprovalsResult = operations["listAutopilotApprovals"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.approveAutopilotItem()`. */
+export type ApproveAutopilotItemParams = Prettify<operations["approveAutopilotItem"]["parameters"]["path"] & NonNullable<operations["approveAutopilotItem"]["parameters"]["query"]> & { body?: NonNullable<operations["approveAutopilotItem"]["requestBody"]>["content"]["application/json"] }>;
+/** What `autopilot.approveAutopilotItem()` resolves to. */
+export type ApproveAutopilotItemResult = operations["approveAutopilotItem"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.declineAutopilotItem()`. */
+export type DeclineAutopilotItemParams = Prettify<operations["declineAutopilotItem"]["parameters"]["path"] & NonNullable<operations["declineAutopilotItem"]["parameters"]["query"]> & { body?: NonNullable<operations["declineAutopilotItem"]["requestBody"]>["content"]["application/json"] }>;
+/** What `autopilot.declineAutopilotItem()` resolves to. */
+export type DeclineAutopilotItemResult = operations["declineAutopilotItem"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.listOutreachPitches()`. */
 export type ListOutreachPitchesParams = Prettify<NonNullable<operations["listOutreachPitches"]["parameters"]["query"]>>;
@@ -336,57 +365,57 @@ export type ListOutreachPitchesParams = Prettify<NonNullable<operations["listOut
 export type ListOutreachPitchesResult = operations["listOutreachPitches"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.logOutreachPitch()`. */
-export type LogOutreachPitchParams = Prettify<{ body?: NonNullable<operations["logOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
+export type LogOutreachPitchParams = Prettify<NonNullable<operations["logOutreachPitch"]["parameters"]["query"]> & { body?: NonNullable<operations["logOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilotOutreach.logOutreachPitch()` resolves to. */
 export type LogOutreachPitchResult = operations["logOutreachPitch"]["responses"][201]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.getOutreachPitch()`. */
-export type GetOutreachPitchParams = Prettify<operations["getOutreachPitch"]["parameters"]["path"]>;
+export type GetOutreachPitchParams = Prettify<operations["getOutreachPitch"]["parameters"]["path"] & NonNullable<operations["getOutreachPitch"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.getOutreachPitch()` resolves to. */
 export type GetOutreachPitchResult = operations["getOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.editOutreachPitch()`. */
-export type EditOutreachPitchParams = Prettify<operations["editOutreachPitch"]["parameters"]["path"] & { body?: NonNullable<operations["editOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
+export type EditOutreachPitchParams = Prettify<operations["editOutreachPitch"]["parameters"]["path"] & NonNullable<operations["editOutreachPitch"]["parameters"]["query"]> & { body?: NonNullable<operations["editOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilotOutreach.editOutreachPitch()` resolves to. */
 export type EditOutreachPitchResult = operations["editOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.deleteOutreachPitch()`. */
-export type DeleteOutreachPitchParams = Prettify<operations["deleteOutreachPitch"]["parameters"]["path"]>;
+export type DeleteOutreachPitchParams = Prettify<operations["deleteOutreachPitch"]["parameters"]["path"] & NonNullable<operations["deleteOutreachPitch"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.deleteOutreachPitch()` resolves to. */
 export type DeleteOutreachPitchResult = operations["deleteOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.sendOutreachPitch()`. */
-export type SendOutreachPitchParams = Prettify<operations["sendOutreachPitch"]["parameters"]["path"] & { body?: NonNullable<operations["sendOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
+export type SendOutreachPitchParams = Prettify<operations["sendOutreachPitch"]["parameters"]["path"] & NonNullable<operations["sendOutreachPitch"]["parameters"]["query"]> & { body?: NonNullable<operations["sendOutreachPitch"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilotOutreach.sendOutreachPitch()` resolves to. */
 export type SendOutreachPitchResult = operations["sendOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.cancelOutreachPitch()`. */
-export type CancelOutreachPitchParams = Prettify<operations["cancelOutreachPitch"]["parameters"]["path"]>;
+export type CancelOutreachPitchParams = Prettify<operations["cancelOutreachPitch"]["parameters"]["path"] & NonNullable<operations["cancelOutreachPitch"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.cancelOutreachPitch()` resolves to. */
 export type CancelOutreachPitchResult = operations["cancelOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.markOutreachPitchSent()`. */
-export type MarkOutreachPitchSentParams = Prettify<operations["markOutreachPitchSent"]["parameters"]["path"]>;
+export type MarkOutreachPitchSentParams = Prettify<operations["markOutreachPitchSent"]["parameters"]["path"] & NonNullable<operations["markOutreachPitchSent"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.markOutreachPitchSent()` resolves to. */
 export type MarkOutreachPitchSentResult = operations["markOutreachPitchSent"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.markOutreachPitchListed()`. */
-export type MarkOutreachPitchListedParams = Prettify<operations["markOutreachPitchListed"]["parameters"]["path"]>;
+export type MarkOutreachPitchListedParams = Prettify<operations["markOutreachPitchListed"]["parameters"]["path"] & NonNullable<operations["markOutreachPitchListed"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.markOutreachPitchListed()` resolves to. */
 export type MarkOutreachPitchListedResult = operations["markOutreachPitchListed"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.laterOutreachPitch()`. */
-export type LaterOutreachPitchParams = Prettify<operations["laterOutreachPitch"]["parameters"]["path"]>;
+export type LaterOutreachPitchParams = Prettify<operations["laterOutreachPitch"]["parameters"]["path"] & NonNullable<operations["laterOutreachPitch"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.laterOutreachPitch()` resolves to. */
 export type LaterOutreachPitchResult = operations["laterOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.undoLaterOutreachPitch()`. */
-export type UndoLaterOutreachPitchParams = Prettify<operations["undoLaterOutreachPitch"]["parameters"]["path"]>;
+export type UndoLaterOutreachPitchParams = Prettify<operations["undoLaterOutreachPitch"]["parameters"]["path"] & NonNullable<operations["undoLaterOutreachPitch"]["parameters"]["query"]>>;
 /** What `autopilotOutreach.undoLaterOutreachPitch()` resolves to. */
 export type UndoLaterOutreachPitchResult = operations["undoLaterOutreachPitch"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilotOutreach.updateOutreachPitchDetails()`. */
-export type UpdateOutreachPitchDetailsParams = Prettify<operations["updateOutreachPitchDetails"]["parameters"]["path"] & { body?: NonNullable<operations["updateOutreachPitchDetails"]["requestBody"]>["content"]["application/json"] }>;
+export type UpdateOutreachPitchDetailsParams = Prettify<operations["updateOutreachPitchDetails"]["parameters"]["path"] & NonNullable<operations["updateOutreachPitchDetails"]["parameters"]["query"]> & { body?: NonNullable<operations["updateOutreachPitchDetails"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilotOutreach.updateOutreachPitchDetails()` resolves to. */
 export type UpdateOutreachPitchDetailsResult = operations["updateOutreachPitchDetails"]["responses"][200]["content"]["application/json"];
 
@@ -764,6 +793,26 @@ export type ImportGeoCompetitorsParams = Prettify<operations["importGeoCompetito
 /** What `geo.importGeoCompetitors()` resolves to. */
 export type ImportGeoCompetitorsResult = operations["importGeoCompetitors"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.listGeoKeywords()`. */
+export type ListGeoKeywordsParams = Prettify<operations["listGeoKeywords"]["parameters"]["path"]>;
+/** What `geo.listGeoKeywords()` resolves to. */
+export type ListGeoKeywordsResult = operations["listGeoKeywords"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.getGeoKeywordCluster()`. */
+export type GetGeoKeywordClusterParams = Prettify<operations["getGeoKeywordCluster"]["parameters"]["path"]>;
+/** What `geo.getGeoKeywordCluster()` resolves to. */
+export type GetGeoKeywordClusterResult = operations["getGeoKeywordCluster"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.refreshGeoKeywords()`. */
+export type RefreshGeoKeywordsParams = Prettify<operations["refreshGeoKeywords"]["parameters"]["path"]>;
+/** What `geo.refreshGeoKeywords()` resolves to. */
+export type RefreshGeoKeywordsResult = operations["refreshGeoKeywords"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.queueGeoKeywordAutopilot()`. */
+export type QueueGeoKeywordAutopilotParams = Prettify<operations["queueGeoKeywordAutopilot"]["parameters"]["path"]>;
+/** What `geo.queueGeoKeywordAutopilot()` resolves to. */
+export type QueueGeoKeywordAutopilotResult = operations["queueGeoKeywordAutopilot"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `geo.listGeoNameCollisions()`. */
 export type ListGeoNameCollisionsParams = Prettify<operations["listGeoNameCollisions"]["parameters"]["path"]>;
 /** What `geo.listGeoNameCollisions()` resolves to. */
@@ -1034,6 +1083,16 @@ export type GetGeoIngestSetupParams = Prettify<NonNullable<operations["getGeoIng
 /** What `geo.getGeoIngestSetup()` resolves to. */
 export type GetGeoIngestSetupResult = operations["getGeoIngestSetup"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.getGeoTrackingStatus()`. */
+export type GetGeoTrackingStatusParams = Prettify<NonNullable<operations["getGeoTrackingStatus"]["parameters"]["query"]>>;
+/** What `geo.getGeoTrackingStatus()` resolves to. */
+export type GetGeoTrackingStatusResult = operations["getGeoTrackingStatus"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.addGeoTrackedDomain()`. */
+export type AddGeoTrackedDomainParams = Prettify<operations["addGeoTrackedDomain"]["parameters"]["path"] & { body: operations["addGeoTrackedDomain"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.addGeoTrackedDomain()` resolves to. */
+export type AddGeoTrackedDomainResult = operations["addGeoTrackedDomain"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `geo.issueGeoIngestToken()`. */
 export type IssueGeoIngestTokenParams = Prettify<NonNullable<operations["issueGeoIngestToken"]["parameters"]["query"]>>;
 /** What `geo.issueGeoIngestToken()` resolves to. */
@@ -1140,6 +1199,7 @@ const OPERATIONS = {
   createGeoHandoff: {"method":"POST","path":"/v1/geo/handoffs","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   getGeoHandoff: {"method":"GET","path":"/v1/geo/handoffs/{handoffId}","pathParams":["handoffId"],"queryParams":[],"body":false,"response":"json"},
   replaceGeoHandoffClaim: {"method":"POST","path":"/v1/geo/handoffs/{handoffId}/claim","pathParams":["handoffId"],"queryParams":[],"body":true,"response":"json"},
+  uploadPostImage: {"method":"POST","path":"/v1/posts/images","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listPosts: {"method":"GET","path":"/v1/posts","pathParams":[],"queryParams":["sort","limit","page","status","contentType","brandIdentityId"],"body":false,"response":"json"},
   createPost: {"method":"POST","path":"/v1/posts","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listPostAuthors: {"method":"GET","path":"/v1/posts/authors","pathParams":[],"queryParams":[],"body":false,"response":"json"},
@@ -1184,37 +1244,41 @@ const OPERATIONS = {
   deleteSchedule: {"method":"DELETE","path":"/v1/schedules/{scheduleId}","pathParams":["scheduleId"],"queryParams":[],"body":false,"response":"json"},
   runSchedule: {"method":"POST","path":"/v1/schedules/{scheduleId}/run","pathParams":["scheduleId"],"queryParams":[],"body":false,"response":"json"},
   listScheduleRuns: {"method":"GET","path":"/v1/schedules/{scheduleId}/runs","pathParams":["scheduleId"],"queryParams":["limit"],"body":false,"response":"json"},
-  getAutopilotStatus: {"method":"GET","path":"/v1/autopilot/status","pathParams":[],"queryParams":[],"body":false,"response":"json"},
-  listAutopilotRuns: {"method":"GET","path":"/v1/autopilot/runs","pathParams":[],"queryParams":["limit"],"body":false,"response":"json"},
-  startAutopilotRun: {"method":"POST","path":"/v1/autopilot/runs","pathParams":[],"queryParams":[],"body":true,"response":"json"},
-  stopAutopilotRun: {"method":"POST","path":"/v1/autopilot/runs/{runId}/stop","pathParams":["runId"],"queryParams":[],"body":false,"response":"json"},
-  startAutopilotWorkflowRun: {"method":"POST","path":"/v1/autopilot/workflows/{workflowId}/run","pathParams":["workflowId"],"queryParams":[],"body":true,"response":"json"},
-  updateAutopilotSettings: {"method":"PATCH","path":"/v1/autopilot/settings","pathParams":[],"queryParams":[],"body":true,"response":"json"},
-  listAutopilotFindings: {"method":"GET","path":"/v1/autopilot/findings","pathParams":[],"queryParams":["status","kind","limit"],"body":false,"response":"json"},
-  getAutopilotFinding: {"method":"GET","path":"/v1/autopilot/findings/{findingId}","pathParams":["findingId"],"queryParams":[],"body":false,"response":"json"},
-  writeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/write","pathParams":["findingId"],"queryParams":[],"body":false,"response":"json"},
-  dismissAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/dismiss","pathParams":["findingId"],"queryParams":[],"body":true,"response":"json"},
-  mergeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/merge","pathParams":["findingId"],"queryParams":[],"body":true,"response":"json"},
-  holdAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/hold","pathParams":["findingId"],"queryParams":[],"body":false,"response":"json"},
-  requestAutopilotChanges: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/request-changes","pathParams":["findingId"],"queryParams":[],"body":true,"response":"json"},
-  addAutopilotRule: {"method":"POST","path":"/v1/autopilot/rules","pathParams":[],"queryParams":[],"body":true,"response":"json"},
-  deleteAutopilotRule: {"method":"DELETE","path":"/v1/autopilot/rules/{ruleId}","pathParams":["ruleId"],"queryParams":[],"body":false,"response":"json"},
-  setAutopilotWorkflowEnabled: {"method":"PATCH","path":"/v1/autopilot/workflows/{workflowId}","pathParams":["workflowId"],"queryParams":[],"body":true,"response":"json"},
-  deleteAutopilotWorkflow: {"method":"DELETE","path":"/v1/autopilot/workflows/{workflowId}","pathParams":["workflowId"],"queryParams":[],"body":false,"response":"json"},
-  getAutopilotRun: {"method":"GET","path":"/v1/autopilot/runs/{runId}","pathParams":["runId"],"queryParams":[],"body":false,"response":"json"},
-  getAutopilotBrief: {"method":"GET","path":"/v1/autopilot/brief","pathParams":[],"queryParams":[],"body":false,"response":"json"},
-  listOutreachPitches: {"method":"GET","path":"/v1/autopilot/outreach/pitches","pathParams":[],"queryParams":["status","stage","followUpDue","search"],"body":false,"response":"json"},
-  logOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches","pathParams":[],"queryParams":[],"body":true,"response":"json"},
-  getOutreachPitch: {"method":"GET","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  editOutreachPitch: {"method":"PATCH","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":[],"body":true,"response":"json"},
-  deleteOutreachPitch: {"method":"DELETE","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  sendOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/send","pathParams":["pitchId"],"queryParams":[],"body":true,"response":"json"},
-  cancelOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/cancel","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  markOutreachPitchSent: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/mark-sent","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  markOutreachPitchListed: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/mark-listed","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  laterOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/later","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  undoLaterOutreachPitch: {"method":"DELETE","path":"/v1/autopilot/outreach/pitches/{pitchId}/later","pathParams":["pitchId"],"queryParams":[],"body":false,"response":"json"},
-  updateOutreachPitchDetails: {"method":"PATCH","path":"/v1/autopilot/outreach/pitches/{pitchId}/details","pathParams":["pitchId"],"queryParams":[],"body":true,"response":"json"},
+  getAutopilotStatus: {"method":"GET","path":"/v1/autopilot/status","pathParams":[],"queryParams":["projectId"],"body":false,"response":"json"},
+  listAutopilotRuns: {"method":"GET","path":"/v1/autopilot/runs","pathParams":[],"queryParams":["limit","projectId"],"body":false,"response":"json"},
+  startAutopilotRun: {"method":"POST","path":"/v1/autopilot/runs","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
+  stopAutopilotRun: {"method":"POST","path":"/v1/autopilot/runs/{runId}/stop","pathParams":["runId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  startAutopilotWorkflowRun: {"method":"POST","path":"/v1/autopilot/workflows/{workflowId}/run","pathParams":["workflowId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  getAutopilotSettings: {"method":"GET","path":"/v1/autopilot/settings","pathParams":[],"queryParams":["projectId","options","integrationId","channelId"],"body":false,"response":"json"},
+  updateAutopilotSettings: {"method":"PATCH","path":"/v1/autopilot/settings","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
+  listAutopilotFindings: {"method":"GET","path":"/v1/autopilot/findings","pathParams":[],"queryParams":["status","kind","limit","projectId"],"body":false,"response":"json"},
+  getAutopilotFinding: {"method":"GET","path":"/v1/autopilot/findings/{findingId}","pathParams":["findingId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  writeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/write","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  dismissAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/dismiss","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  mergeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/merge","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  holdAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/hold","pathParams":["findingId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  requestAutopilotChanges: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/request-changes","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  addAutopilotRule: {"method":"POST","path":"/v1/autopilot/rules","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
+  deleteAutopilotRule: {"method":"DELETE","path":"/v1/autopilot/rules/{ruleId}","pathParams":["ruleId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  setAutopilotWorkflowEnabled: {"method":"PATCH","path":"/v1/autopilot/workflows/{workflowId}","pathParams":["workflowId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  deleteAutopilotWorkflow: {"method":"DELETE","path":"/v1/autopilot/workflows/{workflowId}","pathParams":["workflowId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  getAutopilotRun: {"method":"GET","path":"/v1/autopilot/runs/{runId}","pathParams":["runId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  getAutopilotBrief: {"method":"GET","path":"/v1/autopilot/brief","pathParams":[],"queryParams":["date","projectId"],"body":false,"response":"json"},
+  listAutopilotApprovals: {"method":"GET","path":"/v1/autopilot/approvals","pathParams":[],"queryParams":["limit","projectId"],"body":false,"response":"json"},
+  approveAutopilotItem: {"method":"POST","path":"/v1/autopilot/approvals/{itemId}/approve","pathParams":["itemId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  declineAutopilotItem: {"method":"POST","path":"/v1/autopilot/approvals/{itemId}/decline","pathParams":["itemId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  listOutreachPitches: {"method":"GET","path":"/v1/autopilot/outreach/pitches","pathParams":[],"queryParams":["status","stage","followUpDue","search","projectId"],"body":false,"response":"json"},
+  logOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
+  getOutreachPitch: {"method":"GET","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  editOutreachPitch: {"method":"PATCH","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  deleteOutreachPitch: {"method":"DELETE","path":"/v1/autopilot/outreach/pitches/{pitchId}","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  sendOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/send","pathParams":["pitchId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  cancelOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/cancel","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  markOutreachPitchSent: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/mark-sent","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  markOutreachPitchListed: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/mark-listed","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  laterOutreachPitch: {"method":"POST","path":"/v1/autopilot/outreach/pitches/{pitchId}/later","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  undoLaterOutreachPitch: {"method":"DELETE","path":"/v1/autopilot/outreach/pitches/{pitchId}/later","pathParams":["pitchId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  updateOutreachPitchDetails: {"method":"PATCH","path":"/v1/autopilot/outreach/pitches/{pitchId}/details","pathParams":["pitchId"],"queryParams":["projectId"],"body":true,"response":"json"},
   getOutreachMailbox: {"method":"GET","path":"/v1/autopilot/outreach/mailbox","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   disconnectOutreachMailbox: {"method":"DELETE","path":"/v1/autopilot/outreach/mailbox","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   listEventTriggers: {"method":"GET","path":"/v1/event-triggers","pathParams":[],"queryParams":["repositoryIds"],"body":false,"response":"json"},
@@ -1293,6 +1357,10 @@ const OPERATIONS = {
   suggestGeoCompetitors: {"method":"GET","path":"/v1/projects/{projectId}/geo/competitors/suggestions","pathParams":["projectId"],"queryParams":["domain"],"body":false,"response":"json"},
   deleteGeoCompetitor: {"method":"DELETE","path":"/v1/projects/{projectId}/geo/competitors/{name}","pathParams":["projectId","name"],"queryParams":[],"body":false,"response":"json"},
   importGeoCompetitors: {"method":"POST","path":"/v1/projects/{projectId}/geo/competitors/import","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  listGeoKeywords: {"method":"GET","path":"/v1/projects/{projectId}/geo/keywords","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  getGeoKeywordCluster: {"method":"GET","path":"/v1/projects/{projectId}/geo/keywords/{clusterId}","pathParams":["projectId","clusterId"],"queryParams":[],"body":false,"response":"json"},
+  refreshGeoKeywords: {"method":"POST","path":"/v1/projects/{projectId}/geo/keywords/refresh","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  queueGeoKeywordAutopilot: {"method":"POST","path":"/v1/projects/{projectId}/geo/keywords/{clusterId}/autopilot","pathParams":["projectId","clusterId"],"queryParams":[],"body":false,"response":"json"},
   listGeoNameCollisions: {"method":"GET","path":"/v1/projects/{projectId}/geo/name-collisions","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   addGeoNameCollision: {"method":"POST","path":"/v1/projects/{projectId}/geo/name-collisions","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   acceptGeoNameCollision: {"method":"POST","path":"/v1/projects/{projectId}/geo/name-collisions/{collisionId}/accept","pathParams":["projectId","collisionId"],"queryParams":[],"body":false,"response":"json"},
@@ -1347,6 +1415,8 @@ const OPERATIONS = {
   getGeoMcpAnalytics: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/mcp","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoMcpToolDetail: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/mcp/tools/{toolName}","pathParams":["projectId","toolName"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoIngestSetup: {"method":"GET","path":"/v1/geo/ingest/setup","pathParams":[],"queryParams":["projectId"],"body":false,"response":"json"},
+  getGeoTrackingStatus: {"method":"GET","path":"/v1/geo/ingest/status","pathParams":[],"queryParams":["projectId"],"body":false,"response":"json"},
+  addGeoTrackedDomain: {"method":"POST","path":"/v1/projects/{projectId}/geo/traffic/tracked-domains","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   issueGeoIngestToken: {"method":"POST","path":"/v1/geo/ingest/token","pathParams":[],"queryParams":["projectId"],"body":false,"response":"json"},
   rotateGeoIngestToken: {"method":"POST","path":"/v1/geo/ingest/rotate-token","pathParams":[],"queryParams":["projectId"],"body":false,"response":"json"},
   getGeoWebAnalytics: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/web","pathParams":["projectId"],"queryParams":["days","from","to","host","path","sites"],"body":false,"response":"json"},
@@ -1431,7 +1501,7 @@ export class DiscoveryResource {
   /**
    * Get the workspace's AI credit balance
    *
-   * Returns the AI credits the workspace has left this period, read-only. Generating posts, chats, Autopilot and GEO scans spend these credits. Any API key or OAuth token of the workspace can read it, whatever its scopes; an account key that reaches several workspaces must select one with X-Notra-Organization-Id first. credits is null when the workspace has no AI credits.
+   * Returns the workspace's AI credit balance. When credits is null, check includedAi for plan coverage. Posts, images and GEO scans have separate quotas; Autopilot can use pull request credits. Any API key or OAuth token of the workspace can read it, whatever its scopes; an account key that reaches several workspaces must select one with X-Notra-Organization-Id first.
    *
    * `GET /v1/me/credits`
    */
@@ -1495,6 +1565,17 @@ export class ContentResource {
   }
 
   /**
+   * Upload an image for a post
+   *
+   * Stores an image in your workspace and returns a public https URL to use in post markdown (![alt](url)) or as metadata.coverImage.url in POST /v1/posts or PATCH /v1/posts/{postId}. Send JSON with exactly one of url (a public https image Notra downloads) or base64, or multipart/form-data with a file field. JPEG, PNG, GIF, WebP, AVIF and HEIC images up to 20 MB are accepted; SVG is not. Images are optimized the same way as uploads in the dashboard editor: HEIC is converted to JPEG, JPEG, PNG and WebP are re-encoded when that makes them smaller, and an image still over 10 MB is scaled down or rejected. The URL is public and permanent, so anyone with it can view the image, even while the post is a draft. GitHub publishing and Notra Sites copy the image into the repository like any editor upload.
+   *
+   * `POST /v1/posts/images`
+   */
+  uploadPostImage(params: UploadPostImageParams, options?: RequestOptions): Promise<UploadPostImageResult> {
+    return this.#transport.call(OPERATIONS.uploadPostImage, params, options) as Promise<UploadPostImageResult>;
+  }
+
+  /**
    * List posts
    *
    * Returns posts for the organization the API key belongs to, newest first by default. Only published posts are included unless you pass status=draft,published. Blog posts and changelogs include a metadata object with cover image, tags, excerpt, authors, featured, noindex, hidden and displayDate; it is null for other content types.
@@ -1541,7 +1622,7 @@ export class ContentResource {
   /**
    * Update a single post
    *
-   * Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent).
+   * Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent). Setting status to draft on a published post that is on a Notra Site or linked to GitHub takes its page off first, like deleting it with removal: its entry, translations and images are removed directly when the branch allows it, otherwise through a removal pull request (the page stays until that is merged), and the post is unlinked so later updates never publish it again. This needs the sites.write scope, and siteRemoval in the response links the removal pull request. When that fails, nothing is saved and the post stays published.
    *
    * `PATCH /v1/posts/{postId}`
    */
@@ -2015,8 +2096,8 @@ export class AutopilotResource {
    *
    * `GET /v1/autopilot/status`
    */
-  getAutopilotStatus(options?: RequestOptions): Promise<GetAutopilotStatusResult> {
-    return this.#transport.call(OPERATIONS.getAutopilotStatus, undefined, options) as Promise<GetAutopilotStatusResult>;
+  getAutopilotStatus(params?: GetAutopilotStatusParams, options?: RequestOptions): Promise<GetAutopilotStatusResult> {
+    return this.#transport.call(OPERATIONS.getAutopilotStatus, params, options) as Promise<GetAutopilotStatusResult>;
   }
 
   /**
@@ -2064,9 +2145,20 @@ export class AutopilotResource {
   }
 
   /**
+   * Read Autopilot settings and available choices
+   *
+   * Read the project's current settings. Request options=slack for channels and the direct-message choice, adding channelId for mention candidates. Use options=schedule for timezones and send hours, publishing for sites, repositories and authors, or usage for credits. Requires autopilot.read. Works with organization API keys too.
+   *
+   * `GET /v1/autopilot/settings`
+   */
+  getAutopilotSettings(params?: GetAutopilotSettingsParams, options?: RequestOptions): Promise<GetAutopilotSettingsResult> {
+    return this.#transport.call(OPERATIONS.getAutopilotSettings, params, options) as Promise<GetAutopilotSettingsResult>;
+  }
+
+  /**
    * Update Autopilot settings
    *
-   * Change only the settings named; the rest stay as saved. Read the current values from Autopilot status. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   * Change only the settings named; the rest stay as saved. Read current values and available choices from GET /v1/autopilot/settings. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
    *
    * `PATCH /v1/autopilot/settings`
    */
@@ -2099,7 +2191,7 @@ export class AutopilotResource {
   /**
    * Write a suggested idea now
    *
-   * Write a suggested finding now instead of waiting. Uses AI credits and opens a pull request. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   * Write an idea as a pull request for the connected blog. Without a destination the idea stays unwritten unless you explicitly pass draftOnly: true to save a draft in Notra. Writing uses AI credits. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
    *
    * `POST /v1/autopilot/findings/{findingId}/write`
    */
@@ -2176,7 +2268,7 @@ export class AutopilotResource {
   /**
    * Turn a custom workflow on or off
    *
-   * A workflow that is on runs every day with the daily Autopilot run. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   * A workflow that is on runs on its schedule, daily or weekly, at the daily Autopilot run's hour. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
    *
    * `PATCH /v1/autopilot/workflows/{workflowId}`
    */
@@ -2207,14 +2299,47 @@ export class AutopilotResource {
   }
 
   /**
-   * Get today's daily brief
+   * Get a daily brief
    *
-   * Today's brief, or null before it is written or while the brief is off. Requires autopilot.read. Works with organization API keys too.
+   * Today's brief, or a given day's, with every item it lists and what approving each does now. null before it is written or while the brief is off. Requires autopilot.read. Works with organization API keys too.
    *
    * `GET /v1/autopilot/brief`
    */
-  getAutopilotBrief(options?: RequestOptions): Promise<GetAutopilotBriefResult> {
-    return this.#transport.call(OPERATIONS.getAutopilotBrief, undefined, options) as Promise<GetAutopilotBriefResult>;
+  getAutopilotBrief(params?: GetAutopilotBriefParams, options?: RequestOptions): Promise<GetAutopilotBriefResult> {
+    return this.#transport.call(OPERATIONS.getAutopilotBrief, params, options) as Promise<GetAutopilotBriefResult>;
+  }
+
+  /**
+   * List items waiting for approval
+   *
+   * Pull requests to merge, drafts to publish or open as a pull request, ideas to write and outreach pitches to send, newest first, each with what approving it does and, for a pitch, exactly what it sends. Pitches for a contact form stay in Notra. Organization API keys see no pitches. Requires autopilot.read. Works with organization API keys too.
+   *
+   * `GET /v1/autopilot/approvals`
+   */
+  listAutopilotApprovals(params?: ListAutopilotApprovalsParams, options?: RequestOptions): Promise<ListAutopilotApprovalsResult> {
+    return this.#transport.call(OPERATIONS.listAutopilotApprovals, params, options) as Promise<ListAutopilotApprovalsResult>;
+  }
+
+  /**
+   * Approve a waiting item
+   *
+   * Pass the action you read, and for a pitch its version. If the item has a destinationNotice, connect a blog first or, for a new idea only, pass draftOnly: true with action: "write" after the user chooses a Notra draft. A changed item is refused. Merging publishes to the live site and writing uses AI credits. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   *
+   * `POST /v1/autopilot/approvals/{itemId}/approve`
+   */
+  approveAutopilotItem(params: ApproveAutopilotItemParams, options?: RequestOptions): Promise<ApproveAutopilotItemResult> {
+    return this.#transport.call(OPERATIONS.approveAutopilotItem, params, options) as Promise<ApproveAutopilotItemResult>;
+  }
+
+  /**
+   * Decline a waiting item
+   *
+   * Does what Close in the daily brief does: drops the idea, closes the pull request or closes the pitch. Pass the action you read; it is refused when the item changed since. A reason that states a preference becomes a standing rule. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   *
+   * `POST /v1/autopilot/approvals/{itemId}/decline`
+   */
+  declineAutopilotItem(params: DeclineAutopilotItemParams, options?: RequestOptions): Promise<DeclineAutopilotItemResult> {
+    return this.#transport.call(OPERATIONS.declineAutopilotItem, params, options) as Promise<DeclineAutopilotItemResult>;
   }
 }
 
@@ -2849,7 +2974,7 @@ export class GeoResource {
   /**
    * Create a GEO project
    *
-   * Analyzes the linked brand identity's website and seeds the project with tracked prompts, competitors, conversations and settings, like creating a project in the dashboard. This can take up to a minute. Set startScan to also start scanning, which uses AI credits.
+   * Analyzes the linked brand identity's website and seeds the project with tracked prompts, competitors, conversations and settings, like creating a project in the dashboard. This can take up to a minute. Set startScan to also start scanning, which uses AI credits. Set analyticsOnly instead to save the project for website, AI traffic and MCP analytics right away, without the analysis; that needs no GEO plan. With analyticsOnly, pass websiteUrl to link the brand identity on that host or create one.
    *
    * `POST /v1/projects`
    */
@@ -3196,6 +3321,50 @@ export class GeoResource {
    */
   importGeoCompetitors(params: ImportGeoCompetitorsParams, options?: RequestOptions): Promise<ImportGeoCompetitorsResult> {
     return this.#transport.call(OPERATIONS.importGeoCompetitors, params, options) as Promise<ImportGeoCompetitorsResult>;
+  }
+
+  /**
+   * List keyword clusters with next steps
+   *
+   * Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. Each cluster has its demand, the tracked prompt that asks for the same thing with how often AI engines mention you, SEO metrics once a provider reports them, its `nextAction` and the Autopilot idea already on it. Strongest first. Returns 404 while Keywords is not enabled for the workspace.
+   *
+   * `GET /v1/projects/{projectId}/geo/keywords`
+   */
+  listGeoKeywords(params: ListGeoKeywordsParams, options?: RequestOptions): Promise<ListGeoKeywordsResult> {
+    return this.#transport.call(OPERATIONS.listGeoKeywords, params, options) as Promise<ListGeoKeywordsResult>;
+  }
+
+  /**
+   * Get a keyword cluster
+   *
+   * Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. One cluster with every keyword in it, its next step and the Autopilot idea already on it. Cluster ids change when a refresh regroups the keywords.
+   *
+   * `GET /v1/projects/{projectId}/geo/keywords/{clusterId}`
+   */
+  getGeoKeywordCluster(params: GetGeoKeywordClusterParams, options?: RequestOptions): Promise<GetGeoKeywordClusterResult> {
+    return this.#transport.call(OPERATIONS.getGeoKeywordCluster, params, options) as Promise<GetGeoKeywordClusterResult>;
+  }
+
+  /**
+   * Rebuild keyword clusters
+   *
+   * Keywords groups what people search on Google (Search Console), Bing (Webmaster Tools) and through AI engines (the web searches they ran while answering tracked prompts) into clusters one page could answer. Reads the latest search engine queries and AI searches, regroups them with a model call and pairs each cluster with a tracked prompt. Takes up to a minute. Limited to 5 refreshes per workspace every 10 minutes. Returns the new clusters.
+   *
+   * `POST /v1/projects/{projectId}/geo/keywords/refresh`
+   */
+  refreshGeoKeywords(params: RefreshGeoKeywordsParams, options?: RequestOptions): Promise<RefreshGeoKeywordsResult> {
+    return this.#transport.call(OPERATIONS.refreshGeoKeywords, params, options) as Promise<RefreshGeoKeywordsResult>;
+  }
+
+  /**
+   * Queue a keyword cluster in Autopilot
+   *
+   * Saves the cluster's next step as an Autopilot idea, like the Keywords page: a fix for the page its searches land on (`nextAction` `fix_page`) or a new page (`write_page`). Nothing is written or charged until someone writes the idea. Needs a workspace owner's or admin's OAuth session or account API key and the Autopilot plan. Returns 400 for clusters whose next step is `track_prompt` or `covered`, or when Autopilot already has the idea.
+   *
+   * `POST /v1/projects/{projectId}/geo/keywords/{clusterId}/autopilot`
+   */
+  queueGeoKeywordAutopilot(params: QueueGeoKeywordAutopilotParams, options?: RequestOptions): Promise<QueueGeoKeywordAutopilotResult> {
+    return this.#transport.call(OPERATIONS.queueGeoKeywordAutopilot, params, options) as Promise<QueueGeoKeywordAutopilotResult>;
   }
 
   /**
@@ -3780,6 +3949,28 @@ export class GeoResource {
    */
   getGeoIngestSetup(params?: GetGeoIngestSetupParams, options?: RequestOptions): Promise<GetGeoIngestSetupResult> {
     return this.#transport.call(OPERATIONS.getGeoIngestSetup, params, options) as Promise<GetGeoIngestSetupResult>;
+  }
+
+  /**
+   * Check the tracking install
+   *
+   * Reports whether notra.js page views, AI crawler requests from the server tracker or a log drain, and MCP server requests have reached Notra for one project, plus the hosts ingest accepts and the hosts it dropped as untracked. Use it after installing tracking to confirm events arrive. AI crawlers visit on their own schedule, so `agent.detected` can stay false for hours on a new or quiet site even when the install is correct. AI referrals don't count toward `agent`, because notra.js records them too. A host in `rejectedHosts` means events arrive but are dropped until that domain is tracked.
+   *
+   * `GET /v1/geo/ingest/status`
+   */
+  getGeoTrackingStatus(params?: GetGeoTrackingStatusParams, options?: RequestOptions): Promise<GetGeoTrackingStatusResult> {
+    return this.#transport.call(OPERATIONS.getGeoTrackingStatus, params, options) as Promise<GetGeoTrackingStatusResult>;
+  }
+
+  /**
+   * Track another domain
+   *
+   * Adds a domain whose events ingest accepts for the project, besides the brand website, like the dashboard's untracked-domain banner. Use it for a host listed in `rejectedHosts` by `GET /geo/ingest/status`. Subdomains of the brand website are already tracked. Extra domains are stored with the project's GEO settings, so a project created with `analyticsOnly` answers 400 until GEO tracking is set up. Adding a domain that is already tracked changes nothing.
+   *
+   * `POST /v1/projects/{projectId}/geo/traffic/tracked-domains`
+   */
+  addGeoTrackedDomain(params: AddGeoTrackedDomainParams, options?: RequestOptions): Promise<AddGeoTrackedDomainResult> {
+    return this.#transport.call(OPERATIONS.addGeoTrackedDomain, params, options) as Promise<AddGeoTrackedDomainResult>;
   }
 
   /**
