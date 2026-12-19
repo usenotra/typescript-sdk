@@ -1,5 +1,7 @@
 /** Hand-written types of the Notra Sites content API (`/_notra/api/v1` on a site). */
 
+import type { NotraEvent } from "../generated/schema.js";
+
 export type SiteContentArea = "blog" | "changelog";
 
 export interface SiteContentAuthor {
@@ -117,6 +119,7 @@ export type SiteContentErrorCode =
   | "rate_limited"
   | "content_not_built"
   | "unavailable"
+  | "site_unavailable"
   | "comments_disabled"
   | "likes_disabled"
   | "forbidden_origin";
@@ -124,12 +127,12 @@ export type SiteContentErrorCode =
 export interface SiteContentOptions {
   /** The site's address, like `https://acme.notra.site` or a connected domain. */
   site: string;
-  /** A publishable `npk_` key from the site's Headless settings. */
-  key: string;
+  /** A publishable `npk_` key from the site's Headless settings, like `process.env.NOTRA_CONTENT_KEY`. */
+  key: string | undefined;
   /** A custom `fetch`, for example Next.js's with `next: { revalidate }` in `init`. */
   fetch?: ((input: string, init?: RequestInit) => Promise<Response>) | undefined;
-  /** Extra `fetch` options for every request, such as `{ next: { revalidate: 60 } }`. */
-  init?: RequestInit | undefined;
+  /** Extra `fetch` options for every request, such as Next.js's `{ next: { revalidate: 60, tags: ["notra"] } }`. */
+  init?: (RequestInit & { next?: { revalidate?: number | false; tags?: string[] } }) | undefined;
   /**
    * Revalidate with ETags: keeps the last response of up to 100 URLs in memory
    * and sends `If-None-Match`, so unchanged content comes back as a `304`
@@ -154,3 +157,52 @@ export interface SiteContentListOptions {
 export interface SiteContentLocaleOptions {
   locale?: string | undefined;
 }
+
+export interface SiteAgentProxyOptions {
+  /** The site's Notra address, like `https://acme.notra.site` or a connected domain. */
+  site: string;
+  /** Your frontend's address, like `https://www.acme.com`, when the request URL your server sees is an internal one. */
+  frontend?: string;
+  /** The paths your frontend renders the sections under. Defaults to `/blog` and `/changelog`. */
+  sections?: string[];
+  /** Gives up on Notra after this many milliseconds and lets your frontend answer. Defaults to 10 seconds. */
+  timeoutMs?: number;
+  /** A custom fetch, for tests or a runtime without a global one. */
+  fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+  /** Called when Notra can't be reached; the request then falls through to your frontend. */
+  onError?: (error: unknown) => void;
+}
+
+export interface SiteContentChange {
+  area: SiteContentArea;
+  locale: string;
+  slug: string;
+  /** Where the entry is now, or where it was for a removed one. */
+  url: string;
+  change: "added" | "updated" | "removed";
+}
+
+/** Sent when a production deployment that changed published content goes live. */
+export interface SiteContentPublishedEvent {
+  id: string;
+  type: "site.content.published";
+  apiVersion: string;
+  createdAt: string;
+  organizationId: string;
+  data: {
+    siteId: string;
+    /** Matches `X-Notra-Deployment` on content API responses. */
+    deploymentId: string;
+    previousDeploymentId: string | null;
+    canonicalOrigin: string;
+    /** Up to 200 changes; each translation is its own. */
+    changes: SiteContentChange[];
+    /** `true` when `changes` is incomplete: refresh everything. */
+    truncated: boolean;
+  };
+}
+
+/** A verified Notra webhook. Narrow on `type`; events other than `site.content.published` keep their own `data`. */
+export type NotraWebhookEvent =
+  | SiteContentPublishedEvent
+  | NotraEvent;
