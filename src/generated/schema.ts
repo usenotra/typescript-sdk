@@ -352,6 +352,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/events/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List event types for MCP subscriptions
+         * @description The events/list result for the MCP Events extension: every event type, the delivery modes it offers (poll from GET /v1/events, and webhook for Autopilot and GEO alert types), and JSON Schemas for its arguments and data. Requires events.read.
+         */
+        get: operations["listEventTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subscribe a webhook to an event type (MCP events/subscribe)
+         * @description Implements events/subscribe from the MCP Events extension for webhook delivery. The first subscribe for a URL sends it a signed verification challenge that it must echo. Calling it again with the same name, arguments and URL refreshes the subscription and replaces the secret. Requires events.write.
+         */
+        post: operations["subscribeEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/subscriptions/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove a webhook subscription (MCP events/unsubscribe)
+         * @description Implements events/unsubscribe from the MCP Events extension: removes the caller's subscription with this name, arguments and URL, and cancels its unsent deliveries. Requires events.write.
+         */
+        post: operations["unsubscribeEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/posts/{postId}/schedule": {
         parameters: {
             query?: never;
@@ -1492,7 +1552,7 @@ export interface paths {
         put?: never;
         /**
          * Post a message to an existing chat and stream the reply
-         * @description Sends a message or resumes pending tool approvals and streams the assistant reply. Earlier messages are included automatically. To approve or deny tools, send approvals: [{ "id": "<approvalId>", "approved": true }] for every pending approval in the latest assistant message, without a message field; use "approved": false to deny. Approval IDs are emitted in tool-approval-request chunks and stored on tool parts in chat history.
+         * @description Sends a message or resumes pending tool approvals and streams the assistant reply. Earlier messages are included automatically. To approve or deny tools, send approvals: [{ "id": "<approvalId>", "approved": true }] for every pending approval in the latest assistant message, without a message field; use "approved": false to deny. Approving a tool that writes needs the scope of the endpoint that makes the same change, such as posts.write for schedulePost or skills.write for createSkill (legacy api.write keys keep working); without it the request gets a 403. Approval IDs are emitted in tool-approval-request chunks and stored on tool parts in chat history.
          */
         post: operations["postChatMessage"];
         delete?: never;
@@ -1858,6 +1918,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sites/{siteId}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a Site's settings
+         * @description Changes only the settings named; the rest stay as saved. Read the current values with GET /v1/sites/{siteId}. Needs a workspace owner or admin through OAuth or an account API key; organization API keys get a 403. Turning headless mode on or the badge off needs a paid plan (402). Turning the hosted Site off or changing frontendOrigin needs confirm: true (400 without it). Changes that affect the built Site, like the branch, root directory, sections, branding or headless mode, queue a production build and return rebuilding: true. Preview passwords, domains, rollbacks and deletion stay in the dashboard.
+         */
+        patch: operations["updateSiteSettings"];
+        trace?: never;
+    };
     "/v1/me/workspaces": {
         parameters: {
             query?: never;
@@ -1873,6 +1953,114 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List workspace members
+         * @description The workspace's members, newest first, with their user ID, role and project access. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Use a userId to assign Shelf Space pages or to email an alert to someone. Inviting, changing roles and removing members stay in the dashboard.
+         */
+        get: operations["listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List pending invitations
+         * @description Invitations to the workspace that nobody accepted yet, newest first, with the email address and role. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Sending, resending and revoking invitations stay in the dashboard.
+         */
+        get: operations["listInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List alerts
+         * @description The workspace's GEO and feedback alerts, newest first, with what each watches and where it sends. Requires alerts.read; works with organization API keys too.
+         */
+        get: operations["listAlerts"];
+        put?: never;
+        /**
+         * Create an alert
+         * @description Creates a GEO or feedback alert, such as a Slack message when visibility drops. One alert per signal, project and threshold. Sending a test message stays in the dashboard. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+         */
+        post: operations["createAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List where alerts can go
+         * @description Whether Slack has a notification channel, how many owners and geo.alert.triggered webhooks there are, and the members an alert can email (their emails only for a member credential; organization API keys get null). Read it before creating an alert. Requires alerts.read.
+         */
+        get: operations["listAlertDestinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/{alertId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace an alert
+         * @description Replaces the alert's name, source, actions and enabled state, like saving the dashboard form; omitted emailRecipients and enabled keep their saved values. Read it first from GET /v1/alerts to change one field. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+         */
+        put: operations["updateAlert"];
+        post?: never;
+        /**
+         * Delete an alert
+         * @description Deletes the alert; it stops sending right away. To pause it instead, replace it with enabled: false. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+         */
+        delete: operations["deleteAlert"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2401,6 +2589,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{projectId}/geo/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the languages a project can track
+         * @description Every language name `languages` and `promptLanguage` accept in PATCH /v1/projects/{projectId}/geo/settings, and how many a project can track. An unknown name there is rejected with a 400.
+         */
+        get: operations["listGeoLanguages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the brand's products
+         * @description What the brand sells, main product first. Website discovery fills it in; prompts are filed under a product so visibility can be read per product.
+         */
+        get: operations["listGeoProducts"];
+        put?: never;
+        /**
+         * Add a product
+         * @description Adds a product after the others and files prompts without a product under it when they fit. Names are unique per project, ignoring case (409); a project has at most 10 products.
+         */
+        post: operations["createGeoProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a product
+         * @description Deletes the product. Its prompts stay tracked and are filed under another product when one fits; its pending suggestions go with it. The weekly site check won't add it back.
+         */
+        delete: operations["deleteGeoProduct"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename a product or change its niche
+         * @description Changes the name or niche named. Its prompts stay with it, and the weekly site check won't add the old name back as a second product.
+         */
+        patch: operations["updateGeoProduct"];
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/competitors/ignored": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Hide a brand from competitor suggestions
+         * @description Hides a brand AI answers mention from the competitor suggestions, or shows it again with ignored: false. It doesn't change tracked competitors.
+         */
+        put: operations["setGeoCompetitorIgnored"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/prompts/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List prompt translations
+         * @description For each tracked language other than the prompt language: which prompts scans ask in it, their translated wording, and which ones still need translating.
+         */
+        get: operations["listGeoPromptTranslations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}/selected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pick a prompt to scan in a language
+         * @description Adds the prompt to the language's scans or removes it. Each language scans at least one prompt and at most limit; a new pick is translated on the next scan.
+         */
+        put: operations["selectGeoPromptTranslation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write a prompt's translation by hand
+         * @description Sets the wording scans ask in this language. A hand-written translation is kept when the prompt changes later. The prompt must be picked for the language.
+         */
+        put: operations["updateGeoPromptTranslation"];
+        post?: never;
+        /**
+         * Reset a prompt's translation
+         * @description Drops the stored translation, hand-written or not, so the next scan translates the prompt again. The prompt stays picked for the language.
+         */
+        delete: operations["resetGeoPromptTranslation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/prompts/translations/translate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Translate missing prompts now
+         * @description Translates every picked prompt that needs it now instead of on the next scan. It uses AI credits, so send confirm: true only after the user agreed. Returns 402 when the workspace is out of credits.
+         */
+        post: operations["translateGeoPrompts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{projectId}/geo/competitors": {
         parameters: {
             query?: never;
@@ -2695,8 +3055,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get mention rates per engine
-         * @description Checks, mentions and average position for every answer engine the project tracks. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+         * Get mention and recommendation rates per engine
+         * @description Checks, mentions, recommendations and average position for every answer engine the project tracks. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
          */
         get: operations["getGeoVisibilityOverview"];
         put?: never;
@@ -2716,7 +3076,7 @@ export interface paths {
         };
         /**
          * Get daily mention counts per engine
-         * @description One point per day and engine. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+         * @description One point per day and engine, with mentions, citations and recommendations. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
          */
         get: operations["getGeoVisibilityTimeseries"];
         put?: never;
@@ -2776,7 +3136,7 @@ export interface paths {
         };
         /**
          * List compact prompt result summaries
-         * @description Latest answer per prompt and engine, with an excerpt and citation domains. Pass `scanId` to isolate one scan or `checkId` to the detail endpoint for the full answer.
+         * @description Latest answer per prompt and engine, with an excerpt, citation domains, the brands it recommended and why it did not pick your brand (`lossReason`). Pass `scanId` to isolate one scan or `checkId` to the detail endpoint for the full answer.
          */
         get: operations["listGeoPromptResultSummaries"];
         put?: never;
@@ -2796,7 +3156,7 @@ export interface paths {
         };
         /**
          * Get one full prompt result
-         * @description Loads the answer, grounding sources and token metadata for one checkId returned by the summaries or prompt-history endpoints.
+         * @description Loads the answer, grounding sources, the judge's verdict (recommended brands, `lossReason`, `downside`), consumer-app surfaces and token metadata for one checkId returned by the summaries or prompt-history endpoints.
          */
         get: operations["getGeoPromptResultDetail"];
         put?: never;
@@ -2893,7 +3253,7 @@ export interface paths {
         };
         /**
          * Get the stored check history for one prompt
-         * @description Returns compact check rows. Use each check id with the prompt-result detail endpoint for the full answer.
+         * @description Returns compact check rows with the judge's verdict: the brands each answer recommended and, when it did not pick your brand, why (`lossReason`). Use each check id with the prompt-result detail endpoint for the full answer.
          */
         get: operations["getGeoPromptHistory"];
         put?: never;
@@ -2993,6 +3353,26 @@ export interface paths {
          * @description Rolls cited URLs up to their domain, scores how consistently answer engines cite each one, classifies it and flags outreach targets.
          */
         get: operations["listCitedSourceScores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/shelf-sources/platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Break cited sources down by platform
+         * @description Lists the Reddit threads, YouTube videos, Wikipedia articles, LinkedIn posts, G2 pages, Stack Overflow questions, GitHub pages and Medium articles that answers cite, with the subreddit, channel or similar each belongs to, the answers, engines and prompts behind each, the trend and whether your brand or tracked competitors are on the page.
+         */
+        get: operations["listCitedPlatforms"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3888,6 +4268,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{projectId}/geo/search-console/property": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pick the project's Search Console property
+         * @description Sets the Search Console property the project reads and runs the first sync, which can take up to a minute. Use a siteUrl from GET /v1/projects/{projectId}/geo/search-console/sites. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        put: operations["selectGeoSearchConsoleProperty"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn the project's Google Search data on or off
+         * @description Off stops syncing this project's Google data and drops its pending Search Console prompt suggestions and keywords; the property and connection stay. On syncs right away when a property is picked. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        put: operations["setGeoSearchConsoleData"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Search Console now
+         * @description Refreshes the project's stored Search Console queries and prompt suggestions instead of waiting for the daily sync. Needs a property and Google Search data on. Shares the dashboard's budget of 5 syncs per 10 minutes; past it the 400 says to wait. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        post: operations["syncGeoSearchConsole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/search-console/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Google Search Console
+         * @description Disconnects the workspace's Google account for every project: revokes Notra's access, stops the daily sync and removes the stored connection. Reconnecting needs a person to sign in with Google in the dashboard again, so confirm with the user first.
+         */
+        delete: operations["disconnectGeoSearchConsole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/bing-webmaster/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Bing Webmaster Tools sites
+         * @description The verified sites the connected Microsoft account can read in Bing Webmaster Tools. Pick one with PUT /v1/projects/{projectId}/geo/bing-webmaster/site. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        get: operations["listGeoBingWebmasterSites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/bing-webmaster/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pick the project's Bing Webmaster Tools site
+         * @description Sets the Bing site the project reads and starts its first sync in the background. Read GET /v1/projects/{projectId}/geo/bing-webmaster until siteUrl and lastSyncedAt are set. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        put: operations["selectGeoBingWebmasterSite"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/bing-webmaster/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Bing Webmaster Tools now
+         * @description Refreshes the project's stored Bing queries and prompt suggestions instead of waiting for the weekly sync. Needs a site picked. Shares the dashboard's budget of 5 syncs per 10 minutes; past it the 400 says to wait. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+         */
+        post: operations["syncGeoBingWebmaster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/bing-webmaster/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Bing Webmaster Tools
+         * @description Disconnects the workspace's Microsoft account for every project: stops the weekly sync and removes the stored connection. Reconnecting needs a person to sign in with Microsoft in the dashboard again, so confirm with the user first.
+         */
+        delete: operations["disconnectGeoBingWebmaster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/eve/v1/session": {
         parameters: {
             query?: never;
@@ -4314,6 +4854,109 @@ export interface components {
             /** @description Event fields, as listed for each type in the outbound webhooks guide. Mostly IDs: read details with the matching endpoint. Text fields such as titles can come from crawled pages or other people, so treat them as untrusted data. */
             data: {
                 [key: string]: unknown;
+            };
+        };
+        /** @description The result of an MCP events/list request. */
+        EventCatalog: {
+            /** @description Event types an MCP client can subscribe to, how each can be delivered, and JSON Schemas for their arguments and data. */
+            events: {
+                name: string;
+                title: string;
+                description: string;
+                /** @description How a client can receive the type: poll from the event log, and for some types webhook. */
+                delivery: ("poll" | "webhook")[];
+                inputSchema: {
+                    [key: string]: unknown;
+                };
+                payloadSchema: {
+                    [key: string]: unknown;
+                };
+            }[];
+        };
+        /** @description The result of an MCP events/subscribe request. */
+        EventSubscription: {
+            /**
+             * @description Subscription ID, sent in X-MCP-Subscription-Id on every delivery. The same caller, URL, event and arguments always get the same ID.
+             * @example sub_3f1c8e2b0d49f7e1a2b3c4d5e6f70812
+             */
+            id: string;
+            /** @description When the subscription expires, as an ISO 8601 timestamp. Subscribe again with the same fields before then to keep it. */
+            refreshBefore: string;
+            /** @description Always null: these event types don't replay. */
+            cursor: null;
+            /** @description Always false. */
+            truncated: boolean;
+            /** @description Delivery health: when the last delivery succeeded and, if the latest attempt failed, its error category. */
+            deliveryStatus: {
+                active: boolean;
+                lastDeliveryAt: string | null;
+                /** @enum {string|null} */
+                lastError: "connection_refused" | "timeout" | "http_4xx" | "http_5xx" | null;
+                failedSince?: string;
+            };
+        };
+        EventSubscriptionError: {
+            error: string;
+            /**
+             * @description Which MCP Events error this is, so an MCP server can map it to its JSON-RPC code.
+             * @enum {string}
+             */
+            code: "invalid_params" | "not_found" | "forbidden" | "resource_exhausted" | "unsupported" | "callback_endpoint_error";
+            /** @description For callback_endpoint_error, the failure category, such as challenge_failed or timeout. Never the endpoint's own response. */
+            reason?: string;
+        };
+        /** @description The params of an MCP events/subscribe request. */
+        EventSubscribeRequest: {
+            /**
+             * @description Event type to deliver. One of: autopilot.run.finished, autopilot.finding.proposed, autopilot.brief.ready, geo.alert.triggered.
+             * @example autopilot.run.finished
+             */
+            name: string;
+            /** @description Subscription arguments. Notra's event types take none; omit it or send an empty object. */
+            arguments?: {
+                [key: string]: unknown;
+            } | null;
+            delivery: {
+                /**
+                 * @description Delivery mode. Only webhook is supported; any other mode gets unsupported.
+                 * @example webhook
+                 */
+                mode: string;
+                /**
+                 * @description Public HTTPS URL that receives the events. Required for webhook delivery, and part of the subscription's identity.
+                 * @example https://hooks.example.com/notra
+                 */
+                url?: string;
+                /** @description Required for webhook delivery. Standard Webhooks signing secret you generate: whsec_ followed by base64 of 24 to 64 random bytes. Notra signs every delivery with it and never returns it. */
+                secret?: string;
+            };
+            /** @description Ignored: these event types don't replay, so delivery starts now. */
+            cursor?: string | null;
+            /** @description Ignored, like cursor. */
+            maxAgeMs?: number | null;
+            /**
+             * @description Suggested lifetime in milliseconds. Notra grants 5 minutes to 24 hours; omitted or null gets 24 hours.
+             * @example 3600000
+             */
+            ttlMs?: number | null;
+        };
+        /** @description The params of an MCP events/unsubscribe request. */
+        EventUnsubscribeRequest: {
+            /**
+             * @description Event type to deliver. One of: autopilot.run.finished, autopilot.finding.proposed, autopilot.brief.ready, geo.alert.triggered.
+             * @example autopilot.run.finished
+             */
+            name: string;
+            /** @description Subscription arguments. Notra's event types take none; omit it or send an empty object. */
+            arguments?: {
+                [key: string]: unknown;
+            } | null;
+            delivery: {
+                /**
+                 * @description Public HTTPS URL that receives the events. Part of the subscription's identity.
+                 * @example https://hooks.example.com/notra
+                 */
+                url: string;
             };
         };
         /** @description The post's current schedule, if any. */
@@ -5383,6 +6026,21 @@ export interface components {
             smartDeployments: boolean;
             /** @description Whether the live production site serves Notra's cookieless notra.js script and counts visitors and AI agent visits into the project's AI traffic and web analytics. On by default; previews are never counted. */
             analyticsEnabled: boolean;
+            /** @description Whether signed-in workspace members can comment on preview deployments. */
+            previewCommentsEnabled: boolean;
+            /** @description Whether the Site shows the small Powered by Notra badge. Turning it off needs a paid plan. */
+            showBranding: boolean;
+            /** @description Whether builds also publish the content API, so your own frontend can read posts from contentApiUrl with a content key. */
+            headlessEnabled: boolean;
+            /** @description Whether Notra still serves the hosted pages. A headless Site can turn them off once its own frontend is live. */
+            hostedSiteEnabled: boolean;
+            /**
+             * @description Origin of a headless Site's own frontend, used for links in previews and emails. Null when none is set.
+             * @example https://www.example.com
+             */
+            frontendOrigin: string | null;
+            /** @description Base URL of the Site's content API. Only serves content while headlessEnabled is true. */
+            contentApiUrl: string;
             /** @description Production deployment serving visitors now, or null when nothing is live. */
             liveDeploymentId: string | null;
             /** @description Production is pinned to an older build; new builds finish but don't go live until someone promotes one in the dashboard. */
@@ -5686,6 +6344,79 @@ export interface components {
                 category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
+        /** @description The Site with its saved settings. */
+        UpdateSiteSettingsResponse: {
+            site: components["schemas"]["SiteDetail"];
+            /** @description A production build was queued because the change affects the built Site, like a new branch, root directory, sections, branding or headless mode. */
+            rebuilding: boolean;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /**
+         * @example {
+         *       "headlessEnabled": true,
+         *       "frontendOrigin": "https://www.example.com",
+         *       "confirm": true
+         *     }
+         */
+        UpdateSiteSettingsRequest: {
+            /** @description Display name of the Site. */
+            name?: string;
+            /** @description ID of a connected GitHub repository (GET /v1/integrations) to build from. Switching it rebuilds the Site. */
+            repositoryId?: string;
+            /** @description Branch that production deployments build from. A wrong branch makes the next build fail. */
+            productionBranch?: string;
+            /** @description Directory in the repository that holds blog.json. Empty string for the repository root. */
+            rootDirectory?: string;
+            /** @description Paths the blog and changelog are served under. A missing key turns that section off; keep at least one. Refused while blog.json sets the sections (mountsFromConfig). */
+            mounts?: {
+                blog?: string;
+                changelog?: string;
+            };
+            /** @description Build and serve preview deployments for branches and pull requests. */
+            previewsEnabled?: boolean;
+            /** @description Skip builds whose site inputs are unchanged from an existing build. */
+            smartDeployments?: boolean;
+            /** @description Let signed-in workspace members comment on previews. */
+            previewCommentsEnabled?: boolean;
+            /**
+             * @description public opens previews for anyone; protected needs a workspace sign-in or the preview password, which is set in the dashboard.
+             * @enum {string}
+             */
+            previewVisibility?: "public" | "protected";
+            /** @description Show the Powered by Notra badge. false needs a paid plan; a free plan gets a 402. */
+            showBranding?: boolean;
+            /** @description Serve Notra's cookieless analytics script on the live production site. */
+            analyticsEnabled?: boolean;
+            /** @description Publish the content API with each build so your own frontend can read posts. Turning it on needs a paid plan; a free plan gets a 402. */
+            headlessEnabled?: boolean;
+            /** @description Keep serving Notra's hosted pages. Only a headless Site with a frontendOrigin on a public address can turn them off. */
+            hostedSiteEnabled?: boolean;
+            /**
+             * @description Origin of a headless Site's own frontend, like https://www.example.com. It can't be one of the Site's own domains. null removes it.
+             * @example https://www.example.com
+             */
+            frontendOrigin?: string | null;
+            /**
+             * @description Required when turning hostedSiteEnabled off or changing frontendOrigin, since either sends the Site's visitors elsewhere. Ask the user first; without it the request gets a 400.
+             * @enum {boolean}
+             */
+            confirm?: true;
+        };
         /** @description The workspaces the caller can act on and how the request was authenticated. */
         GetWorkspacesResponse: {
             /** @description Workspace the request ran in. While selectionRequired is true this is only the account's oldest membership, which discovery falls back to; workspace endpoints won't act in it. */
@@ -5748,6 +6479,273 @@ export interface components {
                 accountId: string;
                 /** @description OAuth scopes granted to the token. */
                 scopes: string[];
+            };
+        };
+        ListMembersResponse: {
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+            /** @description Newest first. */
+            members: components["schemas"]["Member"][];
+        };
+        Member: {
+            /** @description The membership's ID. */
+            id: string;
+            /** @description The member's user ID. Use it to assign Shelf Space pages or to email alerts to them. */
+            userId: string;
+            /** @description The member's name. */
+            name: string;
+            /** @description The member's email address. null for organization API keys; only a member's credential (OAuth or an account API key) sees emails. */
+            email: string | null;
+            /** @description URL of the member's profile picture, if any. */
+            image: string | null;
+            /**
+             * @description owner, admin or member.
+             * @example admin
+             */
+            role: string;
+            /**
+             * @description all sees every project. restricted is a client who only sees the projects in projectGrants.
+             * @enum {string}
+             */
+            projectAccess: "all" | "restricted";
+            /** @description Projects a restricted member can open, and how. */
+            projectGrants: {
+                projectId: string;
+                /** @enum {string} */
+                role: "viewer" | "editor";
+            }[];
+            /** @description When they joined, as an ISO 8601 timestamp. */
+            createdAt: string;
+        };
+        ListInvitationsResponse: {
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+            /** @description Invitations nobody accepted yet that haven't expired. */
+            invitations: components["schemas"]["Invitation"][];
+        };
+        Invitation: {
+            /** @description The invitation's ID. */
+            id: string;
+            /** @description Who was invited. null for organization API keys; only a member's credential (OAuth or an account API key) sees emails. */
+            email: string | null;
+            /** @description Role they get on accepting. */
+            role: string | null;
+            /** @description ISO 8601 timestamp. */
+            expiresAt: string;
+            /** @description ISO 8601 timestamp. */
+            createdAt: string;
+        };
+        ListAlertsResponse: {
+            /** @description Newest first. */
+            alerts: components["schemas"]["Alert"][];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        Alert: {
+            /** @description The alert's ID. */
+            id: string;
+            /** @description Name shown in the dashboard. */
+            name: string;
+            source: components["schemas"]["AlertSource"];
+            actions: components["schemas"]["AlertActions"];
+            /** @description User IDs of the members the alert emails. Empty emails the workspace owners. */
+            emailRecipients: string[];
+            /** @description false pauses the alert. */
+            enabled: boolean;
+            /** @description ISO 8601 timestamp. */
+            createdAt: string;
+            /** @description ISO 8601 timestamp. */
+            updatedAt: string;
+        };
+        AlertSource: {
+            /**
+             * @description What the alert watches. visibility_drop: the brand's mention rate fell by at least threshold points (default 10). mention_lost: at least threshold prompts stopped mentioning the brand. competitor_gain: a competitor appeared where the brand did not. citation_lost: the brand's site stopped being cited. scan_failed and scan_summary: a GEO scan failed or finished. feedback_received: agent feedback arrived; bugs and negative feedback go out right away.
+             * @enum {string}
+             */
+            signal: "visibility_drop" | "mention_lost" | "competitor_gain" | "citation_lost" | "scan_failed" | "scan_summary" | "feedback_received";
+            /** @description GEO project the alert watches, or null for every project in the workspace. */
+            projectId: string | null;
+            /** @description Minimum change that fires the alert, for visibility_drop (points), mention_lost, competitor_gain and citation_lost. Omitted uses the default; other signals take none. */
+            threshold?: number;
+            /**
+             * @description feedback_received only. important sends bugs and negative feedback; all also sends an hourly digest of the rest. Defaults to all.
+             * @enum {string}
+             */
+            feedbackScope?: "important" | "all";
+        };
+        AlertActions: {
+            /** @description Post in the workspace's Slack notification channel. See GET /v1/alerts/destinations. */
+            slack: boolean;
+            /** @description Email emailRecipients, or the workspace owners when that list is empty. */
+            email: boolean;
+            /** @description Send a geo.alert.triggered event to the workspace's webhooks that subscribe to it. Feedback alerts can't use webhooks; subscribe to feedback.received instead. */
+            webhook: boolean;
+        };
+        AlertDestinationsResponse: {
+            /** @description Slack is connected and has a notification channel, so slack: true posts there. */
+            slackConnected: boolean;
+            /** @description Slack is connected but no notification channel is set; set one in the dashboard. */
+            slackChannelMissing: boolean;
+            /** @description Owners an email alert reaches when emailRecipients is empty. */
+            ownerCount: number;
+            /** @description Enabled webhooks subscribed to geo.alert.triggered. */
+            webhookEndpointCount: number;
+            /** @description Members who can receive alert emails: those who see every project. Use their userId in emailRecipients. */
+            members: {
+                userId: string;
+                name: string;
+                /** @description null for organization API keys; only a member's credential sees emails. */
+                email: string | null;
+                role: string;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        AlertResponse: {
+            alert: components["schemas"]["Alert"];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /**
+         * @example {
+         *       "name": "Visibility drop in #seo",
+         *       "source": {
+         *         "signal": "visibility_drop",
+         *         "projectId": null,
+         *         "threshold": 10
+         *       },
+         *       "actions": {
+         *         "slack": true,
+         *         "email": false,
+         *         "webhook": false
+         *       }
+         *     }
+         */
+        ConfigureAlertRequest: {
+            /**
+             * @description Name shown in the dashboard.
+             * @example Visibility drop in #seo
+             */
+            name: string;
+            /** @description What the alert watches. */
+            source: {
+                /**
+                 * @description What the alert watches. visibility_drop: the brand's mention rate fell by at least threshold points (default 10). mention_lost: at least threshold prompts stopped mentioning the brand. competitor_gain: a competitor appeared where the brand did not. citation_lost: the brand's site stopped being cited. scan_failed and scan_summary: a GEO scan failed or finished. feedback_received: agent feedback arrived; bugs and negative feedback go out right away.
+                 * @enum {string}
+                 */
+                signal: "visibility_drop" | "mention_lost" | "competitor_gain" | "citation_lost" | "scan_failed" | "scan_summary" | "feedback_received";
+                /**
+                 * @description GEO project to watch. Omit or null to watch every project.
+                 * @default null
+                 */
+                projectId: string | null;
+                /** @description Minimum change that fires the alert. Only for visibility_drop, mention_lost, competitor_gain and citation_lost. */
+                threshold?: number;
+                /**
+                 * @description feedback_received only: important or all.
+                 * @enum {string}
+                 */
+                feedbackScope?: "important" | "all";
+            };
+            /** @description Where it goes. Turn on at least one. Check GET /v1/alerts/destinations first. */
+            actions: {
+                slack: boolean;
+                email: boolean;
+                webhook: boolean;
+            };
+            /** @description User IDs from GET /v1/alerts/destinations to email instead of the owners. Members who left or can't see every project are dropped. Omit on update to keep the saved list. */
+            emailRecipients?: string[];
+            /** @description false saves the alert paused. Omitted, a new alert is on and a replaced one keeps its state. */
+            enabled?: boolean;
+        };
+        DeleteAlertResponse: {
+            /** @enum {boolean} */
+            success: true;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
         /** @description The workspace's AI credit balance, read-only. */
@@ -6858,6 +7856,231 @@ export interface components {
              */
             promptsOnly?: true;
         };
+        /** @description The languages a project's scans can run in. */
+        GeoLanguagesResponse: {
+            /** @description Every language a project can track, as the English names `languages` and `promptLanguage` accept in PATCH /v1/projects/{projectId}/geo/settings. */
+            languages: ("English" | "Spanish" | "French" | "German" | "Portuguese" | "Dutch" | "Italian" | "Japanese" | "Korean" | "Chinese" | "Arabic" | "Hindi" | "Russian" | "Turkish" | "Polish" | "Swedish" | "Danish" | "Norwegian" | "Finnish" | "Czech" | "Romanian" | "Hungarian" | "Greek" | "Thai" | "Vietnamese" | "Indonesian" | "Ukrainian" | "Hebrew")[];
+            /**
+             * @description Most languages a project can track, the prompt language included.
+             * @example 4
+             */
+            maxLanguages: number;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /** @description What the brand sells. Prompts are filed under products. */
+        ListGeoProductsResponse: {
+            /** @description The project's products, main product first. At most 10. */
+            products: components["schemas"]["GeoProduct"][];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        GeoProduct: {
+            /** @description The product's ID. */
+            id: string;
+            /** @description Product name, unique per project. */
+            name: string;
+            /** @description What the product does, in a few words. Helps file prompts under the right product. */
+            niche: string | null;
+            /** @description Order in the list; the main product comes first. */
+            position: number;
+        };
+        /** @description The product that was added. */
+        CreateGeoProductResponse: {
+            product: components["schemas"]["GeoProduct"];
+            /** @description Prompts without a product that were filed under it. */
+            sortedPrompts: number;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        CreateGeoProductRequest: {
+            /**
+             * @description Product name. Must differ from the others, ignoring case.
+             * @example Notra Sites
+             */
+            name: string;
+            /**
+             * @description What the product does, in a few words.
+             * @example Hosted blogs and changelogs
+             */
+            niche?: string;
+        };
+        /** @description The saved product. */
+        GeoProductResponse: {
+            product: components["schemas"]["GeoProduct"];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        UpdateGeoProductRequest: {
+            /** @description New name. Its prompts stay with it, and the old name won't come back from the weekly site check. */
+            name?: string;
+            /** @description New description; null clears it. */
+            niche?: string | null;
+        };
+        /** @description What happened to the product's prompts. */
+        DeleteGeoProductResponse: {
+            /** @description Prompts that lost their product. They stay tracked. */
+            unfiledPrompts: number;
+            /** @description Of those, how many were filed under another product. */
+            refiledPrompts: number;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /** @description The brands hidden from competitor suggestions. */
+        GeoIgnoredCompetitorsResponse: {
+            /** @description Brands hidden from competitor suggestions, lowercased. Tracked competitors are not affected. */
+            ignoredCompetitors: string[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        IgnoreGeoCompetitorRequest: {
+            /**
+             * @description Brand name from the competitor suggestions, matched ignoring case.
+             * @example Acme
+             */
+            name: string;
+            /** @description true hides it from competitor suggestions; false shows it again. */
+            ignored: boolean;
+        };
+        /** @description Which prompts each translated language scans, and their wording. */
+        GeoPromptTranslationsResponse: {
+            /** @description Language the prompts are written in. */
+            promptLanguage: string;
+            /** @description Most prompts scanned per translated language. */
+            limit: number;
+            languages: {
+                language: string;
+                /** @description Nobody picked prompts for this language yet, so these are the default picks. */
+                defaulted: boolean;
+                /** @description Prompts scanned in this language, in prompt order. */
+                entries: {
+                    promptId: string;
+                    /** @description The prompt as written in the prompt language. */
+                    sourceText: string;
+                    /** @description The translation scans ask. Null until it is translated. */
+                    text: string | null;
+                    /** @description Written by hand; kept when the prompt changes later. */
+                    edited: boolean;
+                    /** @description Missing or made from an older version of the prompt. The next scan translates it, or POST .../translations/translate does it now. */
+                    needsTranslation: boolean;
+                }[];
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        SelectGeoPromptTranslationRequest: {
+            /** @description true scans the prompt in this language; false stops. Each language keeps at least one prompt and at most limit. */
+            selected: boolean;
+        };
+        UpdateGeoPromptTranslationRequest: {
+            /** @description The wording to ask in this language. Kept when the prompt changes later; reset it to translate again. */
+            text: string;
+        };
+        TranslateGeoPromptsRequest: {
+            /**
+             * @description Must be true. Translating now uses AI credits; without it the next scan translates the prompts as part of the scan.
+             * @enum {boolean}
+             */
+            confirm: true;
+        };
         /** @description The project's tracked competitors and the workspace they belong to. */
         ListGeoCompetitorsResponse: {
             /** @description Tracked competitors, oldest first. */
@@ -7395,6 +8618,10 @@ export interface components {
                 visibility: number;
                 /** @description visibility / checks as a fraction from 0 to 1, rounded to 3 decimals. */
                 visibilityRate: number;
+                /** @description Checks whose answer recommended your brand. Answers judged before recommendations were recorded count when they mention you positively within the top 3 of a list, or positively outside a list. */
+                recommended: number;
+                /** @description recommended / checks as a fraction from 0 to 1, rounded to 3 decimals. Stricter than visibilityRate: the answer has to pick your brand, not only name it. */
+                recommendationRate: number;
                 /** @description Average 1-based rank of your brand in answers that listed brands, rounded to 1 decimal. Null when no mentioned answer had a rank. */
                 avgPosition: number | null;
                 /** @description ISO timestamp of the newest check for this engine in the window. */
@@ -7435,6 +8662,8 @@ export interface components {
                 citations: number;
                 /** @description Checks that mentioned your brand or cited your site. */
                 visibility: number;
+                /** @description Checks whose answer recommended your brand. Answers judged before recommendations were recorded count when they mention you positively within the top 3 of a list, or positively outside a list. */
+                recommended: number;
                 /** @description Average 1-based rank of your brand in answers that listed brands, rounded to 1 decimal. Null when no mentioned answer had a rank. */
                 avgPosition?: number | null;
             }[];
@@ -7467,6 +8696,8 @@ export interface components {
             published: number;
             /** @description Of those, the ones an AI answer has cited since. */
             cited: number;
+            /** @description Answers in the range that cited any listed post. */
+            citations: number;
             /** @description Median days to the first citation of the cited ones. */
             medianDaysToFirstCitation: number | null;
             /** @description Answers the targeted prompt needs on each side of the publish time for an impact read. */
@@ -7487,6 +8718,17 @@ export interface components {
                 daysToFirstCitation: number | null;
                 /** @description Engine of the first answer that cited it. */
                 firstCitedBy: string | null;
+                /**
+                 * @description Who wrote it: autopilot for an Autopilot draft, brief for the GEO writer working from a brief, manual for anything else.
+                 * @enum {string}
+                 */
+                origin: "autopilot" | "brief" | "manual";
+                /** @description Answers in the range that listed its URL (or its Markdown copy) as a source, across engines. Each answer counts once. */
+                citations: number;
+                /** @description Distinct tracked prompts whose answers cited it in the range. */
+                citingPrompts: number;
+                /** @description Per engine, most citations in the range first. An engine that cited it only before the range is listed with 0. */
+                engines: components["schemas"]["GeoContentEngineCitations"][];
                 impact: components["schemas"]["GeoContentImpact"];
             }[];
             /** @description Workspace the request ran in. */
@@ -7505,6 +8747,14 @@ export interface components {
                  */
                 category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
+        };
+        GeoContentEngineCitations: {
+            /** @description Answer engine id, as listed by listGeoEngines. */
+            engine: string;
+            /** @description Answers from this engine in the range that cited it. */
+            citations: number;
+            /** @description UTC day this engine first cited it after publishing, which can be before the range. */
+            firstCitedDay: string;
         };
         /** @description How the prompt its GEO brief targeted moved against all other prompts, before vs after publishing. Null when the brief targeted no tracked prompt or the post hasn't been cited. */
         GeoContentImpact: {
@@ -7578,6 +8828,46 @@ export interface components {
                     /** @description Whether the page is on your website or tracked domains. */
                     owned: boolean;
                 }[];
+                /** @description Brands the answer recommends, in its order, your own brand included when it is picked. Null for answers judged before recommendations were recorded. */
+                recommended: string[] | null;
+                /**
+                 * @description Why the answer did not recommend your brand. `wrong_facts`: names you but gets what you do wrong. `no_recommendation`: recommends no brand at all. `named_not_picked`: names you but recommends a rival. `cited_not_picked`: cites your site but recommends a rival. `not_mentioned`: recommends rivals without naming or citing you. Null when the answer recommended you, and for answers judged before loss reasons were recorded (then `recommended` is null too).
+                 * @enum {string|null}
+                 */
+                lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+                /** @description The main drawback the answer states about your brand, as a short phrase. Null when it names none or does not mention you. */
+                downside: string | null;
+                /** @description What a consumer app (such as ChatGPT in a browser) rendered around its answer: ads, shopping and the model it used. Null for engines answered through an API. */
+                surfaces: {
+                    /**
+                     * @description The service that captured the consumer app's page.
+                     * @enum {string}
+                     */
+                    provider: "olostep";
+                    /** @description Model the app said it used, such as `gpt-5`. */
+                    model: string | null;
+                    /** @description Whether the app searched the web for this answer. */
+                    webSearched: boolean | null;
+                    /** @description Sponsored placements shown with the answer. An empty list means none were shown; null means the app did not report ads. */
+                    ads: {
+                        brand: string | null;
+                        domain: string | null;
+                        /** @description Ad cards shown for this advertiser. */
+                        cards: number;
+                    }[] | null;
+                    /** @description Products the app showed. Null when the app did not report products. */
+                    products: {
+                        title: string;
+                        price: number | null;
+                        currency: string | null;
+                        /** @description Merchants offering the product, up to 5. */
+                        vendors: string[];
+                    }[] | null;
+                    /** @description Shopping cards shown. Null when the app did not report them. */
+                    shoppingCards: number | null;
+                    /** @description Follow-up searches the app suggested. */
+                    relatedQueries: string[];
+                } | null;
                 /** @description ISO timestamp when this answer was captured. */
                 lastCheckedAt: string;
             }[];
@@ -7620,6 +8910,15 @@ export interface components {
                 sentiment: string | null;
                 /** @description Alternative brands the answer offered instead of yours, in order of first appearance. */
                 competitors: string[];
+                /** @description Brands the answer recommends, in its order, your own brand included when it is picked. Null for answers judged before recommendations were recorded. */
+                recommended: string[] | null;
+                /**
+                 * @description Why the answer did not recommend your brand. `wrong_facts`: names you but gets what you do wrong. `no_recommendation`: recommends no brand at all. `named_not_picked`: names you but recommends a rival. `cited_not_picked`: cites your site but recommends a rival. `not_mentioned`: recommends rivals without naming or citing you. Null when the answer recommended you, and for answers judged before loss reasons were recorded (then `recommended` is null too).
+                 * @enum {string|null}
+                 */
+                lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+                /** @description The main drawback the answer states about your brand, as a short phrase. Null when it names none or does not mention you. */
+                downside: string | null;
                 /** @description ISO timestamp when this answer was captured. */
                 lastCheckedAt: string;
                 /** @description Id of this answer; pass it to getGeoPromptResultDetail. */
@@ -7696,6 +8995,46 @@ export interface components {
                     /** @description Whether the page is on your website or tracked domains. */
                     owned: boolean;
                 }[];
+                /** @description Brands the answer recommends, in its order, your own brand included when it is picked. Null for answers judged before recommendations were recorded. */
+                recommended: string[] | null;
+                /**
+                 * @description Why the answer did not recommend your brand. `wrong_facts`: names you but gets what you do wrong. `no_recommendation`: recommends no brand at all. `named_not_picked`: names you but recommends a rival. `cited_not_picked`: cites your site but recommends a rival. `not_mentioned`: recommends rivals without naming or citing you. Null when the answer recommended you, and for answers judged before loss reasons were recorded (then `recommended` is null too).
+                 * @enum {string|null}
+                 */
+                lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+                /** @description The main drawback the answer states about your brand, as a short phrase. Null when it names none or does not mention you. */
+                downside: string | null;
+                /** @description What a consumer app (such as ChatGPT in a browser) rendered around its answer: ads, shopping and the model it used. Null for engines answered through an API. */
+                surfaces: {
+                    /**
+                     * @description The service that captured the consumer app's page.
+                     * @enum {string}
+                     */
+                    provider: "olostep";
+                    /** @description Model the app said it used, such as `gpt-5`. */
+                    model: string | null;
+                    /** @description Whether the app searched the web for this answer. */
+                    webSearched: boolean | null;
+                    /** @description Sponsored placements shown with the answer. An empty list means none were shown; null means the app did not report ads. */
+                    ads: {
+                        brand: string | null;
+                        domain: string | null;
+                        /** @description Ad cards shown for this advertiser. */
+                        cards: number;
+                    }[] | null;
+                    /** @description Products the app showed. Null when the app did not report products. */
+                    products: {
+                        title: string;
+                        price: number | null;
+                        currency: string | null;
+                        /** @description Merchants offering the product, up to 5. */
+                        vendors: string[];
+                    }[] | null;
+                    /** @description Shopping cards shown. Null when the app did not report them. */
+                    shoppingCards: number | null;
+                    /** @description Follow-up searches the app suggested. */
+                    relatedQueries: string[];
+                } | null;
                 /** @description ISO timestamp when this answer was captured. */
                 lastCheckedAt: string;
                 /** @description Why the engine stopped generating, as reported by its API. Null when not reported. */
@@ -7968,6 +9307,15 @@ export interface components {
                 competitors: string[];
                 /** @description Language the prompt was asked in, such as `English`. An empty string means English. */
                 language: string;
+                /** @description Brands the answer recommends, in its order, your own brand included when it is picked. Null for answers judged before recommendations were recorded. */
+                recommended: string[] | null;
+                /**
+                 * @description Why the answer did not recommend your brand. `wrong_facts`: names you but gets what you do wrong. `no_recommendation`: recommends no brand at all. `named_not_picked`: names you but recommends a rival. `cited_not_picked`: cites your site but recommends a rival. `not_mentioned`: recommends rivals without naming or citing you. Null when the answer recommended you, and for answers judged before loss reasons were recorded (then `recommended` is null too).
+                 * @enum {string|null}
+                 */
+                lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+                /** @description The main drawback the answer states about your brand, as a short phrase. Null when it names none or does not mention you. */
+                downside: string | null;
                 /** @description ISO timestamp when the answer was captured. */
                 capturedAt: string;
             }[];
@@ -8628,6 +9976,139 @@ export interface components {
                 code: "no_competitors_tracked" | "presence_recheck_pending";
                 /** @description What to do about it. */
                 message: string;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /** @description Cited pages on community and reference platforms (Reddit threads, YouTube videos, Wikipedia articles and more), grouped by platform and by subreddit, channel or similar. */
+        GeoCitedPlatformsResponse: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            trackedEngines: string[];
+            platforms: {
+                /**
+                 * @description reddit, youtube, wikipedia, linkedin, g2, stack_overflow (Stack Overflow and the Stack Exchange sites), github or medium.
+                 * @enum {string}
+                 */
+                platform: "reddit" | "youtube" | "wikipedia" | "linkedin" | "g2" | "stack_overflow" | "github" | "medium";
+                /** @description Answers in the window that cited it. A group counts an answer once, however many of its pages the answer cites. */
+                citations: number;
+                /** @description Answers that cited it in the window of the same length just before. For a domain this includes pages cited only then. `null` when there is no earlier window. */
+                previousCitations: number | null;
+                /**
+                 * @description citations against previousCitations. rising: at least 25% more. falling: at least 20% fewer. new: none before. `null` without an earlier window. Only sources cited in the window are listed.
+                 * @enum {string|null}
+                 */
+                trend: "rising" | "steady" | "falling" | "new" | null;
+                pageCount: number;
+                groupCount: number;
+            }[];
+            pages: {
+                /**
+                 * @description reddit, youtube, wikipedia, linkedin, g2, stack_overflow (Stack Overflow and the Stack Exchange sites), github or medium.
+                 * @enum {string}
+                 */
+                platform: "reddit" | "youtube" | "wikipedia" | "linkedin" | "g2" | "stack_overflow" | "github" | "medium";
+                url: string;
+                title: string | null;
+                /** @description The title the engines gave, or one read from the URL when they gave none. */
+                label: string;
+                /** @description Where the page lives: the subreddit, YouTube channel, Wikipedia language, LinkedIn profile or company, G2 product, Stack Exchange site, GitHub repository or Medium publication. `null` when the URL doesn't name it, as with most YouTube video links. */
+                group: {
+                    key: string;
+                    label: string;
+                    url: string;
+                } | null;
+                /** @description The shelf entry for the page, when there is one. Read it with GET /v1/projects/{projectId}/geo/shelf/{entryId}. */
+                shelfSourceId: string | null;
+                /** @description Answers in the window that cited it. A group counts an answer once, however many of its pages the answer cites. */
+                citations: number;
+                /** @description Answers that cited it in the window of the same length just before. For a domain this includes pages cited only then. `null` when there is no earlier window. */
+                previousCitations: number | null;
+                /**
+                 * @description citations against previousCitations. rising: at least 25% more. falling: at least 20% fewer. new: none before. `null` without an earlier window. Only sources cited in the window are listed.
+                 * @enum {string|null}
+                 */
+                trend: "rising" | "steady" | "falling" | "new" | null;
+                /** @description Engines that cited it, sorted alphabetically. */
+                engines: string[];
+                /** @description Prompts whose answers cited it, most citing first. */
+                prompts: {
+                    promptId: string;
+                    /** @description The prompt text as asked, including sequence follow-ups. */
+                    prompt: string;
+                    /** @description Engines whose answers to this prompt cited it. */
+                    engines: string[];
+                    /** @description Answers to this prompt that cited it. */
+                    citations: number;
+                }[];
+                /** Format: date-time */
+                lastCitedAt: string;
+                /**
+                 * @description present or absent: Notra read the page and found your brand or not. blocked: the page refused automated reads (403, captcha or challenge page). unknown: not read yet.
+                 * @enum {string}
+                 */
+                brandState: "present" | "absent" | "unknown" | "blocked";
+                /** @description Tracked competitors Notra found on the page. For a group, on any of its pages. */
+                competitorsPresent: string[];
+            }[];
+            groups: {
+                /**
+                 * @description reddit, youtube, wikipedia, linkedin, g2, stack_overflow (Stack Overflow and the Stack Exchange sites), github or medium.
+                 * @enum {string}
+                 */
+                platform: "reddit" | "youtube" | "wikipedia" | "linkedin" | "g2" | "stack_overflow" | "github" | "medium";
+                key: string;
+                label: string;
+                url: string;
+                /** @description Cited pages in the group. */
+                pageCount: number;
+                /** @description Answers in the window that cited it. A group counts an answer once, however many of its pages the answer cites. */
+                citations: number;
+                /** @description Answers that cited it in the window of the same length just before. For a domain this includes pages cited only then. `null` when there is no earlier window. */
+                previousCitations: number | null;
+                /**
+                 * @description citations against previousCitations. rising: at least 25% more. falling: at least 20% fewer. new: none before. `null` without an earlier window. Only sources cited in the window are listed.
+                 * @enum {string|null}
+                 */
+                trend: "rising" | "steady" | "falling" | "new" | null;
+                /** @description Engines that cited it, sorted alphabetically. */
+                engines: string[];
+                /** @description Prompts whose answers cited it, most citing first. */
+                prompts: {
+                    promptId: string;
+                    /** @description The prompt text as asked, including sequence follow-ups. */
+                    prompt: string;
+                    /** @description Engines whose answers to this prompt cited it. */
+                    engines: string[];
+                    /** @description Answers to this prompt that cited it. */
+                    citations: number;
+                }[];
+                /** Format: date-time */
+                lastCitedAt: string;
+                /**
+                 * @description present when your brand is on any cited page in the group, absent when every checked page lacks it, blocked or unknown otherwise.
+                 * @enum {string}
+                 */
+                brandState: "present" | "absent" | "unknown" | "blocked";
+                /** @description Tracked competitors Notra found on the page. For a group, on any of its pages. */
+                competitorsPresent: string[];
             }[];
             /** @description Workspace the request ran in. */
             organization: {
@@ -11835,6 +13316,135 @@ export interface components {
                 category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
             };
         };
+        SearchEngineSyncResponse: components["schemas"]["SearchEngineSyncResult"] & {
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        SearchEngineSyncResult: {
+            /**
+             * @description `completed` when the sync ran. `skipped` when a sync route ran but nothing was synced, for example no property or site picked yet; `reason` says why. PUT .../search-console/data never returns a skipped sync: it returns `sync: null` when it did not sync.
+             * @enum {string}
+             */
+            status: "completed" | "skipped" | "failed" | "invalid_payload";
+            /** @description Queries stored by the sync. */
+            keywords?: number;
+            /** @description New prompt suggestions made from the queries. */
+            suggestionsAdded?: number;
+            /** @description Why the sync was skipped or failed. */
+            reason?: string;
+        };
+        SelectSearchEngineSiteRequest: {
+            /**
+             * @description The property or site to use, exactly as the list endpoint returns it, such as `sc-domain:example.com` or `https://example.com/`.
+             * @example sc-domain:example.com
+             */
+            siteUrl: string;
+        };
+        SearchConsoleDataSettingResponse: {
+            /** @description Whether GEO now uses this project's Google Search data. */
+            enabled: boolean;
+            /** @description The sync that ran after turning the data on. Null when turning it off, when no property is picked yet, or when the sync budget is used up; the daily sync picks it up then. */
+            sync: components["schemas"]["SearchEngineSyncResult"] | null;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        SetSearchConsoleDataRequest: {
+            /** @description false stops using this project's Google Search data and drops its pending Search Console prompt suggestions and keywords. true turns it back on and syncs when a property is picked. */
+            enabled: boolean;
+        };
+        SearchEngineDisconnectResponse: {
+            /** @description true when the connection was removed, false when nothing was connected. */
+            disconnected: boolean;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        BingSitesResponse: {
+            sites: {
+                /** @description A verified site the connected Microsoft account can read. */
+                siteUrl: string;
+            }[];
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        BingSiteSelectionResponse: {
+            /**
+             * @description Connecting the site runs in the background. Read GET /v1/projects/{projectId}/geo/bing-webmaster until siteUrl is the site you picked and lastSyncedAt is newer than this request. If siteUrl still shows the previous site after a few minutes, the connection failed; the Bing Webmaster Tools page in the dashboard shows why.
+             * @enum {string}
+             */
+            status: "started";
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
         /** @description The newly started agent session. */
         CreateAgentSessionResponse: {
             /**
@@ -11909,6 +13519,11 @@ export type UploadPostImageRequest = components['schemas']['UploadPostImageReque
 export type UploadPostImageFormRequest = components['schemas']['UploadPostImageFormRequest'];
 export type PostGitHubSync = components['schemas']['PostGitHubSync'];
 export type NotraEvent = components['schemas']['NotraEvent'];
+export type EventCatalog = components['schemas']['EventCatalog'];
+export type EventSubscription = components['schemas']['EventSubscription'];
+export type EventSubscriptionError = components['schemas']['EventSubscriptionError'];
+export type EventSubscribeRequest = components['schemas']['EventSubscribeRequest'];
+export type EventUnsubscribeRequest = components['schemas']['EventUnsubscribeRequest'];
 export type PostScheduleResponse = components['schemas']['PostScheduleResponse'];
 export type PostSchedule = components['schemas']['PostSchedule'];
 export type ScheduledPublication = components['schemas']['ScheduledPublication'];
@@ -11958,7 +13573,21 @@ export type GetSiteDeploymentResponse = components['schemas']['GetSiteDeployment
 export type SitePostPreviewResponse = components['schemas']['SitePostPreviewResponse'];
 export type SitePostPreview = components['schemas']['SitePostPreview'];
 export type PublishSitePostResponse = components['schemas']['PublishSitePostResponse'];
+export type UpdateSiteSettingsResponse = components['schemas']['UpdateSiteSettingsResponse'];
+export type UpdateSiteSettingsRequest = components['schemas']['UpdateSiteSettingsRequest'];
 export type GetWorkspacesResponse = components['schemas']['GetWorkspacesResponse'];
+export type ListMembersResponse = components['schemas']['ListMembersResponse'];
+export type Member = components['schemas']['Member'];
+export type ListInvitationsResponse = components['schemas']['ListInvitationsResponse'];
+export type Invitation = components['schemas']['Invitation'];
+export type ListAlertsResponse = components['schemas']['ListAlertsResponse'];
+export type Alert = components['schemas']['Alert'];
+export type AlertSource = components['schemas']['AlertSource'];
+export type AlertActions = components['schemas']['AlertActions'];
+export type AlertDestinationsResponse = components['schemas']['AlertDestinationsResponse'];
+export type AlertResponse = components['schemas']['AlertResponse'];
+export type ConfigureAlertRequest = components['schemas']['ConfigureAlertRequest'];
+export type DeleteAlertResponse = components['schemas']['DeleteAlertResponse'];
 export type GetCreditsResponse = components['schemas']['GetCreditsResponse'];
 export type SubmitFeedbackResponse = components['schemas']['SubmitFeedbackResponse'];
 export type Feedback = components['schemas']['Feedback'];
@@ -12006,6 +13635,20 @@ export type RunGeoPersonaResponse = components['schemas']['RunGeoPersonaResponse
 export type GeoPersonaGenerationResponse = components['schemas']['GeoPersonaGenerationResponse'];
 export type GeoPersonaGenerationJob = components['schemas']['GeoPersonaGenerationJob'];
 export type GenerateGeoPersonasRequest = components['schemas']['GenerateGeoPersonasRequest'];
+export type GeoLanguagesResponse = components['schemas']['GeoLanguagesResponse'];
+export type ListGeoProductsResponse = components['schemas']['ListGeoProductsResponse'];
+export type GeoProduct = components['schemas']['GeoProduct'];
+export type CreateGeoProductResponse = components['schemas']['CreateGeoProductResponse'];
+export type CreateGeoProductRequest = components['schemas']['CreateGeoProductRequest'];
+export type GeoProductResponse = components['schemas']['GeoProductResponse'];
+export type UpdateGeoProductRequest = components['schemas']['UpdateGeoProductRequest'];
+export type DeleteGeoProductResponse = components['schemas']['DeleteGeoProductResponse'];
+export type GeoIgnoredCompetitorsResponse = components['schemas']['GeoIgnoredCompetitorsResponse'];
+export type IgnoreGeoCompetitorRequest = components['schemas']['IgnoreGeoCompetitorRequest'];
+export type GeoPromptTranslationsResponse = components['schemas']['GeoPromptTranslationsResponse'];
+export type SelectGeoPromptTranslationRequest = components['schemas']['SelectGeoPromptTranslationRequest'];
+export type UpdateGeoPromptTranslationRequest = components['schemas']['UpdateGeoPromptTranslationRequest'];
+export type TranslateGeoPromptsRequest = components['schemas']['TranslateGeoPromptsRequest'];
 export type ListGeoCompetitorsResponse = components['schemas']['ListGeoCompetitorsResponse'];
 export type GeoCompetitor = components['schemas']['GeoCompetitor'];
 export type PutGeoCompetitorRequest = components['schemas']['PutGeoCompetitorRequest'];
@@ -12030,6 +13673,7 @@ export type GeoScanResponse = components['schemas']['GeoScanResponse'];
 export type GeoVisibilityOverviewResponse = components['schemas']['GeoVisibilityOverviewResponse'];
 export type GeoVisibilityTimeseriesResponse = components['schemas']['GeoVisibilityTimeseriesResponse'];
 export type GeoVisibilityContentCitationsResponse = components['schemas']['GeoVisibilityContentCitationsResponse'];
+export type GeoContentEngineCitations = components['schemas']['GeoContentEngineCitations'];
 export type GeoContentImpact = components['schemas']['GeoContentImpact'];
 export type GeoVisibilityPromptResultsResponse = components['schemas']['GeoVisibilityPromptResultsResponse'];
 export type GeoVisibilityPromptResultSummariesResponse = components['schemas']['GeoVisibilityPromptResultSummariesResponse'];
@@ -12044,6 +13688,7 @@ export type GeoSentimentAnalysisResponse = components['schemas']['GeoSentimentAn
 export type GeoSentimentEvidenceResponse = components['schemas']['GeoSentimentEvidenceResponse'];
 export type GeoShelfListResponse = components['schemas']['GeoShelfListResponse'];
 export type GeoCitedSourceScoresResponse = components['schemas']['GeoCitedSourceScoresResponse'];
+export type GeoCitedPlatformsResponse = components['schemas']['GeoCitedPlatformsResponse'];
 export type GeoShelfEntryListResponse = components['schemas']['GeoShelfEntryListResponse'];
 export type GeoShelfEntry = components['schemas']['GeoShelfEntry'];
 export type GeoShelfNextStep = components['schemas']['GeoShelfNextStep'];
@@ -12103,6 +13748,14 @@ export type GeoSearchConsoleOpportunitiesResponse = components['schemas']['GeoSe
 export type GeoSearchConsoleInspectionResponse = components['schemas']['GeoSearchConsoleInspectionResponse'];
 export type GeoSearchConsoleSitemapsResponse = components['schemas']['GeoSearchConsoleSitemapsResponse'];
 export type GeoSearchConsoleSitesResponse = components['schemas']['GeoSearchConsoleSitesResponse'];
+export type SearchEngineSyncResponse = components['schemas']['SearchEngineSyncResponse'];
+export type SearchEngineSyncResult = components['schemas']['SearchEngineSyncResult'];
+export type SelectSearchEngineSiteRequest = components['schemas']['SelectSearchEngineSiteRequest'];
+export type SearchConsoleDataSettingResponse = components['schemas']['SearchConsoleDataSettingResponse'];
+export type SetSearchConsoleDataRequest = components['schemas']['SetSearchConsoleDataRequest'];
+export type SearchEngineDisconnectResponse = components['schemas']['SearchEngineDisconnectResponse'];
+export type BingSitesResponse = components['schemas']['BingSitesResponse'];
+export type BingSiteSelectionResponse = components['schemas']['BingSiteSelectionResponse'];
 export type CreateAgentSessionResponse = components['schemas']['CreateAgentSessionResponse'];
 export type CreateAgentSessionRequest = components['schemas']['CreateAgentSessionRequest'];
 export type SendAgentMessageRequest = components['schemas']['SendAgentMessageRequest'];
@@ -12776,10 +14429,24 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
-                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. A post on a Notra Site is published once the Site's live build serves its page, and this is the date its entry shows. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
                             publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
+                            /** @description The post's page on a Notra Site, from the pages its production builds serve. Null when no build of a Site has served it. */
+                            site: {
+                                /** @description ID of the Notra Site. */
+                                siteId: string;
+                                /**
+                                 * @description Full URL of the page, in the post's own language.
+                                 * @example https://acme.com/blog/launch
+                                 */
+                                url: string;
+                                /** @description Whether the Site's live production build serves the page. False after a rollback or a build that dropped it. */
+                                live: boolean;
+                                /** @description When a build first served the page, as an ISO 8601 timestamp. Null for pages that were already live when Notra started tracking the Site. */
+                                liveSince: string | null;
+                            } | null;
                         }[];
                         /** @description Page position and totals for the post list. */
                         pagination: {
@@ -13102,10 +14769,24 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
-                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. A post on a Notra Site is published once the Site's live build serves its page, and this is the date its entry shows. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
                             publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
+                            /** @description The post's page on a Notra Site, from the pages its production builds serve. Null when no build of a Site has served it. */
+                            site: {
+                                /** @description ID of the Notra Site. */
+                                siteId: string;
+                                /**
+                                 * @description Full URL of the page, in the post's own language.
+                                 * @example https://acme.com/blog/launch
+                                 */
+                                url: string;
+                                /** @description Whether the Site's live production build serves the page. False after a rollback or a build that dropped it. */
+                                live: boolean;
+                                /** @description When a build first served the page, as an ISO 8601 timestamp. Null for pages that were already live when Notra started tracking the Site. */
+                                liveSince: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -13500,10 +15181,24 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
-                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. A post on a Notra Site is published once the Site's live build serves its page, and this is the date its entry shows. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
                             publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
+                            /** @description The post's page on a Notra Site, from the pages its production builds serve. Null when no build of a Site has served it. */
+                            site: {
+                                /** @description ID of the Notra Site. */
+                                siteId: string;
+                                /**
+                                 * @description Full URL of the page, in the post's own language.
+                                 * @example https://acme.com/blog/launch
+                                 */
+                                url: string;
+                                /** @description Whether the Site's live production build serves the page. False after a rollback or a build that dropped it. */
+                                live: boolean;
+                                /** @description When a build first served the page, as an ISO 8601 timestamp. Null for pages that were already live when Notra started tracking the Site. */
+                                liveSince: string | null;
+                            } | null;
                         } | null;
                         githubSync: components["schemas"]["PostGitHubSync"];
                     };
@@ -13925,10 +15620,24 @@ export interface operations {
                             status: "draft" | "published";
                             /** @description When the post was created, as an ISO 8601 timestamp. */
                             createdAt: string;
-                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. For a Notra Site pull request, this is the day the post went live. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
+                            /** @description When the post first reached published status in Notra, as an ISO 8601 timestamp. A post on a Notra Site is published once the Site's live build serves its page, and this is the date its entry shows. Null for drafts. This is separate from creation (createdAt), the last change (updatedAt) and the date chosen for display (metadata.displayDate). */
                             publishedAt: string | null;
                             /** @description When the post was last changed, as an ISO 8601 timestamp. */
                             updatedAt: string;
+                            /** @description The post's page on a Notra Site, from the pages its production builds serve. Null when no build of a Site has served it. */
+                            site: {
+                                /** @description ID of the Notra Site. */
+                                siteId: string;
+                                /**
+                                 * @description Full URL of the page, in the post's own language.
+                                 * @example https://acme.com/blog/launch
+                                 */
+                                url: string;
+                                /** @description Whether the Site's live production build serves the page. False after a rollback or a build that dropped it. */
+                                live: boolean;
+                                /** @description When a build first served the page, as an ISO 8601 timestamp. Null for pages that were already live when Notra started tracking the Site. */
+                                liveSince: string | null;
+                            } | null;
                         };
                         githubSync: components["schemas"]["PostGitHubSync"] & unknown;
                         /** @description Set when this update moved a published post on a Notra Site or GitHub to draft and took its page down. Null otherwise. */
@@ -15466,6 +17175,302 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Events unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listEventTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event types */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventCatalog"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Authentication service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribeEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description The subscription */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscription"];
+                };
+            };
+            /** @description Invalid params (invalid_params) or a delivery mode other than webhook (unsupported) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The credential lacks events.write or is not tied to a workspace */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Unknown event, or no subscription matches the key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description The workspace has 25 event subscriptions */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The callback URL failed verification or could not be reached */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Events unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    unsubscribeEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Invalid params (invalid_params) or a delivery mode other than webhook (unsupported) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The credential lacks events.write or is not tied to a workspace */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Unknown event, or no subscription matches the key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description The workspace has 25 event subscriptions */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The callback URL failed verification or could not be reached */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSubscriptionError"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
                 };
             };
             /** @description Events unavailable */
@@ -20952,6 +22957,50 @@ export interface operations {
                             keyword: string | null;
                             competitors: string[];
                             confidence: number | null;
+                            /** @description What the autonomy gate would have done with a new post, in its test run. Nothing acts on it yet */
+                            autonomy?: {
+                                version: number;
+                                model: string;
+                                /**
+                                 * Format: date-time
+                                 * @description When the gate judged the post
+                                 */
+                                at: string;
+                                /**
+                                 * @description auto: would publish on its own. review: would wait for a person. drop: would not publish
+                                 * @enum {string}
+                                 */
+                                action: "auto" | "review" | "drop";
+                                reasons: string[];
+                                rails: {
+                                    rail: string;
+                                    /** @enum {string} */
+                                    source: "code" | "judge";
+                                    quote: string;
+                                }[];
+                                assessment: {
+                                    need: number;
+                                    quality: number;
+                                    grounding: number;
+                                    duplication: number;
+                                    publishUnchanged: number;
+                                    contradicted: string[];
+                                    unsupported: string[];
+                                    summary: string;
+                                };
+                                tokens: {
+                                    input: number;
+                                    output: number;
+                                } | null;
+                                contentHash?: string;
+                                /** @description Someone edited the Notra draft before its pull request opened */
+                                editedBeforePullRequest?: boolean;
+                                headSha?: string | null;
+                                /** @description The commit GitHub merged; another than headSha means the post was changed first */
+                                mergedHeadSha?: string | null;
+                            } | null;
+                            /** @description Autopilot's scheduled publish merged it, not a person */
+                            autoPublished?: boolean;
                             /** Format: date-time */
                             openedAt: string | null;
                             /** Format: date-time */
@@ -29489,6 +31538,136 @@ export interface operations {
             };
         };
     };
+    updateSiteSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSiteSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Settings saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateSiteSettingsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Plan limit reached */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden or missing the sites scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, Site, deployment or post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict. When another request is publishing or building the same post, the response has a Retry-After header; retry after that many seconds. */
+            409: {
+                headers: {
+                    /** @description Seconds to wait before retrying. Only set when another request holds the post. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sites request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Notra Sites is not available */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     getWorkspaces: {
         parameters: {
             query?: {
@@ -29574,6 +31753,781 @@ export interface operations {
             };
         };
     };
+    listMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Members */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMembersResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the members.read scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Authentication service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending invitations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListInvitationsResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the members.read scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Authentication service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alerts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAlertsResponse"];
+                };
+            };
+            /** @description Invalid request, like a threshold on a signal without one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the alerts scope, or not a member's credential */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alert or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An alert for this signal, project and threshold already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Alerts request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alerts are unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createAlert: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfigureAlertRequest"];
+            };
+        };
+        responses: {
+            /** @description Alert created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertResponse"];
+                };
+            };
+            /** @description Invalid request, like a threshold on a signal without one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the alerts scope, or not a member's credential */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alert or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An alert for this signal, project and threshold already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Alerts request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alerts are unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAlertDestinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Destinations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertDestinationsResponse"];
+                };
+            };
+            /** @description Invalid request, like a threshold on a signal without one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the alerts scope, or not a member's credential */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alert or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An alert for this signal, project and threshold already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Alerts request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alerts are unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateAlert: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfigureAlertRequest"];
+            };
+        };
+        responses: {
+            /** @description Alert saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertResponse"];
+                };
+            };
+            /** @description Invalid request, like a threshold on a signal without one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the alerts scope, or not a member's credential */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alert or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An alert for this signal, project and threshold already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Alerts request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alerts are unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteAlert: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alert deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAlertResponse"];
+                };
+            };
+            /** @description Invalid request, like a threshold on a signal without one */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Active subscription required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing the alerts scope, or not a member's credential */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alert or project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An alert for this signal, project and threshold already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Alerts request failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Alerts are unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request timed out and may still complete */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     getNotificationSettings: {
         parameters: {
             query?: never;
@@ -29638,6 +32592,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Authentication service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -33858,6 +36821,1340 @@ export interface operations {
             };
         };
     };
+    listGeoLanguages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Languages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoLanguagesResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Products */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListGeoProductsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createGeoProduct: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGeoProductRequest"];
+            };
+        };
+        responses: {
+            /** @description Product added */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateGeoProductResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteGeoProduct: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Product deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteGeoProductResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateGeoProduct: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGeoProductRequest"];
+            };
+        };
+        responses: {
+            /** @description Product saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoProductResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setGeoCompetitorIgnored: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IgnoreGeoCompetitorRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoIgnoredCompetitorsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoPromptTranslations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Translations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPromptTranslationsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selectGeoPromptTranslation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                /** @description A tracked language other than the prompt language. */
+                language: "English" | "Spanish" | "French" | "German" | "Portuguese" | "Dutch" | "Italian" | "Japanese" | "Korean" | "Chinese" | "Arabic" | "Hindi" | "Russian" | "Turkish" | "Polish" | "Swedish" | "Danish" | "Norwegian" | "Finnish" | "Czech" | "Romanian" | "Hungarian" | "Greek" | "Thai" | "Vietnamese" | "Indonesian" | "Ukrainian" | "Hebrew";
+                promptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectGeoPromptTranslationRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPromptTranslationsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateGeoPromptTranslation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                /** @description A tracked language other than the prompt language. */
+                language: "English" | "Spanish" | "French" | "German" | "Portuguese" | "Dutch" | "Italian" | "Japanese" | "Korean" | "Chinese" | "Arabic" | "Hindi" | "Russian" | "Turkish" | "Polish" | "Swedish" | "Danish" | "Norwegian" | "Finnish" | "Czech" | "Romanian" | "Hungarian" | "Greek" | "Thai" | "Vietnamese" | "Indonesian" | "Ukrainian" | "Hebrew";
+                promptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGeoPromptTranslationRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPromptTranslationsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resetGeoPromptTranslation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+                /** @description A tracked language other than the prompt language. */
+                language: "English" | "Spanish" | "French" | "German" | "Portuguese" | "Dutch" | "Italian" | "Japanese" | "Korean" | "Chinese" | "Arabic" | "Hindi" | "Russian" | "Turkish" | "Polish" | "Swedish" | "Danish" | "Norwegian" | "Finnish" | "Czech" | "Romanian" | "Hungarian" | "Greek" | "Thai" | "Vietnamese" | "Indonesian" | "Ukrainian" | "Hebrew";
+                promptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPromptTranslationsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    translateGeoPrompts: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslateGeoPromptsRequest"];
+            };
+        };
+        responses: {
+            /** @description Translated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPromptTranslationsResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 5 requests per 10 minutes per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listGeoCompetitors: {
         parameters: {
             query?: never;
@@ -37660,6 +41957,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeoCitedSourceScoresResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listCitedPlatforms: {
+        parameters: {
+            query?: {
+                /** @description Rolling window size in days. Ignored when `from` is set. Defaults to 30 days. */
+                days?: number;
+                /** @description First UTC day to include (YYYY-MM-DD). Replaces `days`. Without `to`, the window runs through today. */
+                from?: string;
+                /** @description Last UTC day to include (YYYY-MM-DD). Also applies without `from`: it cuts off the `days` window, which still counts back from today. Omit to include today. */
+                to?: string;
+                /** @description Only return these platforms, comma-separated. One or more of: reddit, youtube, wikipedia, linkedin, g2, stack_overflow, github, medium. Defaults to all of them. */
+                platform?: string;
+                /** @description Pages and groups to return per platform, most cited first, up to 200. */
+                limit?: number;
+                /** @description Only return pages in this group, using a group's `key` such as a subreddit or channel. Groups and platform totals are unaffected. */
+                group?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cited platforms fetched successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoCitedPlatformsResponse"];
                 };
             };
             /** @description Invalid request */
@@ -43473,6 +47894,954 @@ export interface operations {
             };
         };
     };
+    selectGeoSearchConsoleProperty: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectSearchEngineSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description Property picked and synced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEngineSyncResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setGeoSearchConsoleData: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSearchConsoleDataRequest"];
+            };
+        };
+        responses: {
+            /** @description Setting saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchConsoleDataSettingResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    syncGeoSearchConsole: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sync finished */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEngineSyncResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    disconnectGeoSearchConsole: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEngineDisconnectResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoBingWebmasterSites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sites fetched */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BingSitesResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selectGeoBingWebmasterSite: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectSearchEngineSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description Site picked; connecting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BingSiteSelectionResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body exceeds 16 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    syncGeoBingWebmaster: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sync finished */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEngineSyncResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    disconnectGeoBingWebmaster: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value, such as a UUID, that makes retries of this write safe. The first successful (2xx) response is stored for 24 hours and replayed with Idempotent-Replayed: true when the same credential sends the same key and request again. Reusing the key for a different request returns 422 with code IDEMPOTENCY_KEY_REUSED, and sending it while the first request still runs returns 409 with code IDEMPOTENCY_KEY_IN_PROGRESS. Up to 255 visible ASCII characters. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEngineDisconnectResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Project not found, or the search engine is not connected yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 30 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another change to this connection is running, or the search engine is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     createAgentSession: {
         parameters: {
             query?: never;
@@ -43518,6 +48887,15 @@ export interface operations {
             };
             /** @description Forbidden, or usage limit reached */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43815,6 +49193,15 @@ export interface operations {
             };
             /** @description Forbidden, or usage limit reached */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

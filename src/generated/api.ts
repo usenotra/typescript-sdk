@@ -108,6 +108,19 @@ export type ListEventsParams = Prettify<NonNullable<operations["listEvents"]["pa
 /** What `events.listEvents()` resolves to. */
 export type ListEventsResult = operations["listEvents"]["responses"][200]["content"]["application/json"];
 
+/** What `events.listEventTypes()` resolves to. */
+export type ListEventTypesResult = operations["listEventTypes"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `events.subscribeEvents()`. */
+export type SubscribeEventsParams = Prettify<{ body: operations["subscribeEvents"]["requestBody"]["content"]["application/json"] }>;
+/** What `events.subscribeEvents()` resolves to. */
+export type SubscribeEventsResult = operations["subscribeEvents"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `events.unsubscribeEvents()`. */
+export type UnsubscribeEventsParams = Prettify<{ body: operations["unsubscribeEvents"]["requestBody"]["content"]["application/json"] }>;
+/** What `events.unsubscribeEvents()` resolves to. */
+export type UnsubscribeEventsResult = operations["unsubscribeEvents"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `content.getPostSchedule()`. */
 export type GetPostScheduleParams = Prettify<operations["getPostSchedule"]["parameters"]["path"]>;
 /** What `content.getPostSchedule()` resolves to. */
@@ -579,10 +592,42 @@ export type GetSitePublicationParams = Prettify<operations["getSitePublication"]
 /** What `sites.getSitePublication()` resolves to. */
 export type GetSitePublicationResult = operations["getSitePublication"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `sites.updateSiteSettings()`. */
+export type UpdateSiteSettingsParams = Prettify<operations["updateSiteSettings"]["parameters"]["path"] & { body: operations["updateSiteSettings"]["requestBody"]["content"]["application/json"] }>;
+/** What `sites.updateSiteSettings()` resolves to. */
+export type UpdateSiteSettingsResult = operations["updateSiteSettings"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `discovery.getWorkspaces()`. */
 export type GetWorkspacesParams = Prettify<NonNullable<operations["getWorkspaces"]["parameters"]["query"]>>;
 /** What `discovery.getWorkspaces()` resolves to. */
 export type GetWorkspacesResult = operations["getWorkspaces"]["responses"][200]["content"]["application/json"];
+
+/** What `members.listMembers()` resolves to. */
+export type ListMembersResult = operations["listMembers"]["responses"][200]["content"]["application/json"];
+
+/** What `members.listInvitations()` resolves to. */
+export type ListInvitationsResult = operations["listInvitations"]["responses"][200]["content"]["application/json"];
+
+/** What `alerts.listAlerts()` resolves to. */
+export type ListAlertsResult = operations["listAlerts"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `alerts.createAlert()`. */
+export type CreateAlertParams = Prettify<{ body: operations["createAlert"]["requestBody"]["content"]["application/json"] }>;
+/** What `alerts.createAlert()` resolves to. */
+export type CreateAlertResult = operations["createAlert"]["responses"][200]["content"]["application/json"];
+
+/** What `alerts.listAlertDestinations()` resolves to. */
+export type ListAlertDestinationsResult = operations["listAlertDestinations"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `alerts.updateAlert()`. */
+export type UpdateAlertParams = Prettify<operations["updateAlert"]["parameters"]["path"] & { body: operations["updateAlert"]["requestBody"]["content"]["application/json"] }>;
+/** What `alerts.updateAlert()` resolves to. */
+export type UpdateAlertResult = operations["updateAlert"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `alerts.deleteAlert()`. */
+export type DeleteAlertParams = Prettify<operations["deleteAlert"]["parameters"]["path"]>;
+/** What `alerts.deleteAlert()` resolves to. */
+export type DeleteAlertResult = operations["deleteAlert"]["responses"][200]["content"]["application/json"];
 
 /** What `discovery.getNotificationSettings()` resolves to. */
 export type GetNotificationSettingsResult = operations["getNotificationSettings"]["responses"][200]["content"]["application/json"];
@@ -768,6 +813,61 @@ export type GetGeoPersonaGenerationParams = Prettify<operations["getGeoPersonaGe
 /** What `geo.getGeoPersonaGeneration()` resolves to. */
 export type GetGeoPersonaGenerationResult = operations["getGeoPersonaGeneration"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.listGeoLanguages()`. */
+export type ListGeoLanguagesParams = Prettify<operations["listGeoLanguages"]["parameters"]["path"]>;
+/** What `geo.listGeoLanguages()` resolves to. */
+export type ListGeoLanguagesResult = operations["listGeoLanguages"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoProducts()`. */
+export type ListGeoProductsParams = Prettify<operations["listGeoProducts"]["parameters"]["path"]>;
+/** What `geo.listGeoProducts()` resolves to. */
+export type ListGeoProductsResult = operations["listGeoProducts"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.createGeoProduct()`. */
+export type CreateGeoProductParams = Prettify<operations["createGeoProduct"]["parameters"]["path"] & { body: operations["createGeoProduct"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.createGeoProduct()` resolves to. */
+export type CreateGeoProductResult = operations["createGeoProduct"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.updateGeoProduct()`. */
+export type UpdateGeoProductParams = Prettify<operations["updateGeoProduct"]["parameters"]["path"] & { body: operations["updateGeoProduct"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.updateGeoProduct()` resolves to. */
+export type UpdateGeoProductResult = operations["updateGeoProduct"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.deleteGeoProduct()`. */
+export type DeleteGeoProductParams = Prettify<operations["deleteGeoProduct"]["parameters"]["path"]>;
+/** What `geo.deleteGeoProduct()` resolves to. */
+export type DeleteGeoProductResult = operations["deleteGeoProduct"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.setGeoCompetitorIgnored()`. */
+export type SetGeoCompetitorIgnoredParams = Prettify<operations["setGeoCompetitorIgnored"]["parameters"]["path"] & { body: operations["setGeoCompetitorIgnored"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.setGeoCompetitorIgnored()` resolves to. */
+export type SetGeoCompetitorIgnoredResult = operations["setGeoCompetitorIgnored"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoPromptTranslations()`. */
+export type ListGeoPromptTranslationsParams = Prettify<operations["listGeoPromptTranslations"]["parameters"]["path"]>;
+/** What `geo.listGeoPromptTranslations()` resolves to. */
+export type ListGeoPromptTranslationsResult = operations["listGeoPromptTranslations"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.selectGeoPromptTranslation()`. */
+export type SelectGeoPromptTranslationParams = Prettify<operations["selectGeoPromptTranslation"]["parameters"]["path"] & { body: operations["selectGeoPromptTranslation"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.selectGeoPromptTranslation()` resolves to. */
+export type SelectGeoPromptTranslationResult = operations["selectGeoPromptTranslation"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.updateGeoPromptTranslation()`. */
+export type UpdateGeoPromptTranslationParams = Prettify<operations["updateGeoPromptTranslation"]["parameters"]["path"] & { body: operations["updateGeoPromptTranslation"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.updateGeoPromptTranslation()` resolves to. */
+export type UpdateGeoPromptTranslationResult = operations["updateGeoPromptTranslation"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.resetGeoPromptTranslation()`. */
+export type ResetGeoPromptTranslationParams = Prettify<operations["resetGeoPromptTranslation"]["parameters"]["path"]>;
+/** What `geo.resetGeoPromptTranslation()` resolves to. */
+export type ResetGeoPromptTranslationResult = operations["resetGeoPromptTranslation"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.translateGeoPrompts()`. */
+export type TranslateGeoPromptsParams = Prettify<operations["translateGeoPrompts"]["parameters"]["path"] & { body: operations["translateGeoPrompts"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.translateGeoPrompts()` resolves to. */
+export type TranslateGeoPromptsResult = operations["translateGeoPrompts"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `geo.listGeoCompetitors()`. */
 export type ListGeoCompetitorsParams = Prettify<operations["listGeoCompetitors"]["parameters"]["path"]>;
 /** What `geo.listGeoCompetitors()` resolves to. */
@@ -932,6 +1032,11 @@ export type ListGeoShelfSourcesResult = operations["listGeoShelfSources"]["respo
 export type ListCitedSourceScoresParams = Prettify<operations["listCitedSourceScores"]["parameters"]["path"] & NonNullable<operations["listCitedSourceScores"]["parameters"]["query"]>>;
 /** What `geo.listCitedSourceScores()` resolves to. */
 export type ListCitedSourceScoresResult = operations["listCitedSourceScores"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listCitedPlatforms()`. */
+export type ListCitedPlatformsParams = Prettify<operations["listCitedPlatforms"]["parameters"]["path"] & NonNullable<operations["listCitedPlatforms"]["parameters"]["query"]>>;
+/** What `geo.listCitedPlatforms()` resolves to. */
+export type ListCitedPlatformsResult = operations["listCitedPlatforms"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `geo.listGeoShelf()`. */
 export type ListGeoShelfParams = Prettify<operations["listGeoShelf"]["parameters"]["path"] & NonNullable<operations["listGeoShelf"]["parameters"]["query"]>>;
@@ -1173,6 +1278,46 @@ export type ListGeoSearchConsoleSitesParams = Prettify<operations["listGeoSearch
 /** What `geo.listGeoSearchConsoleSites()` resolves to. */
 export type ListGeoSearchConsoleSitesResult = operations["listGeoSearchConsoleSites"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.selectGeoSearchConsoleProperty()`. */
+export type SelectGeoSearchConsolePropertyParams = Prettify<operations["selectGeoSearchConsoleProperty"]["parameters"]["path"] & { body: operations["selectGeoSearchConsoleProperty"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.selectGeoSearchConsoleProperty()` resolves to. */
+export type SelectGeoSearchConsolePropertyResult = operations["selectGeoSearchConsoleProperty"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.setGeoSearchConsoleData()`. */
+export type SetGeoSearchConsoleDataParams = Prettify<operations["setGeoSearchConsoleData"]["parameters"]["path"] & { body: operations["setGeoSearchConsoleData"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.setGeoSearchConsoleData()` resolves to. */
+export type SetGeoSearchConsoleDataResult = operations["setGeoSearchConsoleData"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.syncGeoSearchConsole()`. */
+export type SyncGeoSearchConsoleParams = Prettify<operations["syncGeoSearchConsole"]["parameters"]["path"]>;
+/** What `geo.syncGeoSearchConsole()` resolves to. */
+export type SyncGeoSearchConsoleResult = operations["syncGeoSearchConsole"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.disconnectGeoSearchConsole()`. */
+export type DisconnectGeoSearchConsoleParams = Prettify<operations["disconnectGeoSearchConsole"]["parameters"]["path"]>;
+/** What `geo.disconnectGeoSearchConsole()` resolves to. */
+export type DisconnectGeoSearchConsoleResult = operations["disconnectGeoSearchConsole"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoBingWebmasterSites()`. */
+export type ListGeoBingWebmasterSitesParams = Prettify<operations["listGeoBingWebmasterSites"]["parameters"]["path"]>;
+/** What `geo.listGeoBingWebmasterSites()` resolves to. */
+export type ListGeoBingWebmasterSitesResult = operations["listGeoBingWebmasterSites"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.selectGeoBingWebmasterSite()`. */
+export type SelectGeoBingWebmasterSiteParams = Prettify<operations["selectGeoBingWebmasterSite"]["parameters"]["path"] & { body: operations["selectGeoBingWebmasterSite"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.selectGeoBingWebmasterSite()` resolves to. */
+export type SelectGeoBingWebmasterSiteResult = operations["selectGeoBingWebmasterSite"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.syncGeoBingWebmaster()`. */
+export type SyncGeoBingWebmasterParams = Prettify<operations["syncGeoBingWebmaster"]["parameters"]["path"]>;
+/** What `geo.syncGeoBingWebmaster()` resolves to. */
+export type SyncGeoBingWebmasterResult = operations["syncGeoBingWebmaster"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.disconnectGeoBingWebmaster()`. */
+export type DisconnectGeoBingWebmasterParams = Prettify<operations["disconnectGeoBingWebmaster"]["parameters"]["path"]>;
+/** What `geo.disconnectGeoBingWebmaster()` resolves to. */
+export type DisconnectGeoBingWebmasterResult = operations["disconnectGeoBingWebmaster"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `agent.createAgentSession()`. */
 export type CreateAgentSessionParams = Prettify<{ body: operations["createAgentSession"]["requestBody"]["content"]["application/json"] }>;
 /** What `agent.createAgentSession()` resolves to. */
@@ -1216,6 +1361,9 @@ const OPERATIONS = {
   getWebhookDelivery: {"method":"GET","path":"/v1/webhooks/deliveries/{deliveryId}","pathParams":["deliveryId"],"queryParams":[],"body":false,"response":"json"},
   retryWebhookDelivery: {"method":"POST","path":"/v1/webhooks/deliveries/{deliveryId}/retry","pathParams":["deliveryId"],"queryParams":[],"body":false,"response":"json"},
   listEvents: {"method":"GET","path":"/v1/events","pathParams":[],"queryParams":["cursor","types","since","limit"],"body":false,"response":"json"},
+  listEventTypes: {"method":"GET","path":"/v1/events/catalog","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  subscribeEvents: {"method":"POST","path":"/v1/events/subscriptions","pathParams":[],"queryParams":[],"body":true,"response":"json"},
+  unsubscribeEvents: {"method":"POST","path":"/v1/events/subscriptions/unsubscribe","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   getPostSchedule: {"method":"GET","path":"/v1/posts/{postId}/schedule","pathParams":["postId"],"queryParams":[],"body":false,"response":"json"},
   schedulePost: {"method":"POST","path":"/v1/posts/{postId}/schedule","pathParams":["postId"],"queryParams":[],"body":true,"response":"json"},
   cancelPostSchedule: {"method":"DELETE","path":"/v1/posts/{postId}/schedule","pathParams":["postId"],"queryParams":["withdraw"],"body":false,"response":"json"},
@@ -1313,7 +1461,15 @@ const OPERATIONS = {
   getSitePostPreview: {"method":"GET","path":"/v1/sites/{siteId}/post-previews/{postId}","pathParams":["siteId","postId"],"queryParams":[],"body":false,"response":"json"},
   publishPostToSite: {"method":"POST","path":"/v1/sites/{siteId}/publications","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
   getSitePublication: {"method":"GET","path":"/v1/sites/{siteId}/publications/{postId}","pathParams":["siteId","postId"],"queryParams":[],"body":false,"response":"json"},
+  updateSiteSettings: {"method":"PATCH","path":"/v1/sites/{siteId}/settings","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
   getWorkspaces: {"method":"GET","path":"/v1/me/workspaces","pathParams":[],"queryParams":["includePending"],"body":false,"response":"json"},
+  listMembers: {"method":"GET","path":"/v1/members","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  listInvitations: {"method":"GET","path":"/v1/invitations","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  listAlerts: {"method":"GET","path":"/v1/alerts","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  createAlert: {"method":"POST","path":"/v1/alerts","pathParams":[],"queryParams":[],"body":true,"response":"json"},
+  listAlertDestinations: {"method":"GET","path":"/v1/alerts/destinations","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  updateAlert: {"method":"PUT","path":"/v1/alerts/{alertId}","pathParams":["alertId"],"queryParams":[],"body":true,"response":"json"},
+  deleteAlert: {"method":"DELETE","path":"/v1/alerts/{alertId}","pathParams":["alertId"],"queryParams":[],"body":false,"response":"json"},
   getNotificationSettings: {"method":"GET","path":"/v1/settings/notifications","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   updateNotificationSettings: {"method":"PATCH","path":"/v1/settings/notifications","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   getCredits: {"method":"GET","path":"/v1/me/credits","pathParams":[],"queryParams":[],"body":false,"response":"json"},
@@ -1352,6 +1508,17 @@ const OPERATIONS = {
   runGeoPersona: {"method":"POST","path":"/v1/projects/{projectId}/geo/personas/{personaId}/run","pathParams":["projectId","personaId"],"queryParams":[],"body":false,"response":"json"},
   generateGeoPersonas: {"method":"POST","path":"/v1/projects/{projectId}/geo/personas/generate","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   getGeoPersonaGeneration: {"method":"GET","path":"/v1/projects/{projectId}/geo/personas/generation","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  listGeoLanguages: {"method":"GET","path":"/v1/projects/{projectId}/geo/languages","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  listGeoProducts: {"method":"GET","path":"/v1/projects/{projectId}/geo/products","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  createGeoProduct: {"method":"POST","path":"/v1/projects/{projectId}/geo/products","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  updateGeoProduct: {"method":"PATCH","path":"/v1/projects/{projectId}/geo/products/{productId}","pathParams":["projectId","productId"],"queryParams":[],"body":true,"response":"json"},
+  deleteGeoProduct: {"method":"DELETE","path":"/v1/projects/{projectId}/geo/products/{productId}","pathParams":["projectId","productId"],"queryParams":[],"body":false,"response":"json"},
+  setGeoCompetitorIgnored: {"method":"PUT","path":"/v1/projects/{projectId}/geo/competitors/ignored","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  listGeoPromptTranslations: {"method":"GET","path":"/v1/projects/{projectId}/geo/prompts/translations","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  selectGeoPromptTranslation: {"method":"PUT","path":"/v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}/selected","pathParams":["projectId","language","promptId"],"queryParams":[],"body":true,"response":"json"},
+  updateGeoPromptTranslation: {"method":"PUT","path":"/v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}","pathParams":["projectId","language","promptId"],"queryParams":[],"body":true,"response":"json"},
+  resetGeoPromptTranslation: {"method":"DELETE","path":"/v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}","pathParams":["projectId","language","promptId"],"queryParams":[],"body":false,"response":"json"},
+  translateGeoPrompts: {"method":"POST","path":"/v1/projects/{projectId}/geo/prompts/translations/translate","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   listGeoCompetitors: {"method":"GET","path":"/v1/projects/{projectId}/geo/competitors","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   upsertGeoCompetitor: {"method":"PUT","path":"/v1/projects/{projectId}/geo/competitors","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   suggestGeoCompetitors: {"method":"GET","path":"/v1/projects/{projectId}/geo/competitors/suggestions","pathParams":["projectId"],"queryParams":["domain"],"body":false,"response":"json"},
@@ -1385,6 +1552,7 @@ const OPERATIONS = {
   listGeoSentimentEvidence: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment/evidence","pathParams":["projectId"],"queryParams":["days","from","to","sentiment","cursor"],"body":false,"response":"json"},
   listGeoShelfSources: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf-sources","pathParams":["projectId"],"queryParams":["offset","limit"],"body":false,"response":"json"},
   listCitedSourceScores: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf-sources/scores","pathParams":["projectId"],"queryParams":["days","from","to","class","opportunity","minScore","sort","limit","urlLimit"],"body":false,"response":"json"},
+  listCitedPlatforms: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf-sources/platforms","pathParams":["projectId"],"queryParams":["days","from","to","platform","limit","group"],"body":false,"response":"json"},
   listGeoShelf: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf","pathParams":["projectId"],"queryParams":["filter","ticket","search","sort","offset","limit"],"body":false,"response":"json"},
   createGeoShelfEntry: {"method":"POST","path":"/v1/projects/{projectId}/geo/shelf","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   listGeoShelfNext: {"method":"GET","path":"/v1/projects/{projectId}/geo/shelf/next","pathParams":["projectId"],"queryParams":["limit"],"body":false,"response":"json"},
@@ -1433,6 +1601,14 @@ const OPERATIONS = {
   inspectGeoSearchConsoleUrl: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/inspect","pathParams":["projectId"],"queryParams":["url","fresh"],"body":false,"response":"json"},
   getGeoSearchConsoleSitemaps: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/sitemaps","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   listGeoSearchConsoleSites: {"method":"GET","path":"/v1/projects/{projectId}/geo/search-console/sites","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  selectGeoSearchConsoleProperty: {"method":"PUT","path":"/v1/projects/{projectId}/geo/search-console/property","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  setGeoSearchConsoleData: {"method":"PUT","path":"/v1/projects/{projectId}/geo/search-console/data","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  syncGeoSearchConsole: {"method":"POST","path":"/v1/projects/{projectId}/geo/search-console/sync","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  disconnectGeoSearchConsole: {"method":"DELETE","path":"/v1/projects/{projectId}/geo/search-console/connection","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  listGeoBingWebmasterSites: {"method":"GET","path":"/v1/projects/{projectId}/geo/bing-webmaster/sites","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  selectGeoBingWebmasterSite: {"method":"PUT","path":"/v1/projects/{projectId}/geo/bing-webmaster/site","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  syncGeoBingWebmaster: {"method":"POST","path":"/v1/projects/{projectId}/geo/bing-webmaster/sync","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  disconnectGeoBingWebmaster: {"method":"DELETE","path":"/v1/projects/{projectId}/geo/bing-webmaster/connection","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   createAgentSession: {"method":"POST","path":"/v2/eve/v1/session","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   sendAgentSessionMessage: {"method":"POST","path":"/v2/eve/v1/session/{sessionId}","pathParams":["sessionId"],"queryParams":[],"body":true,"response":"json"},
   streamAgentSessionEvents: {"method":"GET","path":"/v2/eve/v1/session/{sessionId}/stream","pathParams":["sessionId"],"queryParams":["startIndex","follow","includeTailIndex"],"body":false,"response":"ndjson"},
@@ -1999,6 +2175,39 @@ export class EventsResource {
    */
   listEvents(params?: ListEventsParams, options?: RequestOptions): Promise<ListEventsResult> {
     return this.#transport.call(OPERATIONS.listEvents, params, options) as Promise<ListEventsResult>;
+  }
+
+  /**
+   * List event types for MCP subscriptions
+   *
+   * The events/list result for the MCP Events extension: every event type, the delivery modes it offers (poll from GET /v1/events, and webhook for Autopilot and GEO alert types), and JSON Schemas for its arguments and data. Requires events.read.
+   *
+   * `GET /v1/events/catalog`
+   */
+  listEventTypes(options?: RequestOptions): Promise<ListEventTypesResult> {
+    return this.#transport.call(OPERATIONS.listEventTypes, undefined, options) as Promise<ListEventTypesResult>;
+  }
+
+  /**
+   * Subscribe a webhook to an event type (MCP events/subscribe)
+   *
+   * Implements events/subscribe from the MCP Events extension for webhook delivery. The first subscribe for a URL sends it a signed verification challenge that it must echo. Calling it again with the same name, arguments and URL refreshes the subscription and replaces the secret. Requires events.write.
+   *
+   * `POST /v1/events/subscriptions`
+   */
+  subscribeEvents(params: SubscribeEventsParams, options?: RequestOptions): Promise<SubscribeEventsResult> {
+    return this.#transport.call(OPERATIONS.subscribeEvents, params, options) as Promise<SubscribeEventsResult>;
+  }
+
+  /**
+   * Remove a webhook subscription (MCP events/unsubscribe)
+   *
+   * Implements events/unsubscribe from the MCP Events extension: removes the caller's subscription with this name, arguments and URL, and cancels its unsent deliveries. Requires events.write.
+   *
+   * `POST /v1/events/subscriptions/unsubscribe`
+   */
+  unsubscribeEvents(params: UnsubscribeEventsParams, options?: RequestOptions): Promise<UnsubscribeEventsResult> {
+    return this.#transport.call(OPERATIONS.unsubscribeEvents, params, options) as Promise<UnsubscribeEventsResult>;
   }
 }
 
@@ -2621,7 +2830,7 @@ export class ChatsResource {
   /**
    * Post a message to an existing chat and stream the reply
    *
-   * Sends a message or resumes pending tool approvals and streams the assistant reply. Earlier messages are included automatically. To approve or deny tools, send approvals: [{ "id": "<approvalId>", "approved": true }] for every pending approval in the latest assistant message, without a message field; use "approved": false to deny. Approval IDs are emitted in tool-approval-request chunks and stored on tool parts in chat history.
+   * Sends a message or resumes pending tool approvals and streams the assistant reply. Earlier messages are included automatically. To approve or deny tools, send approvals: [{ "id": "<approvalId>", "approved": true }] for every pending approval in the latest assistant message, without a message field; use "approved": false to deny. Approving a tool that writes needs the scope of the endpoint that makes the same change, such as posts.write for schedulePost or skills.write for createSkill (legacy api.write keys keep working); without it the request gets a 403. Approval IDs are emitted in tool-approval-request chunks and stored on tool parts in chat history.
    *
    * `POST /v1/chats/{chatId}`
    */
@@ -2889,6 +3098,116 @@ export class SitesResource {
    */
   getSitePublication(params: GetSitePublicationParams, options?: RequestOptions): Promise<GetSitePublicationResult> {
     return this.#transport.call(OPERATIONS.getSitePublication, params, options) as Promise<GetSitePublicationResult>;
+  }
+
+  /**
+   * Change a Site's settings
+   *
+   * Changes only the settings named; the rest stay as saved. Read the current values with GET /v1/sites/{siteId}. Needs a workspace owner or admin through OAuth or an account API key; organization API keys get a 403. Turning headless mode on or the badge off needs a paid plan (402). Turning the hosted Site off or changing frontendOrigin needs confirm: true (400 without it). Changes that affect the built Site, like the branch, root directory, sections, branding or headless mode, queue a production build and return rebuilding: true. Preview passwords, domains, rollbacks and deletion stay in the dashboard.
+   *
+   * `PATCH /v1/sites/{siteId}/settings`
+   */
+  updateSiteSettings(params: UpdateSiteSettingsParams, options?: RequestOptions): Promise<UpdateSiteSettingsResult> {
+    return this.#transport.call(OPERATIONS.updateSiteSettings, params, options) as Promise<UpdateSiteSettingsResult>;
+  }
+}
+
+/**
+ * The Members endpoints, as `notra.members`.
+ */
+export class MembersResource {
+  readonly #transport: Transport;
+
+  constructor(transport: Transport) {
+    this.#transport = transport;
+  }
+
+  /**
+   * List workspace members
+   *
+   * The workspace's members, newest first, with their user ID, role and project access. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Use a userId to assign Shelf Space pages or to email an alert to someone. Inviting, changing roles and removing members stay in the dashboard.
+   *
+   * `GET /v1/members`
+   */
+  listMembers(options?: RequestOptions): Promise<ListMembersResult> {
+    return this.#transport.call(OPERATIONS.listMembers, undefined, options) as Promise<ListMembersResult>;
+  }
+
+  /**
+   * List pending invitations
+   *
+   * Invitations to the workspace that nobody accepted yet, newest first, with the email address and role. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Sending, resending and revoking invitations stay in the dashboard.
+   *
+   * `GET /v1/invitations`
+   */
+  listInvitations(options?: RequestOptions): Promise<ListInvitationsResult> {
+    return this.#transport.call(OPERATIONS.listInvitations, undefined, options) as Promise<ListInvitationsResult>;
+  }
+}
+
+/**
+ * The Alerts endpoints, as `notra.alerts`.
+ */
+export class AlertsResource {
+  readonly #transport: Transport;
+
+  constructor(transport: Transport) {
+    this.#transport = transport;
+  }
+
+  /**
+   * List alerts
+   *
+   * The workspace's GEO and feedback alerts, newest first, with what each watches and where it sends. Requires alerts.read; works with organization API keys too.
+   *
+   * `GET /v1/alerts`
+   */
+  listAlerts(options?: RequestOptions): Promise<ListAlertsResult> {
+    return this.#transport.call(OPERATIONS.listAlerts, undefined, options) as Promise<ListAlertsResult>;
+  }
+
+  /**
+   * Create an alert
+   *
+   * Creates a GEO or feedback alert, such as a Slack message when visibility drops. One alert per signal, project and threshold. Sending a test message stays in the dashboard. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `POST /v1/alerts`
+   */
+  createAlert(params: CreateAlertParams, options?: RequestOptions): Promise<CreateAlertResult> {
+    return this.#transport.call(OPERATIONS.createAlert, params, options) as Promise<CreateAlertResult>;
+  }
+
+  /**
+   * List where alerts can go
+   *
+   * Whether Slack has a notification channel, how many owners and geo.alert.triggered webhooks there are, and the members an alert can email (their emails only for a member credential; organization API keys get null). Read it before creating an alert. Requires alerts.read.
+   *
+   * `GET /v1/alerts/destinations`
+   */
+  listAlertDestinations(options?: RequestOptions): Promise<ListAlertDestinationsResult> {
+    return this.#transport.call(OPERATIONS.listAlertDestinations, undefined, options) as Promise<ListAlertDestinationsResult>;
+  }
+
+  /**
+   * Replace an alert
+   *
+   * Replaces the alert's name, source, actions and enabled state, like saving the dashboard form; omitted emailRecipients and enabled keep their saved values. Read it first from GET /v1/alerts to change one field. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `PUT /v1/alerts/{alertId}`
+   */
+  updateAlert(params: UpdateAlertParams, options?: RequestOptions): Promise<UpdateAlertResult> {
+    return this.#transport.call(OPERATIONS.updateAlert, params, options) as Promise<UpdateAlertResult>;
+  }
+
+  /**
+   * Delete an alert
+   *
+   * Deletes the alert; it stops sending right away. To pause it instead, replace it with enabled: false. Requires alerts.write and a workspace member who sees every project, through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `DELETE /v1/alerts/{alertId}`
+   */
+  deleteAlert(params: DeleteAlertParams, options?: RequestOptions): Promise<DeleteAlertResult> {
+    return this.#transport.call(OPERATIONS.deleteAlert, params, options) as Promise<DeleteAlertResult>;
   }
 }
 
@@ -3273,6 +3592,127 @@ export class GeoResource {
   }
 
   /**
+   * List the languages a project can track
+   *
+   * Every language name `languages` and `promptLanguage` accept in PATCH /v1/projects/{projectId}/geo/settings, and how many a project can track. An unknown name there is rejected with a 400.
+   *
+   * `GET /v1/projects/{projectId}/geo/languages`
+   */
+  listGeoLanguages(params: ListGeoLanguagesParams, options?: RequestOptions): Promise<ListGeoLanguagesResult> {
+    return this.#transport.call(OPERATIONS.listGeoLanguages, params, options) as Promise<ListGeoLanguagesResult>;
+  }
+
+  /**
+   * List the brand's products
+   *
+   * What the brand sells, main product first. Website discovery fills it in; prompts are filed under a product so visibility can be read per product.
+   *
+   * `GET /v1/projects/{projectId}/geo/products`
+   */
+  listGeoProducts(params: ListGeoProductsParams, options?: RequestOptions): Promise<ListGeoProductsResult> {
+    return this.#transport.call(OPERATIONS.listGeoProducts, params, options) as Promise<ListGeoProductsResult>;
+  }
+
+  /**
+   * Add a product
+   *
+   * Adds a product after the others and files prompts without a product under it when they fit. Names are unique per project, ignoring case (409); a project has at most 10 products.
+   *
+   * `POST /v1/projects/{projectId}/geo/products`
+   */
+  createGeoProduct(params: CreateGeoProductParams, options?: RequestOptions): Promise<CreateGeoProductResult> {
+    return this.#transport.call(OPERATIONS.createGeoProduct, params, options) as Promise<CreateGeoProductResult>;
+  }
+
+  /**
+   * Rename a product or change its niche
+   *
+   * Changes the name or niche named. Its prompts stay with it, and the weekly site check won't add the old name back as a second product.
+   *
+   * `PATCH /v1/projects/{projectId}/geo/products/{productId}`
+   */
+  updateGeoProduct(params: UpdateGeoProductParams, options?: RequestOptions): Promise<UpdateGeoProductResult> {
+    return this.#transport.call(OPERATIONS.updateGeoProduct, params, options) as Promise<UpdateGeoProductResult>;
+  }
+
+  /**
+   * Delete a product
+   *
+   * Deletes the product. Its prompts stay tracked and are filed under another product when one fits; its pending suggestions go with it. The weekly site check won't add it back.
+   *
+   * `DELETE /v1/projects/{projectId}/geo/products/{productId}`
+   */
+  deleteGeoProduct(params: DeleteGeoProductParams, options?: RequestOptions): Promise<DeleteGeoProductResult> {
+    return this.#transport.call(OPERATIONS.deleteGeoProduct, params, options) as Promise<DeleteGeoProductResult>;
+  }
+
+  /**
+   * Hide a brand from competitor suggestions
+   *
+   * Hides a brand AI answers mention from the competitor suggestions, or shows it again with ignored: false. It doesn't change tracked competitors.
+   *
+   * `PUT /v1/projects/{projectId}/geo/competitors/ignored`
+   */
+  setGeoCompetitorIgnored(params: SetGeoCompetitorIgnoredParams, options?: RequestOptions): Promise<SetGeoCompetitorIgnoredResult> {
+    return this.#transport.call(OPERATIONS.setGeoCompetitorIgnored, params, options) as Promise<SetGeoCompetitorIgnoredResult>;
+  }
+
+  /**
+   * List prompt translations
+   *
+   * For each tracked language other than the prompt language: which prompts scans ask in it, their translated wording, and which ones still need translating.
+   *
+   * `GET /v1/projects/{projectId}/geo/prompts/translations`
+   */
+  listGeoPromptTranslations(params: ListGeoPromptTranslationsParams, options?: RequestOptions): Promise<ListGeoPromptTranslationsResult> {
+    return this.#transport.call(OPERATIONS.listGeoPromptTranslations, params, options) as Promise<ListGeoPromptTranslationsResult>;
+  }
+
+  /**
+   * Pick a prompt to scan in a language
+   *
+   * Adds the prompt to the language's scans or removes it. Each language scans at least one prompt and at most limit; a new pick is translated on the next scan.
+   *
+   * `PUT /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}/selected`
+   */
+  selectGeoPromptTranslation(params: SelectGeoPromptTranslationParams, options?: RequestOptions): Promise<SelectGeoPromptTranslationResult> {
+    return this.#transport.call(OPERATIONS.selectGeoPromptTranslation, params, options) as Promise<SelectGeoPromptTranslationResult>;
+  }
+
+  /**
+   * Write a prompt's translation by hand
+   *
+   * Sets the wording scans ask in this language. A hand-written translation is kept when the prompt changes later. The prompt must be picked for the language.
+   *
+   * `PUT /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}`
+   */
+  updateGeoPromptTranslation(params: UpdateGeoPromptTranslationParams, options?: RequestOptions): Promise<UpdateGeoPromptTranslationResult> {
+    return this.#transport.call(OPERATIONS.updateGeoPromptTranslation, params, options) as Promise<UpdateGeoPromptTranslationResult>;
+  }
+
+  /**
+   * Reset a prompt's translation
+   *
+   * Drops the stored translation, hand-written or not, so the next scan translates the prompt again. The prompt stays picked for the language.
+   *
+   * `DELETE /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}`
+   */
+  resetGeoPromptTranslation(params: ResetGeoPromptTranslationParams, options?: RequestOptions): Promise<ResetGeoPromptTranslationResult> {
+    return this.#transport.call(OPERATIONS.resetGeoPromptTranslation, params, options) as Promise<ResetGeoPromptTranslationResult>;
+  }
+
+  /**
+   * Translate missing prompts now
+   *
+   * Translates every picked prompt that needs it now instead of on the next scan. It uses AI credits, so send confirm: true only after the user agreed. Returns 402 when the workspace is out of credits.
+   *
+   * `POST /v1/projects/{projectId}/geo/prompts/translations/translate`
+   */
+  translateGeoPrompts(params: TranslateGeoPromptsParams, options?: RequestOptions): Promise<TranslateGeoPromptsResult> {
+    return this.#transport.call(OPERATIONS.translateGeoPrompts, params, options) as Promise<TranslateGeoPromptsResult>;
+  }
+
+  /**
    * List tracked GEO competitors
    *
    * `GET /v1/projects/{projectId}/geo/competitors`
@@ -3456,9 +3896,9 @@ export class GeoResource {
   }
 
   /**
-   * Get mention rates per engine
+   * Get mention and recommendation rates per engine
    *
-   * Checks, mentions and average position for every answer engine the project tracks. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+   * Checks, mentions, recommendations and average position for every answer engine the project tracks. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
    *
    * `GET /v1/projects/{projectId}/geo/visibility/overview`
    */
@@ -3469,7 +3909,7 @@ export class GeoResource {
   /**
    * Get daily mention counts per engine
    *
-   * One point per day and engine. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+   * One point per day and engine, with mentions, citations and recommendations. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
    *
    * `GET /v1/projects/{projectId}/geo/visibility/timeseries`
    */
@@ -3502,7 +3942,7 @@ export class GeoResource {
   /**
    * List compact prompt result summaries
    *
-   * Latest answer per prompt and engine, with an excerpt and citation domains. Pass `scanId` to isolate one scan or `checkId` to the detail endpoint for the full answer.
+   * Latest answer per prompt and engine, with an excerpt, citation domains, the brands it recommended and why it did not pick your brand (`lossReason`). Pass `scanId` to isolate one scan or `checkId` to the detail endpoint for the full answer.
    *
    * `GET /v1/projects/{projectId}/geo/visibility/prompt-results/summaries`
    */
@@ -3513,7 +3953,7 @@ export class GeoResource {
   /**
    * Get one full prompt result
    *
-   * Loads the answer, grounding sources and token metadata for one checkId returned by the summaries or prompt-history endpoints.
+   * Loads the answer, grounding sources, the judge's verdict (recommended brands, `lossReason`, `downside`), consumer-app surfaces and token metadata for one checkId returned by the summaries or prompt-history endpoints.
    *
    * `GET /v1/projects/{projectId}/geo/visibility/prompt-results/{checkId}`
    */
@@ -3566,7 +4006,7 @@ export class GeoResource {
   /**
    * Get the stored check history for one prompt
    *
-   * Returns compact check rows. Use each check id with the prompt-result detail endpoint for the full answer.
+   * Returns compact check rows with the judge's verdict: the brands each answer recommended and, when it did not pick your brand, why (`lossReason`). Use each check id with the prompt-result detail endpoint for the full answer.
    *
    * `GET /v1/projects/{projectId}/geo/prompts/{promptId}/history`
    */
@@ -3625,6 +4065,17 @@ export class GeoResource {
    */
   listCitedSourceScores(params: ListCitedSourceScoresParams, options?: RequestOptions): Promise<ListCitedSourceScoresResult> {
     return this.#transport.call(OPERATIONS.listCitedSourceScores, params, options) as Promise<ListCitedSourceScoresResult>;
+  }
+
+  /**
+   * Break cited sources down by platform
+   *
+   * Lists the Reddit threads, YouTube videos, Wikipedia articles, LinkedIn posts, G2 pages, Stack Overflow questions, GitHub pages and Medium articles that answers cite, with the subreddit, channel or similar each belongs to, the answers, engines and prompts behind each, the trend and whether your brand or tracked competitors are on the page.
+   *
+   * `GET /v1/projects/{projectId}/geo/shelf-sources/platforms`
+   */
+  listCitedPlatforms(params: ListCitedPlatformsParams, options?: RequestOptions): Promise<ListCitedPlatformsResult> {
+    return this.#transport.call(OPERATIONS.listCitedPlatforms, params, options) as Promise<ListCitedPlatformsResult>;
   }
 
   /**
@@ -4148,6 +4599,94 @@ export class GeoResource {
   listGeoSearchConsoleSites(params: ListGeoSearchConsoleSitesParams, options?: RequestOptions): Promise<ListGeoSearchConsoleSitesResult> {
     return this.#transport.call(OPERATIONS.listGeoSearchConsoleSites, params, options) as Promise<ListGeoSearchConsoleSitesResult>;
   }
+
+  /**
+   * Pick the project's Search Console property
+   *
+   * Sets the Search Console property the project reads and runs the first sync, which can take up to a minute. Use a siteUrl from GET /v1/projects/{projectId}/geo/search-console/sites. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `PUT /v1/projects/{projectId}/geo/search-console/property`
+   */
+  selectGeoSearchConsoleProperty(params: SelectGeoSearchConsolePropertyParams, options?: RequestOptions): Promise<SelectGeoSearchConsolePropertyResult> {
+    return this.#transport.call(OPERATIONS.selectGeoSearchConsoleProperty, params, options) as Promise<SelectGeoSearchConsolePropertyResult>;
+  }
+
+  /**
+   * Turn the project's Google Search data on or off
+   *
+   * Off stops syncing this project's Google data and drops its pending Search Console prompt suggestions and keywords; the property and connection stay. On syncs right away when a property is picked. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `PUT /v1/projects/{projectId}/geo/search-console/data`
+   */
+  setGeoSearchConsoleData(params: SetGeoSearchConsoleDataParams, options?: RequestOptions): Promise<SetGeoSearchConsoleDataResult> {
+    return this.#transport.call(OPERATIONS.setGeoSearchConsoleData, params, options) as Promise<SetGeoSearchConsoleDataResult>;
+  }
+
+  /**
+   * Sync Search Console now
+   *
+   * Refreshes the project's stored Search Console queries and prompt suggestions instead of waiting for the daily sync. Needs a property and Google Search data on. Shares the dashboard's budget of 5 syncs per 10 minutes; past it the 400 says to wait. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `POST /v1/projects/{projectId}/geo/search-console/sync`
+   */
+  syncGeoSearchConsole(params: SyncGeoSearchConsoleParams, options?: RequestOptions): Promise<SyncGeoSearchConsoleResult> {
+    return this.#transport.call(OPERATIONS.syncGeoSearchConsole, params, options) as Promise<SyncGeoSearchConsoleResult>;
+  }
+
+  /**
+   * Disconnect Google Search Console
+   *
+   * Disconnects the workspace's Google account for every project: revokes Notra's access, stops the daily sync and removes the stored connection. Reconnecting needs a person to sign in with Google in the dashboard again, so confirm with the user first.
+   *
+   * `DELETE /v1/projects/{projectId}/geo/search-console/connection`
+   */
+  disconnectGeoSearchConsole(params: DisconnectGeoSearchConsoleParams, options?: RequestOptions): Promise<DisconnectGeoSearchConsoleResult> {
+    return this.#transport.call(OPERATIONS.disconnectGeoSearchConsole, params, options) as Promise<DisconnectGeoSearchConsoleResult>;
+  }
+
+  /**
+   * List Bing Webmaster Tools sites
+   *
+   * The verified sites the connected Microsoft account can read in Bing Webmaster Tools. Pick one with PUT /v1/projects/{projectId}/geo/bing-webmaster/site. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `GET /v1/projects/{projectId}/geo/bing-webmaster/sites`
+   */
+  listGeoBingWebmasterSites(params: ListGeoBingWebmasterSitesParams, options?: RequestOptions): Promise<ListGeoBingWebmasterSitesResult> {
+    return this.#transport.call(OPERATIONS.listGeoBingWebmasterSites, params, options) as Promise<ListGeoBingWebmasterSitesResult>;
+  }
+
+  /**
+   * Pick the project's Bing Webmaster Tools site
+   *
+   * Sets the Bing site the project reads and starts its first sync in the background. Read GET /v1/projects/{projectId}/geo/bing-webmaster until siteUrl and lastSyncedAt are set. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `PUT /v1/projects/{projectId}/geo/bing-webmaster/site`
+   */
+  selectGeoBingWebmasterSite(params: SelectGeoBingWebmasterSiteParams, options?: RequestOptions): Promise<SelectGeoBingWebmasterSiteResult> {
+    return this.#transport.call(OPERATIONS.selectGeoBingWebmasterSite, params, options) as Promise<SelectGeoBingWebmasterSiteResult>;
+  }
+
+  /**
+   * Sync Bing Webmaster Tools now
+   *
+   * Refreshes the project's stored Bing queries and prompt suggestions instead of waiting for the weekly sync. Needs a site picked. Shares the dashboard's budget of 5 syncs per 10 minutes; past it the 400 says to wait. Connecting the Google or Microsoft account stays in the dashboard; when nothing is connected the 404 names the page to connect it on.
+   *
+   * `POST /v1/projects/{projectId}/geo/bing-webmaster/sync`
+   */
+  syncGeoBingWebmaster(params: SyncGeoBingWebmasterParams, options?: RequestOptions): Promise<SyncGeoBingWebmasterResult> {
+    return this.#transport.call(OPERATIONS.syncGeoBingWebmaster, params, options) as Promise<SyncGeoBingWebmasterResult>;
+  }
+
+  /**
+   * Disconnect Bing Webmaster Tools
+   *
+   * Disconnects the workspace's Microsoft account for every project: stops the weekly sync and removes the stored connection. Reconnecting needs a person to sign in with Microsoft in the dashboard again, so confirm with the user first.
+   *
+   * `DELETE /v1/projects/{projectId}/geo/bing-webmaster/connection`
+   */
+  disconnectGeoBingWebmaster(params: DisconnectGeoBingWebmasterParams, options?: RequestOptions): Promise<DisconnectGeoBingWebmasterResult> {
+    return this.#transport.call(OPERATIONS.disconnectGeoBingWebmaster, params, options) as Promise<DisconnectGeoBingWebmasterResult>;
+  }
 }
 
 /**
@@ -4217,6 +4756,8 @@ export class NotraApi {
   readonly chats: ChatsResource;
   readonly skills: SkillsResource;
   readonly sites: SitesResource;
+  readonly members: MembersResource;
+  readonly alerts: AlertsResource;
   readonly feedback: FeedbackResource;
   readonly geo: GeoResource;
   readonly agent: AgentResource;
@@ -4237,6 +4778,8 @@ export class NotraApi {
     this.chats = new ChatsResource(transport);
     this.skills = new SkillsResource(transport);
     this.sites = new SitesResource(transport);
+    this.members = new MembersResource(transport);
+    this.alerts = new AlertsResource(transport);
     this.feedback = new FeedbackResource(transport);
     this.geo = new GeoResource(transport);
     this.agent = new AgentResource(transport);

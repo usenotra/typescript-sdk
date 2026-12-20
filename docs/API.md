@@ -16,6 +16,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 - [Chats](#chats) (`notra.chats`)
 - [Skills](#skills) (`notra.skills`)
 - [Sites](#sites) (`notra.sites`)
+- [Members](#members) (`notra.members`)
+- [Alerts](#alerts) (`notra.alerts`)
 - [Feedback](#feedback) (`notra.feedback`)
 - [GEO](#geo) (`notra.geo`)
 - [Agent](#agent) (`notra.agent`)
@@ -92,6 +94,9 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | Method | Endpoint | Summary |
 | --- | --- | --- |
 | `notra.events.listEvents()` | `GET /v1/events` | List workspace events |
+| `notra.events.listEventTypes()` | `GET /v1/events/catalog` | List event types for MCP subscriptions |
+| `notra.events.subscribeEvents()` | `POST /v1/events/subscriptions` | Subscribe a webhook to an event type (MCP events/subscribe) |
+| `notra.events.unsubscribeEvents()` | `POST /v1/events/subscriptions/unsubscribe` | Remove a webhook subscription (MCP events/unsubscribe) |
 
 ## Schedules
 
@@ -202,6 +207,24 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.sites.getSitePostPreview()` | `GET /v1/sites/{siteId}/post-previews/{postId}` | Get a post preview |
 | `notra.sites.publishPostToSite()` | `POST /v1/sites/{siteId}/publications` | Publish a post to a Site |
 | `notra.sites.getSitePublication()` | `GET /v1/sites/{siteId}/publications/{postId}` | Get a post's publication |
+| `notra.sites.updateSiteSettings()` | `PATCH /v1/sites/{siteId}/settings` | Change a Site's settings |
+
+## Members
+
+| Method | Endpoint | Summary |
+| --- | --- | --- |
+| `notra.members.listMembers()` | `GET /v1/members` | List workspace members |
+| `notra.members.listInvitations()` | `GET /v1/invitations` | List pending invitations |
+
+## Alerts
+
+| Method | Endpoint | Summary |
+| --- | --- | --- |
+| `notra.alerts.listAlerts()` | `GET /v1/alerts` | List alerts |
+| `notra.alerts.createAlert()` | `POST /v1/alerts` | Create an alert |
+| `notra.alerts.listAlertDestinations()` | `GET /v1/alerts/destinations` | List where alerts can go |
+| `notra.alerts.updateAlert()` | `PUT /v1/alerts/{alertId}` | Replace an alert |
+| `notra.alerts.deleteAlert()` | `DELETE /v1/alerts/{alertId}` | Delete an alert |
 
 ## Feedback
 
@@ -247,6 +270,17 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.runGeoPersona()` | `POST /v1/projects/{projectId}/geo/personas/{personaId}/run` | Run a GEO persona now |
 | `notra.geo.generateGeoPersonas()` | `POST /v1/projects/{projectId}/geo/personas/generate` | Generate GEO personas |
 | `notra.geo.getGeoPersonaGeneration()` | `GET /v1/projects/{projectId}/geo/personas/generation` | Get the GEO persona generation status |
+| `notra.geo.listGeoLanguages()` | `GET /v1/projects/{projectId}/geo/languages` | List the languages a project can track |
+| `notra.geo.listGeoProducts()` | `GET /v1/projects/{projectId}/geo/products` | List the brand's products |
+| `notra.geo.createGeoProduct()` | `POST /v1/projects/{projectId}/geo/products` | Add a product |
+| `notra.geo.updateGeoProduct()` | `PATCH /v1/projects/{projectId}/geo/products/{productId}` | Rename a product or change its niche |
+| `notra.geo.deleteGeoProduct()` | `DELETE /v1/projects/{projectId}/geo/products/{productId}` | Delete a product |
+| `notra.geo.setGeoCompetitorIgnored()` | `PUT /v1/projects/{projectId}/geo/competitors/ignored` | Hide a brand from competitor suggestions |
+| `notra.geo.listGeoPromptTranslations()` | `GET /v1/projects/{projectId}/geo/prompts/translations` | List prompt translations |
+| `notra.geo.selectGeoPromptTranslation()` | `PUT /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}/selected` | Pick a prompt to scan in a language |
+| `notra.geo.updateGeoPromptTranslation()` | `PUT /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}` | Write a prompt's translation by hand |
+| `notra.geo.resetGeoPromptTranslation()` | `DELETE /v1/projects/{projectId}/geo/prompts/translations/{language}/{promptId}` | Reset a prompt's translation |
+| `notra.geo.translateGeoPrompts()` | `POST /v1/projects/{projectId}/geo/prompts/translations/translate` | Translate missing prompts now |
 | `notra.geo.listGeoCompetitors()` | `GET /v1/projects/{projectId}/geo/competitors` | List tracked GEO competitors |
 | `notra.geo.upsertGeoCompetitor()` | `PUT /v1/projects/{projectId}/geo/competitors` | Create or update a tracked GEO competitor |
 | `notra.geo.suggestGeoCompetitors()` | `GET /v1/projects/{projectId}/geo/competitors/suggestions` | Suggest GEO competitors for a domain |
@@ -264,7 +298,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.createGeoScan()` | `POST /v1/projects/{projectId}/geo/scans` | Trigger a GEO scan |
 | `notra.geo.createGeoPromptScan()` | `POST /v1/projects/{projectId}/geo/scans/prompts/{promptId}` | Rescan a single GEO prompt |
 | `notra.geo.getGeoScan()` | `GET /v1/projects/{projectId}/geo/scans/{scanId}` | Get a single GEO scan |
-| `notra.geo.getGeoVisibilityOverview()` | `GET /v1/projects/{projectId}/geo/visibility/overview` | Get mention rates per engine |
+| `notra.geo.getGeoVisibilityOverview()` | `GET /v1/projects/{projectId}/geo/visibility/overview` | Get mention and recommendation rates per engine |
 | `notra.geo.getGeoVisibilityTimeseries()` | `GET /v1/projects/{projectId}/geo/visibility/timeseries` | Get daily mention counts per engine |
 | `notra.geo.getGeoContentCitations()` | `GET /v1/projects/{projectId}/geo/visibility/content-citations` | Get published content and its AI citations |
 | `notra.geo.getGeoVisibilityPromptResults()` | `GET /v1/projects/{projectId}/geo/visibility/prompt-results` | Get the latest answer per prompt and engine |
@@ -280,6 +314,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.listGeoSentimentEvidence()` | `GET /v1/projects/{projectId}/geo/sentiment/evidence` | List answers used as sentiment evidence |
 | `notra.geo.listGeoShelfSources()` | `GET /v1/projects/{projectId}/geo/shelf-sources` | List stored GEO shelf sources |
 | `notra.geo.listCitedSourceScores()` | `GET /v1/projects/{projectId}/geo/shelf-sources/scores` | Rank cited sources and outreach targets |
+| `notra.geo.listCitedPlatforms()` | `GET /v1/projects/{projectId}/geo/shelf-sources/platforms` | Break cited sources down by platform |
 | `notra.geo.listGeoShelf()` | `GET /v1/projects/{projectId}/geo/shelf` | List Shelf Space pages with next steps |
 | `notra.geo.createGeoShelfEntry()` | `POST /v1/projects/{projectId}/geo/shelf` | Add a page to Shelf Space |
 | `notra.geo.listGeoShelfNext()` | `GET /v1/projects/{projectId}/geo/shelf/next` | List the next Shelf Space pages to work on |
@@ -328,6 +363,14 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.inspectGeoSearchConsoleUrl()` | `GET /v1/projects/{projectId}/geo/search-console/inspect` | Inspect a URL in Google's index |
 | `notra.geo.getGeoSearchConsoleSitemaps()` | `GET /v1/projects/{projectId}/geo/search-console/sitemaps` | Get sitemap health from Google |
 | `notra.geo.listGeoSearchConsoleSites()` | `GET /v1/projects/{projectId}/geo/search-console/sites` | List Search Console properties |
+| `notra.geo.selectGeoSearchConsoleProperty()` | `PUT /v1/projects/{projectId}/geo/search-console/property` | Pick the project's Search Console property |
+| `notra.geo.setGeoSearchConsoleData()` | `PUT /v1/projects/{projectId}/geo/search-console/data` | Turn the project's Google Search data on or off |
+| `notra.geo.syncGeoSearchConsole()` | `POST /v1/projects/{projectId}/geo/search-console/sync` | Sync Search Console now |
+| `notra.geo.disconnectGeoSearchConsole()` | `DELETE /v1/projects/{projectId}/geo/search-console/connection` | Disconnect Google Search Console |
+| `notra.geo.listGeoBingWebmasterSites()` | `GET /v1/projects/{projectId}/geo/bing-webmaster/sites` | List Bing Webmaster Tools sites |
+| `notra.geo.selectGeoBingWebmasterSite()` | `PUT /v1/projects/{projectId}/geo/bing-webmaster/site` | Pick the project's Bing Webmaster Tools site |
+| `notra.geo.syncGeoBingWebmaster()` | `POST /v1/projects/{projectId}/geo/bing-webmaster/sync` | Sync Bing Webmaster Tools now |
+| `notra.geo.disconnectGeoBingWebmaster()` | `DELETE /v1/projects/{projectId}/geo/bing-webmaster/connection` | Disconnect Bing Webmaster Tools |
 
 ## Agent
 
