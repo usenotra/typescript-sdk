@@ -27,7 +27,7 @@ const created = await notra.content.createPost({
 });
 ```
 
-Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 224 methods are listed in [docs/API.md](docs/API.md).
+Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 277 methods are listed in [docs/API.md](docs/API.md).
 
 Request and response types are exported for every method and schema:
 
