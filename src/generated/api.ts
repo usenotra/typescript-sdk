@@ -898,6 +898,16 @@ export type GetGeoVisibilityCompetitorDetailParams = Prettify<operations["getGeo
 /** What `geo.getGeoVisibilityCompetitorDetail()` resolves to. */
 export type GetGeoVisibilityCompetitorDetailResult = operations["getGeoVisibilityCompetitorDetail"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.listGeoChecks()`. */
+export type ListGeoChecksParams = Prettify<operations["listGeoChecks"]["parameters"]["path"] & NonNullable<operations["listGeoChecks"]["parameters"]["query"]>>;
+/** What `geo.listGeoChecks()` resolves to. */
+export type ListGeoChecksResult = operations["listGeoChecks"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.listGeoCitations()`. */
+export type ListGeoCitationsParams = Prettify<operations["listGeoCitations"]["parameters"]["path"] & NonNullable<operations["listGeoCitations"]["parameters"]["query"]>>;
+/** What `geo.listGeoCitations()` resolves to. */
+export type ListGeoCitationsResult = operations["listGeoCitations"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `geo.listGeoChanges()`. */
 export type ListGeoChangesParams = Prettify<operations["listGeoChanges"]["parameters"]["path"]>;
 /** What `geo.listGeoChanges()` resolves to. */
@@ -1378,6 +1388,8 @@ const OPERATIONS = {
   getGeoVisibilityCompetitorShare: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/competitor-share","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoVisibilityLanguageShare: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/language-share","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoVisibilityCompetitorDetail: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/competitors/{brand}","pathParams":["projectId","brand"],"queryParams":["days","from","to"],"body":false,"response":"json"},
+  listGeoChecks: {"method":"GET","path":"/v1/projects/{projectId}/geo/checks","pathParams":["projectId"],"queryParams":["cursor","limit","since","until","updatedSince","engine","promptId","format"],"body":false,"response":"json"},
+  listGeoCitations: {"method":"GET","path":"/v1/projects/{projectId}/geo/citations","pathParams":["projectId"],"queryParams":["cursor","limit","since","until","updatedSince","engine","promptId","format"],"body":false,"response":"json"},
   listGeoChanges: {"method":"GET","path":"/v1/projects/{projectId}/geo/changes","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   getGeoPromptHistory: {"method":"GET","path":"/v1/projects/{projectId}/geo/prompts/{promptId}/history","pathParams":["projectId","promptId"],"queryParams":["scanId"],"body":false,"response":"json"},
   getGeoSentiment: {"method":"GET","path":"/v1/projects/{projectId}/geo/sentiment","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
@@ -3552,6 +3564,28 @@ export class GeoResource {
    */
   getGeoVisibilityCompetitorDetail(params: GetGeoVisibilityCompetitorDetailParams, options?: RequestOptions): Promise<GetGeoVisibilityCompetitorDetailResult> {
     return this.#transport.call(OPERATIONS.getGeoVisibilityCompetitorDetail, params, options) as Promise<GetGeoVisibilityCompetitorDetailResult>;
+  }
+
+  /**
+   * Export stored answers, one row per check
+   *
+   * Every stored answer for the project: one row per prompt, engine, language, scan and turn, with the verdict, the brands recommended and the cited URLs. Sequences and personas are included; filter with `promptKind`. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.
+   *
+   * `GET /v1/projects/{projectId}/geo/checks`
+   */
+  listGeoChecks(params: ListGeoChecksParams, options?: RequestOptions): Promise<ListGeoChecksResult> {
+    return this.#transport.call(OPERATIONS.listGeoChecks, params, options) as Promise<ListGeoChecksResult>;
+  }
+
+  /**
+   * Export cited URLs, one row per check and URL
+   *
+   * Every URL a stored answer cited, joined to that answer: engine, prompt, date, whether the URL is on your domains and whether the answer mentioned you. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.
+   *
+   * `GET /v1/projects/{projectId}/geo/citations`
+   */
+  listGeoCitations(params: ListGeoCitationsParams, options?: RequestOptions): Promise<ListGeoCitationsResult> {
+    return this.#transport.call(OPERATIONS.listGeoCitations, params, options) as Promise<ListGeoCitationsResult>;
   }
 
   /**

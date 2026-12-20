@@ -273,6 +273,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoVisibilityCompetitorShare()` | `GET /v1/projects/{projectId}/geo/visibility/competitor-share` | Get share of voice across tracked brands |
 | `notra.geo.getGeoVisibilityLanguageShare()` | `GET /v1/projects/{projectId}/geo/visibility/language-share` | Get mention rates per tracked language |
 | `notra.geo.getGeoVisibilityCompetitorDetail()` | `GET /v1/projects/{projectId}/geo/visibility/competitors/{brand}` | Get one competitor's mention history |
+| `notra.geo.listGeoChecks()` | `GET /v1/projects/{projectId}/geo/checks` | Export stored answers, one row per check |
+| `notra.geo.listGeoCitations()` | `GET /v1/projects/{projectId}/geo/citations` | Export cited URLs, one row per check and URL |
 | `notra.geo.listGeoChanges()` | `GET /v1/projects/{projectId}/geo/changes` | Compare the two latest GEO scans |
 | `notra.geo.getGeoPromptHistory()` | `GET /v1/projects/{projectId}/geo/prompts/{promptId}/history` | Get the stored check history for one prompt |
 | `notra.geo.getGeoSentiment()` | `GET /v1/projects/{projectId}/geo/sentiment` | Get aggregate GEO sentiment |

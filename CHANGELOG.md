@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **`notra.exportGeoChecks()` and `notra.exportGeoCitations()`** yield every stored GEO answer, or every URL those answers cited, following `nextCursor` page by page, with the `since`, `until`, `updatedSince`, `engine` and `promptId` filters. `geo.listGeoChecks()` and `geo.listGeoCitations()` read one page.
+- The generator calls an operation that can also answer in JSON, like the GEO exports with their CSV and NDJSON variants, as JSON.
+
 ## 2.5.0
 
 - Synced with the latest Notra API spec.

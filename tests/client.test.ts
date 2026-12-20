@@ -92,6 +92,31 @@ test("retries 429 for every method, but 5xx and network failures only when repea
   expect(post.calls).toHaveLength(2);
 });
 
+test("exportGeoChecks and exportGeoCitations follow nextCursor and read JSON pages", async () => {
+  const { notra, calls } = client([
+    json({ checks: [{ checkId: "c1" }, { checkId: "c2" }], nextCursor: "next_1" }),
+    json({ checks: [{ checkId: "c3" }], nextCursor: null }),
+    json({ citations: [{ checkId: "c1", rank: 1 }], nextCursor: "next_2" }),
+    json({ citations: [{ checkId: "c1", rank: 2 }], nextCursor: "next_3" }),
+  ]);
+  const checks = [];
+  for await (const check of notra.exportGeoChecks({ projectId: "p1", since: "2026-12-01", engine: "chatgpt,perplexity" })) checks.push(check.checkId);
+  expect(checks).toEqual(["c1", "c2", "c3"]);
+  expect(calls.map((call) => call.url.toString())).toEqual([
+    "https://api.usenotra.com/v1/projects/p1/geo/checks?since=2026-12-01&engine=chatgpt%2Cperplexity&format=json",
+    "https://api.usenotra.com/v1/projects/p1/geo/checks?cursor=next_1&since=2026-12-01&engine=chatgpt%2Cperplexity&format=json",
+  ]);
+
+  const ranks = [];
+  for await (const citation of notra.exportGeoCitations({ projectId: "p1", cursor: "resume", limit: 1 })) {
+    ranks.push(citation.rank);
+    if (ranks.length === 2) break;
+  }
+  expect(ranks).toEqual([1, 2]);
+  expect(calls.slice(2).map((call) => call.url.searchParams.get("cursor"))).toEqual(["resume", "next_2"]);
+  expect(calls).toHaveLength(4);
+});
+
 test("streams parse SSE and NDJSON across chunks, and stopping early closes the response", async () => {
   const chunked = (...chunks: string[]) =>
     new ReadableStream<Uint8Array>({

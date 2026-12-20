@@ -45,6 +45,9 @@ export interface WaitForSitePublicationOptions {
   headers?: Record<string, string> | undefined;
 }
 
+/** The filters of a GEO export page; the export always reads JSON pages. */
+export type GeoExportParams<Params> = Omit<Params, "format">;
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** How the generated methods describe an endpoint to the transport. */
