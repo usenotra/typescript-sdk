@@ -2867,6 +2867,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{projectId}/geo/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export stored answers, one row per check
+         * @description Every stored answer for the project: one row per prompt, engine, language, scan and turn, with the verdict, the brands recommended and the cited URLs. Sequences and personas are included; filter with `promptKind`. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.
+         */
+        get: operations["listGeoChecks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/geo/citations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export cited URLs, one row per check and URL
+         * @description Every URL a stored answer cited, joined to that answer: engine, prompt, date, whether the URL is on your domains and whether the answer mentioned you. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.
+         */
+        get: operations["listGeoCitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{projectId}/geo/changes": {
         parameters: {
             query?: never;
@@ -11880,6 +11920,169 @@ export interface components {
             /** @description When the session was last updated, as an ISO 8601 timestamp. */
             updatedAt: string;
         };
+        /** @description One stored answer: one prompt asked to one engine once. */
+        GeoCheckExportRow: {
+            /** @description Id of the stored answer. Pass it to getGeoPromptResultDetail for the full record. */
+            checkId: string;
+            /** @description Id of the scan that captured the answer. */
+            scanId: string;
+            /** @description When the engine answered, ISO 8601 UTC. */
+            capturedAt: string;
+            /** @description When the row last changed: its capture time, or a later rescore or branded change. Drives `updatedSince`. */
+            updatedAt: string;
+            /** @description UTC day of `capturedAt` (YYYY-MM-DD). */
+            date: string;
+            /** @description Answer engine id, such as `chatgpt`. */
+            engine: string;
+            /** @description Language the prompt was asked in. */
+            language: string;
+            /** @description Prompt id as the prompt endpoints return it. For sequences and personas it is the synthetic id of that run. */
+            promptId: string;
+            /**
+             * @description `prompt`: a tracked prompt. `sequence`: one turn of a multi-turn sequence. `persona`: one turn of a persona conversation.
+             * @enum {string}
+             */
+            promptKind: "prompt" | "sequence" | "persona";
+            /** @description Sequence id when `promptKind` is `sequence`. */
+            sequenceId: string | null;
+            /** @description Persona id when `promptKind` is `persona`. */
+            personaId: string | null;
+            /** @description 0-based turn within a sequence or persona conversation. */
+            turn: number;
+            /** @description The text sent to the engine. */
+            prompt: string;
+            /** @description Whether the answer named your brand or one of its aliases. */
+            mentioned: boolean;
+            /** @description Whether the answer cited a page on your owned domains. */
+            ownedSourceCited: boolean;
+            /** @description `mentioned` or `ownedSourceCited`. */
+            visible: boolean;
+            /** @description Whether the prompt names your brand. Branded prompts are left out of visibility rates. */
+            branded: boolean;
+            /** @description 1-based rank of your brand when the answer lists brands. Null when not mentioned or not in a list. */
+            position: number | null;
+            /** @description Tone toward your brand: positive, neutral or negative. Null when not mentioned. */
+            sentiment: string | null;
+            /**
+             * @description Why the answer did not recommend your brand: `wrong_facts`, `no_recommendation`, `named_not_picked`, `cited_not_picked` or `not_mentioned`. Null when it recommended you, and for answers judged before loss reasons were recorded.
+             * @enum {string|null}
+             */
+            lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+            /** @description Brands the answer recommends, in order. Null for answers judged before recommendations were recorded. */
+            recommended: string[] | null;
+            /** @description The main drawback the answer states about your brand. Null when it names none. */
+            downside: string | null;
+            /** @description Other brands the answer named, in order of first appearance. */
+            competitors: string[];
+            /** @description Every URL the answer cited, deduplicated, in the answer's order. GET /geo/citations has one row per URL. */
+            citedUrls: string[];
+            /** @description Distinct domains of `citedUrls`. */
+            citedDomains: string[];
+            /** @description Number of `citedUrls`. */
+            citationCount: number;
+            /** @description How many `citedUrls` are on your owned domains. */
+            ownedCitationCount: number;
+            /** @description Web searches the engine ran while answering, when reported. */
+            searchQueries: string[];
+            /** @description Full answer text. */
+            answer: string;
+            /** @description Up to 300 characters around the mention, or the start of the answer. */
+            excerpt: string;
+            /** @description Why the engine stopped generating, when reported. */
+            finishReason: string | null;
+            promptTokens: number | null;
+            outputTokens: number | null;
+            reasoningTokens: number | null;
+        };
+        /** @description A page of stored answers, one row per check. */
+        GeoCheckExportResponse: {
+            /** @description Oldest first by `capturedAt`, or by `updatedAt` with `updatedSince`. */
+            checks: components["schemas"]["GeoCheckExportRow"][];
+            /** @description Pass as `cursor` for the next page. Null on the last page. CSV and NDJSON responses send it in the `Notra-Next-Cursor` header instead. */
+            nextCursor: string | null;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
+        /** @description One URL an answer cited, joined to that answer. */
+        GeoCitationExportRow: {
+            /** @description Id of the stored answer. Pass it to getGeoPromptResultDetail for the full record. */
+            checkId: string;
+            /** @description Id of the scan that captured the answer. */
+            scanId: string;
+            /** @description When the engine answered, ISO 8601 UTC. */
+            capturedAt: string;
+            /** @description When the row last changed: its capture time, or a later rescore or branded change. Drives `updatedSince`. */
+            updatedAt: string;
+            /** @description UTC day of `capturedAt` (YYYY-MM-DD). */
+            date: string;
+            /** @description Answer engine id, such as `chatgpt`. */
+            engine: string;
+            /** @description Language the prompt was asked in. */
+            language: string;
+            /** @description Prompt id as the prompt endpoints return it. For sequences and personas it is the synthetic id of that run. */
+            promptId: string;
+            /**
+             * @description `prompt`: a tracked prompt. `sequence`: one turn of a multi-turn sequence. `persona`: one turn of a persona conversation.
+             * @enum {string}
+             */
+            promptKind: "prompt" | "sequence" | "persona";
+            /** @description The text sent to the engine. */
+            prompt: string;
+            /** @description 1-based position of the URL among the answer's citations. */
+            rank: number;
+            /** @description Cited page URL. */
+            url: string;
+            /** @description Domain of the URL without `www.`; empty when it can't be derived. */
+            domain: string;
+            /** @description Page title, falling back to the domain or URL. */
+            title: string;
+            /** @description Whether the URL is on your brand website or tracked domains. */
+            owned: boolean;
+            /** @description Whether the answer named your brand or one of its aliases. */
+            mentioned: boolean;
+            /**
+             * @description Why the answer did not recommend your brand: `wrong_facts`, `no_recommendation`, `named_not_picked`, `cited_not_picked` or `not_mentioned`. Null when it recommended you, and for answers judged before loss reasons were recorded.
+             * @enum {string|null}
+             */
+            lossReason: "wrong_facts" | "no_recommendation" | "named_not_picked" | "cited_not_picked" | "not_mentioned" | null;
+        };
+        /** @description A page of cited URLs, one row per check and URL. */
+        GeoCitationExportResponse: {
+            /** @description Grouped by answer, oldest answer first, URLs in citation order. */
+            citations: components["schemas"]["GeoCitationExportRow"][];
+            /** @description Pass as `cursor` for the next page. Null on the last page. CSV and NDJSON responses send it in the `Notra-Next-Cursor` header instead. */
+            nextCursor: string | null;
+            /** @description Workspace the request ran in. */
+            organization: {
+                /** @description Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id. */
+                id: string;
+                /** @description URL-safe workspace handle, unique across Notra. */
+                slug: string;
+                /** @description Workspace display name. */
+                name: string;
+                /** @description Workspace logo image URL. Null when none is set. */
+                logo: string | null;
+                /**
+                 * @description Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set.
+                 * @enum {string|null}
+                 */
+                category: "developer_tools" | "saas" | "ecommerce" | "accommodation" | "airline" | "travel" | "food_and_beverage" | "fintech" | "healthcare" | "education" | "real_estate" | "media" | "gaming" | "professional_services" | "nonprofit" | "agency" | "other" | null;
+            };
+        };
     };
     responses: never;
     parameters: {
@@ -12108,6 +12311,10 @@ export type CreateAgentSessionRequest = components['schemas']['CreateAgentSessio
 export type SendAgentMessageRequest = components['schemas']['SendAgentMessageRequest'];
 export type ListAgentChatsResponse = components['schemas']['ListAgentChatsResponse'];
 export type AgentSessionSummary = components['schemas']['AgentSessionSummary'];
+export type GeoCheckExportRow = components['schemas']['GeoCheckExportRow'];
+export type GeoCheckExportResponse = components['schemas']['GeoCheckExportResponse'];
+export type GeoCitationExportRow = components['schemas']['GeoCitationExportRow'];
+export type GeoCitationExportResponse = components['schemas']['GeoCitationExportResponse'];
 export type ParameterOrganizationSelector = components['parameters']['OrganizationSelector'];
 export type ParameterIdempotencyKey = components['parameters']['IdempotencyKey'];
 export type $defs = Record<string, never>;
@@ -36889,6 +37096,270 @@ export interface operations {
                 };
             };
             /** @description Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoChecks: {
+        parameters: {
+            query?: {
+                /** @description `nextCursor` from the previous page. Keep every other parameter unchanged while paging. */
+                cursor?: string;
+                /** @description Rows per page, up to 1000. Defaults to 500. */
+                limit?: number;
+                /** @description Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC. */
+                since?: string;
+                /** @description Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day. */
+                until?: string;
+                /** @description Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored. */
+                updatedSince?: string;
+                /** @description Comma-separated engine ids, as listGeoEngines returns them. */
+                engine?: string;
+                /** @description Comma-separated prompt ids, as the prompt endpoints return them. */
+                promptId?: string;
+                /** @description Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`. */
+                format?: "json" | "csv" | "ndjson";
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of checks */
+            200: {
+                headers: {
+                    /** @description Cursor for the next page of a CSV or NDJSON response. Absent on the last page. */
+                    "Notra-Next-Cursor"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoCheckExportResponse"];
+                    "text/csv": string;
+                    "application/x-ndjson": components["schemas"]["GeoCheckExportRow"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
+            429: {
+                headers: {
+                    /** @description Maximum requests allowed in the current window. */
+                    "RateLimit-Limit"?: number;
+                    /** @description Requests remaining in the current window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Seconds until the current window resets. */
+                    "RateLimit-Reset"?: number;
+                    /** @description Seconds the client should wait before retrying. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateLimitErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication or billing service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listGeoCitations: {
+        parameters: {
+            query?: {
+                /** @description `nextCursor` from the previous page. Keep every other parameter unchanged while paging. */
+                cursor?: string;
+                /** @description Rows per page, up to 1000. Defaults to 500. */
+                limit?: number;
+                /** @description Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC. */
+                since?: string;
+                /** @description Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day. */
+                until?: string;
+                /** @description Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored. */
+                updatedSince?: string;
+                /** @description Comma-separated engine ids, as listGeoEngines returns them. */
+                engine?: string;
+                /** @description Comma-separated prompt ids, as the prompt endpoints return them. */
+                promptId?: string;
+                /** @description Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`. */
+                format?: "json" | "csv" | "ndjson";
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of citations */
+            200: {
+                headers: {
+                    /** @description Cursor for the next page of a CSV or NDJSON response. Absent on the last page. */
+                    "Notra-Next-Cursor"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoCitationExportResponse"];
+                    "text/csv": string;
+                    "application/x-ndjson": components["schemas"]["GeoCitationExportRow"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description GEO plan or available AI credits required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Organization, project or resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization. */
             429: {
                 headers: {
                     /** @description Maximum requests allowed in the current window. */

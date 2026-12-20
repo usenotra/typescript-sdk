@@ -24470,6 +24470,519 @@
           "updatedAt"
         ],
         "description": "Summary of an agent session."
+      },
+      "GeoCheckExportRow": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "description": "Id of the stored answer. Pass it to getGeoPromptResultDetail for the full record."
+          },
+          "scanId": {
+            "type": "string",
+            "description": "Id of the scan that captured the answer."
+          },
+          "capturedAt": {
+            "type": "string",
+            "description": "When the engine answered, ISO 8601 UTC."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the row last changed: its capture time, or a later rescore or branded change. Drives `updatedSince`."
+          },
+          "date": {
+            "type": "string",
+            "description": "UTC day of `capturedAt` (YYYY-MM-DD)."
+          },
+          "engine": {
+            "type": "string",
+            "description": "Answer engine id, such as `chatgpt`."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language the prompt was asked in."
+          },
+          "promptId": {
+            "type": "string",
+            "description": "Prompt id as the prompt endpoints return it. For sequences and personas it is the synthetic id of that run."
+          },
+          "promptKind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "sequence",
+              "persona"
+            ],
+            "description": "`prompt`: a tracked prompt. `sequence`: one turn of a multi-turn sequence. `persona`: one turn of a persona conversation."
+          },
+          "sequenceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sequence id when `promptKind` is `sequence`."
+          },
+          "personaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Persona id when `promptKind` is `persona`."
+          },
+          "turn": {
+            "type": "integer",
+            "description": "0-based turn within a sequence or persona conversation."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The text sent to the engine."
+          },
+          "mentioned": {
+            "type": "boolean",
+            "description": "Whether the answer named your brand or one of its aliases."
+          },
+          "ownedSourceCited": {
+            "type": "boolean",
+            "description": "Whether the answer cited a page on your owned domains."
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "`mentioned` or `ownedSourceCited`."
+          },
+          "branded": {
+            "type": "boolean",
+            "description": "Whether the prompt names your brand. Branded prompts are left out of visibility rates."
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "1-based rank of your brand when the answer lists brands. Null when not mentioned or not in a list."
+          },
+          "sentiment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tone toward your brand: positive, neutral or negative. Null when not mentioned."
+          },
+          "lossReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "wrong_facts",
+              "no_recommendation",
+              "named_not_picked",
+              "cited_not_picked",
+              "not_mentioned",
+              null
+            ],
+            "description": "Why the answer did not recommend your brand: `wrong_facts`, `no_recommendation`, `named_not_picked`, `cited_not_picked` or `not_mentioned`. Null when it recommended you, and for answers judged before loss reasons were recorded."
+          },
+          "recommended": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Brands the answer recommends, in order. Null for answers judged before recommendations were recorded."
+          },
+          "downside": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The main drawback the answer states about your brand. Null when it names none."
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other brands the answer named, in order of first appearance."
+          },
+          "citedUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every URL the answer cited, deduplicated, in the answer's order. GET /geo/citations has one row per URL."
+          },
+          "citedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Distinct domains of `citedUrls`."
+          },
+          "citationCount": {
+            "type": "integer",
+            "description": "Number of `citedUrls`."
+          },
+          "ownedCitationCount": {
+            "type": "integer",
+            "description": "How many `citedUrls` are on your owned domains."
+          },
+          "searchQueries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Web searches the engine ran while answering, when reported."
+          },
+          "answer": {
+            "type": "string",
+            "description": "Full answer text."
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Up to 300 characters around the mention, or the start of the answer."
+          },
+          "finishReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the engine stopped generating, when reported."
+          },
+          "promptTokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outputTokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reasoningTokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "checkId",
+          "scanId",
+          "capturedAt",
+          "updatedAt",
+          "date",
+          "engine",
+          "language",
+          "promptId",
+          "promptKind",
+          "sequenceId",
+          "personaId",
+          "turn",
+          "prompt",
+          "mentioned",
+          "ownedSourceCited",
+          "visible",
+          "branded",
+          "position",
+          "sentiment",
+          "lossReason",
+          "recommended",
+          "downside",
+          "competitors",
+          "citedUrls",
+          "citedDomains",
+          "citationCount",
+          "ownedCitationCount",
+          "searchQueries",
+          "answer",
+          "excerpt",
+          "finishReason",
+          "promptTokens",
+          "outputTokens",
+          "reasoningTokens"
+        ],
+        "description": "One stored answer: one prompt asked to one engine once."
+      },
+      "GeoCheckExportResponse": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeoCheckExportRow"
+            },
+            "description": "Oldest first by `capturedAt`, or by `updatedAt` with `updatedSince`."
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. Null on the last page. CSV and NDJSON responses send it in the `Notra-Next-Cursor` header instead."
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "developer_tools",
+                  "saas",
+                  "ecommerce",
+                  "accommodation",
+                  "airline",
+                  "travel",
+                  "food_and_beverage",
+                  "fintech",
+                  "healthcare",
+                  "education",
+                  "real_estate",
+                  "media",
+                  "gaming",
+                  "professional_services",
+                  "nonprofit",
+                  "agency",
+                  "other",
+                  null
+                ],
+                "description": "Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo",
+              "category"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "checks",
+          "nextCursor",
+          "organization"
+        ],
+        "description": "A page of stored answers, one row per check."
+      },
+      "GeoCitationExportRow": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "description": "Id of the stored answer. Pass it to getGeoPromptResultDetail for the full record."
+          },
+          "scanId": {
+            "type": "string",
+            "description": "Id of the scan that captured the answer."
+          },
+          "capturedAt": {
+            "type": "string",
+            "description": "When the engine answered, ISO 8601 UTC."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the row last changed: its capture time, or a later rescore or branded change. Drives `updatedSince`."
+          },
+          "date": {
+            "type": "string",
+            "description": "UTC day of `capturedAt` (YYYY-MM-DD)."
+          },
+          "engine": {
+            "type": "string",
+            "description": "Answer engine id, such as `chatgpt`."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language the prompt was asked in."
+          },
+          "promptId": {
+            "type": "string",
+            "description": "Prompt id as the prompt endpoints return it. For sequences and personas it is the synthetic id of that run."
+          },
+          "promptKind": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "sequence",
+              "persona"
+            ],
+            "description": "`prompt`: a tracked prompt. `sequence`: one turn of a multi-turn sequence. `persona`: one turn of a persona conversation."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The text sent to the engine."
+          },
+          "rank": {
+            "type": "integer",
+            "description": "1-based position of the URL among the answer's citations."
+          },
+          "url": {
+            "type": "string",
+            "description": "Cited page URL."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain of the URL without `www.`; empty when it can't be derived."
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title, falling back to the domain or URL."
+          },
+          "owned": {
+            "type": "boolean",
+            "description": "Whether the URL is on your brand website or tracked domains."
+          },
+          "mentioned": {
+            "type": "boolean",
+            "description": "Whether the answer named your brand or one of its aliases."
+          },
+          "lossReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "wrong_facts",
+              "no_recommendation",
+              "named_not_picked",
+              "cited_not_picked",
+              "not_mentioned",
+              null
+            ],
+            "description": "Why the answer did not recommend your brand: `wrong_facts`, `no_recommendation`, `named_not_picked`, `cited_not_picked` or `not_mentioned`. Null when it recommended you, and for answers judged before loss reasons were recorded."
+          }
+        },
+        "required": [
+          "checkId",
+          "scanId",
+          "capturedAt",
+          "updatedAt",
+          "date",
+          "engine",
+          "language",
+          "promptId",
+          "promptKind",
+          "prompt",
+          "rank",
+          "url",
+          "domain",
+          "title",
+          "owned",
+          "mentioned",
+          "lossReason"
+        ],
+        "description": "One URL an answer cited, joined to that answer."
+      },
+      "GeoCitationExportResponse": {
+        "type": "object",
+        "properties": {
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeoCitationExportRow"
+            },
+            "description": "Grouped by answer, oldest answer first, URLs in citation order."
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. Null on the last page. CSV and NDJSON responses send it in the `Notra-Next-Cursor` header instead."
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Workspace ID. Account API keys can send it, or the slug, as X-Notra-Organization-Id."
+              },
+              "slug": {
+                "type": "string",
+                "description": "URL-safe workspace handle, unique across Notra."
+              },
+              "name": {
+                "type": "string",
+                "description": "Workspace display name."
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Workspace logo image URL. Null when none is set."
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "developer_tools",
+                  "saas",
+                  "ecommerce",
+                  "accommodation",
+                  "airline",
+                  "travel",
+                  "food_and_beverage",
+                  "fintech",
+                  "healthcare",
+                  "education",
+                  "real_estate",
+                  "media",
+                  "gaming",
+                  "professional_services",
+                  "nonprofit",
+                  "agency",
+                  "other",
+                  null
+                ],
+                "description": "Industry category of the workspace. Notra picks it from the workspace website and members can change it in settings. Null until one is set."
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "logo",
+              "category"
+            ],
+            "description": "Workspace the request ran in."
+          }
+        },
+        "required": [
+          "citations",
+          "nextCursor",
+          "organization"
+        ],
+        "description": "A page of cited URLs, one row per check and URL."
       }
     }
   },
@@ -68753,6 +69266,588 @@
           },
           "429": {
             "description": "Rate limit exceeded. This endpoint allows 600 requests per 1 minute per API key.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/checks": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "listGeoChecks",
+        "summary": "Export stored answers, one row per check",
+        "description": "Every stored answer for the project: one row per prompt, engine, language, scan and turn, with the verdict, the brands recommended and the cited URLs. Sequences and personas are included; filter with `promptKind`. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.",
+        "x-mint": {
+          "metadata": {
+            "description": "Exports every stored GEO answer as one row per check, with the verdict and cited URLs. Cursor paging, since and updatedSince filters, JSON, CSV or NDJSON."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "`nextCursor` from the previous page. Keep every other parameter unchanged while paging."
+            },
+            "required": false,
+            "description": "`nextCursor` from the previous page. Keep every other parameter unchanged while paging.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500,
+              "description": "Rows per page, up to 1000. Defaults to 500."
+            },
+            "required": false,
+            "description": "Rows per page, up to 1000. Defaults to 500.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ],
+              "description": "Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC.",
+              "example": "2026-12-01"
+            },
+            "required": false,
+            "description": "Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC.",
+            "name": "since",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ],
+              "description": "Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day.",
+              "example": "2026-12-31"
+            },
+            "required": false,
+            "description": "Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day.",
+            "name": "until",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored.",
+              "example": "2026-12-19T00:00:00Z"
+            },
+            "required": false,
+            "description": "Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored.",
+            "name": "updatedSince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Comma-separated engine ids, as listGeoEngines returns them.",
+              "example": "chatgpt,gemini"
+            },
+            "required": false,
+            "description": "Comma-separated engine ids, as listGeoEngines returns them.",
+            "name": "engine",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Comma-separated prompt ids, as the prompt endpoints return them.",
+              "example": "best-tools"
+            },
+            "required": false,
+            "description": "Comma-separated prompt ids, as the prompt endpoints return them.",
+            "name": "promptId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv",
+                "ndjson"
+              ],
+              "description": "Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`."
+            },
+            "required": false,
+            "description": "Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`.",
+            "name": "format",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of checks",
+            "headers": {
+              "Notra-Next-Cursor": {
+                "description": "Cursor for the next page of a CSV or NDJSON response. Absent on the last page.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoCheckExportResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "description": "Header row, then one row per item. Lists are joined with ` | `."
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoCheckExportRow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Maximum requests allowed in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests remaining in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the current window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds the client should wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authentication or billing service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/geo/citations": {
+      "get": {
+        "tags": [
+          "GEO"
+        ],
+        "operationId": "listGeoCitations",
+        "summary": "Export cited URLs, one row per check and URL",
+        "description": "Every URL a stored answer cited, joined to that answer: engine, prompt, date, whether the URL is on your domains and whether the answer mentioned you. Rows are ordered oldest first by `capturedAt`, or by `updatedAt` when `updatedSince` is set; follow `nextCursor` until it is null. Send `Accept: text/csv` or `Accept: application/x-ndjson` (or `format=csv|ndjson`) for a file; the next cursor then comes in the `Notra-Next-Cursor` header. Column names are stable and listed in the GEO data export guide.",
+        "x-mint": {
+          "metadata": {
+            "description": "Exports every URL a stored GEO answer cited, one row per check and URL, with engine, prompt, date and ownership. Cursor paging plus JSON, CSV or NDJSON."
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]{1,100}$",
+              "example": "b1f2c3d4-0000-4000-8000-000000000000"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "`nextCursor` from the previous page. Keep every other parameter unchanged while paging."
+            },
+            "required": false,
+            "description": "`nextCursor` from the previous page. Keep every other parameter unchanged while paging.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500,
+              "description": "Rows per page, up to 1000. Defaults to 500."
+            },
+            "required": false,
+            "description": "Rows per page, up to 1000. Defaults to 500.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ],
+              "description": "Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC.",
+              "example": "2026-12-01"
+            },
+            "required": false,
+            "description": "Only answers captured at or after this time. A bare date (YYYY-MM-DD) starts at 00:00 UTC.",
+            "name": "since",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ],
+              "description": "Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day.",
+              "example": "2026-12-31"
+            },
+            "required": false,
+            "description": "Only answers captured before this time. A bare date (YYYY-MM-DD) includes that whole UTC day.",
+            "name": "until",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored.",
+              "example": "2026-12-19T00:00:00Z"
+            },
+            "required": false,
+            "description": "Only answers inserted or changed at or after this time, ordered by `updatedAt` instead of `capturedAt`. Store the largest `updatedAt` you received and pass it next time for an incremental sync. Answers change after capture when a prompt is marked branded or a verdict is rescored.",
+            "name": "updatedSince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Comma-separated engine ids, as listGeoEngines returns them.",
+              "example": "chatgpt,gemini"
+            },
+            "required": false,
+            "description": "Comma-separated engine ids, as listGeoEngines returns them.",
+            "name": "engine",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Comma-separated prompt ids, as the prompt endpoints return them.",
+              "example": "best-tools"
+            },
+            "required": false,
+            "description": "Comma-separated prompt ids, as the prompt endpoints return them.",
+            "name": "promptId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv",
+                "ndjson"
+              ],
+              "description": "Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`."
+            },
+            "required": false,
+            "description": "Response format: `json` (default), `csv` or `ndjson` (one JSON row per line). Overrides the Accept header, which also accepts `text/csv` and `application/x-ndjson`.",
+            "name": "format",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of citations",
+            "headers": {
+              "Notra-Next-Cursor": {
+                "description": "Cursor for the next page of a CSV or NDJSON response. Absent on the last page.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoCitationExportResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "description": "Header row, then one row per item. Lists are joined with ` | `."
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoCitationExportRow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "GEO plan or available AI credits required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization, project or resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. This endpoint allows 60 requests per 1 minute per organization.",
             "headers": {
               "RateLimit-Limit": {
                 "description": "Maximum requests allowed in the current window.",

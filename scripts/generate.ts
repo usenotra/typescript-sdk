@@ -83,7 +83,9 @@ export function endpoints(spec: Spec): Endpoint[] {
         throw new Error(`${id} has no 2xx response`);
       }
       const types = Object.keys(success.content ?? {});
-      const response = types.includes("text/event-stream") ? "sse" : types.includes("application/x-ndjson") ? "ndjson" : "json";
+      // An operation that can also answer in JSON, like the GEO exports with
+      // their CSV and NDJSON variants, is called as JSON.
+      const response = types.includes("application/json") ? "json" : types.includes("text/event-stream") ? "sse" : types.includes("application/x-ndjson") ? "ndjson" : "json";
       const bodyContent = operation.requestBody?.content;
       if (bodyContent && !("application/json" in bodyContent)) {
         throw new Error(`${id}: only JSON request bodies are supported`);

@@ -13,6 +13,7 @@ export {
 export { NotraStream } from "./client/stream.js";
 export type { StreamFormat } from "./client/stream.js";
 export type {
+  GeoExportParams,
   HttpMethod,
   NotraAgentEvent,
   NotraChatChunk,
