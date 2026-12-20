@@ -1,7 +1,14 @@
-import { NotraApi, type GetSitePublicationParams, type GetSitePublicationResult } from "../generated/api.js";
+import {
+  NotraApi,
+  type GetSitePublicationParams,
+  type GetSitePublicationResult,
+  type ListGeoChecksParams,
+  type ListGeoCitationsParams,
+} from "../generated/api.js";
+import type { GeoCheckExportRow, GeoCitationExportRow } from "../generated/schema.js";
 import { NotraTimeoutError } from "./errors.js";
 import { Transport, parseBody, sleep } from "./transport.js";
-import type { HttpMethod, NotraOptions, RequestOptions, WaitForSitePublicationOptions } from "./types.js";
+import type { GeoExportParams, HttpMethod, NotraOptions, RequestOptions, WaitForSitePublicationOptions } from "./types.js";
 
 const PUBLICATION_TIMEOUT_MS = 5 * 60_000;
 const PUBLICATION_INTERVAL_MS = 2000;
@@ -32,6 +39,40 @@ export class Notra extends NotraApi {
   ): Promise<T> {
     const response = await this.transport.send({ method, path, query: init.query, body: init.body }, options);
     return (await parseBody(response)) as T;
+  }
+
+  /**
+   * Every stored GEO answer of a project matching the filters, one row per
+   * check, oldest first. Follows `nextCursor` page by page, so stop the loop
+   * to stop reading. Pass `cursor` to resume a page you stopped at.
+   *
+   * ```ts
+   * for await (const check of notra.exportGeoChecks({ projectId, since: "2026-12-01", engine: "chatgpt" })) {
+   *   console.log(check.date, check.prompt, check.mentioned);
+   * }
+   * ```
+   */
+  async *exportGeoChecks(params: GeoExportParams<ListGeoChecksParams>, options?: RequestOptions): AsyncGenerator<GeoCheckExportRow> {
+    let page = await this.geo.listGeoChecks({ ...params, format: "json" }, options);
+    yield* page.checks;
+    while (page.nextCursor) {
+      page = await this.geo.listGeoChecks({ ...params, cursor: page.nextCursor, format: "json" }, options);
+      yield* page.checks;
+    }
+  }
+
+  /**
+   * Every URL the matching stored GEO answers cited, one row per check and
+   * URL, oldest first, with whether the URL is on your domains. Follows
+   * `nextCursor` like `exportGeoChecks()`.
+   */
+  async *exportGeoCitations(params: GeoExportParams<ListGeoCitationsParams>, options?: RequestOptions): AsyncGenerator<GeoCitationExportRow> {
+    let page = await this.geo.listGeoCitations({ ...params, format: "json" }, options);
+    yield* page.citations;
+    while (page.nextCursor) {
+      page = await this.geo.listGeoCitations({ ...params, cursor: page.nextCursor, format: "json" }, options);
+      yield* page.citations;
+    }
   }
 
   /**

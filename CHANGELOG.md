@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Synced with the latest Notra API spec: 274 methods, up from 243.
+- **`notra.exportGeoChecks()` and `notra.exportGeoCitations()`** yield every stored GEO answer, or every URL those answers cited, following `nextCursor` page by page, with the `since`, `until`, `updatedSince`, `engine` and `promptId` filters. `geo.listGeoChecks()` and `geo.listGeoCitations()` read one page.
+- The generator calls an operation that can also answer in JSON, like the GEO exports with their CSV and NDJSON variants, as JSON.
+- Synced with the latest Notra API spec: 277 methods, up from 243.
 - **New groups**: `notra.members` (`listMembers`, `listInvitations`) and `notra.alerts` (`listAlerts`, `listAlertDestinations`, `createAlert`, `updateAlert`, `deleteAlert`).
 - **GEO**: products (`listGeoProducts`, `createGeoProduct`, `updateGeoProduct`, `deleteGeoProduct`), `listGeoLanguages`, prompt translations (`listGeoPromptTranslations`, `selectGeoPromptTranslation`, `updateGeoPromptTranslation`, `resetGeoPromptTranslation`, `translateGeoPrompts`), Search Console and Bing Webmaster actions (`selectGeoSearchConsoleProperty`, `setGeoSearchConsoleData`, `syncGeoSearchConsole`, `disconnectGeoSearchConsole`, `listGeoBingWebmasterSites`, `selectGeoBingWebmasterSite`, `syncGeoBingWebmaster`, `disconnectGeoBingWebmaster`), `setGeoCompetitorIgnored` and `listCitedPlatforms`.
 - **Events**: `listEventTypes`, `subscribeEvents` and `unsubscribeEvents`. **Sites**: `updateSiteSettings`.

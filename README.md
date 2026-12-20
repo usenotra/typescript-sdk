@@ -27,7 +27,7 @@ const created = await notra.content.createPost({
 });
 ```
 
-Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 274 methods are listed in [docs/API.md](docs/API.md).
+Every method is named after its `operationId` in the [API reference](https://www.usenotra.com/docs/api/getting-started) and grouped like it: `notra.content`, `notra.geo`, `notra.chats`, `notra.sites` and so on. A method takes one object: path and query parameters by name, the JSON body as `body`. All 277 methods are listed in [docs/API.md](docs/API.md).
 
 Request and response types are exported for every method and schema:
 
@@ -126,6 +126,18 @@ console.log(publication.pullRequestUrl);
 ```
 
 It polls every 2 seconds (`intervalMs`) and throws `NotraTimeoutError` after `timeoutMs`, 5 minutes by default; the job keeps running on Notra. Calling `publishPostToSite()` again while the job is queued or running returns the same job. Pass `headers` to send the same `X-Notra-Organization-Id` as the publish call.
+
+### Exporting GEO checks and citations
+
+`exportGeoChecks()` yields every stored answer of a project, one row per check, and `exportGeoCitations()` every cited URL, one row per check and URL. Both follow `nextCursor` until the last page, oldest first; leaving the loop stops reading.
+
+```ts
+for await (const citation of notra.exportGeoCitations({ projectId: "proj_123", since: "2026-12-01", engine: "chatgpt,perplexity" })) {
+  if (citation.owned) console.log(citation.date, citation.url);
+}
+```
+
+For an incremental sync, pass the largest `updatedAt` you stored as `updatedSince`. `geo.listGeoChecks()` and `geo.listGeoCitations()` read one page.
 
 ### Endpoints newer than this SDK
 

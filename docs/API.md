@@ -120,6 +120,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.autopilot.startAutopilotWorkflowRun()` | `POST /v1/autopilot/workflows/{workflowId}/run` | Start an Autopilot custom workflow |
 | `notra.autopilot.getAutopilotSettings()` | `GET /v1/autopilot/settings` | Read Autopilot settings and available choices |
 | `notra.autopilot.updateAutopilotSettings()` | `PATCH /v1/autopilot/settings` | Update Autopilot settings |
+| `notra.autopilot.setupAutopilot()` | `POST /v1/autopilot/setup` | Set up Autopilot for a project |
 | `notra.autopilot.listAutopilotFindings()` | `GET /v1/autopilot/findings` | List Autopilot findings |
 | `notra.autopilot.getAutopilotFinding()` | `GET /v1/autopilot/findings/{findingId}` | Get an Autopilot finding |
 | `notra.autopilot.writeAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/write` | Write a suggested idea now |
@@ -307,6 +308,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoVisibilityCompetitorShare()` | `GET /v1/projects/{projectId}/geo/visibility/competitor-share` | Get share of voice across tracked brands |
 | `notra.geo.getGeoVisibilityLanguageShare()` | `GET /v1/projects/{projectId}/geo/visibility/language-share` | Get mention rates per tracked language |
 | `notra.geo.getGeoVisibilityCompetitorDetail()` | `GET /v1/projects/{projectId}/geo/visibility/competitors/{brand}` | Get one competitor's mention history |
+| `notra.geo.listGeoChecks()` | `GET /v1/projects/{projectId}/geo/checks` | Export stored answers, one row per check |
+| `notra.geo.listGeoCitations()` | `GET /v1/projects/{projectId}/geo/citations` | Export cited URLs, one row per check and URL |
 | `notra.geo.listGeoChanges()` | `GET /v1/projects/{projectId}/geo/changes` | Compare the two latest GEO scans |
 | `notra.geo.getGeoPromptHistory()` | `GET /v1/projects/{projectId}/geo/prompts/{promptId}/history` | Get the stored check history for one prompt |
 | `notra.geo.getGeoSentiment()` | `GET /v1/projects/{projectId}/geo/sentiment` | Get aggregate GEO sentiment |
