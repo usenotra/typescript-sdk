@@ -70,12 +70,13 @@ const SITE = {
     name: "Acme",
     description: null,
     language: "en",
-    locales: ["en", "pt-BR"],
+    locales: ["en", "pt-BR", "de-DE-u-nu-latn"],
     canonicalOrigin: "https://www.acme.com",
     deploymentId: "dep_1",
     sections: [
       { area: "blog", locale: "en", default: true },
       { area: "blog", locale: "pt-BR", default: false },
+      { area: "blog", locale: "de-DE-u-nu-latn", default: false },
     ],
   },
 };
@@ -112,6 +113,12 @@ test("entryAt reads a catch-all route's segments, translations included", async 
   ]);
   // Only `pt-br` looked like a language, so only that lookup read the site.
   expect(urls.filter((url) => url.endsWith("/site"))).toHaveLength(1);
+});
+
+test("entryAt resolves language tags with a Unicode extension", async () => {
+  const { notra, urls } = client();
+  await notra.entryAt("blog", "de-de-u-nu-latn/2026/launch");
+  expect(urls.at(-1)).toBe("/_notra/api/v1/blog/entries/2026/launch?locale=de-DE-u-nu-latn");
 });
 
 test("a key from an unset environment variable says what's missing", () => {
