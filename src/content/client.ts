@@ -15,7 +15,7 @@ import type {
 
 const VERSION_PATH = "/_notra/api/v1";
 const ETAG_CACHE_LIMIT = 100;
-const LOCALE_SEGMENT = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const LOCALE_SEGMENT = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i;
 
 function decodeSegment(segment: string): string | null {
   try {
@@ -113,7 +113,7 @@ export class NotraSiteContent {
    */
   async entryAt(area: SiteContentArea, path: string | readonly string[]): Promise<SiteContentEntry | null> {
     const segments = (typeof path === "string" ? path.split("/") : [...path]).map(decodeSegment);
-    if (segments.length === 0 || segments.some((segment) => segment === null)) {
+    if (segments.length === 0 || segments.some((segment) => segment === null || segment.includes("/"))) {
       return null;
     }
     const [first, ...rest] = segments as string[];
