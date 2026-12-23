@@ -70,12 +70,13 @@ const SITE = {
     name: "Acme",
     description: null,
     language: "en",
-    locales: ["en", "pt-BR"],
+    locales: ["en", "pt-BR", "de-x-lab"],
     canonicalOrigin: "https://www.acme.com",
     deploymentId: "dep_1",
     sections: [
       { area: "blog", locale: "en", default: true },
       { area: "blog", locale: "pt-BR", default: false },
+      { area: "blog", locale: "de-x-lab", default: false },
     ],
   },
 };
@@ -112,6 +113,38 @@ test("entryAt reads a catch-all route's segments, translations included", async 
   ]);
   // Only `pt-br` looked like a language, so only that lookup read the site.
   expect(urls.filter((url) => url.endsWith("/site"))).toHaveLength(1);
+});
+
+test("entryAt routes a translation whose locale has a one-character subtag", async () => {
+  const { notra, urls } = client();
+  expect(await notra.entryAt("blog", ["de-x-lab", "launch"])).toMatchObject({
+    slug: "/_notra/api/v1/blog/entries/launch",
+  });
+  expect(await notra.entryAt("blog", "de-x-lab/2026/launch")).toMatchObject({
+    slug: "/_notra/api/v1/blog/entries/2026/launch",
+  });
+  expect(urls.filter((url) => url.includes("/entries/"))).toEqual([
+    "/_notra/api/v1/blog/entries/launch?locale=de-x-lab",
+    "/_notra/api/v1/blog/entries/2026/launch?locale=de-x-lab",
+  ]);
+});
+
+test("entryAt rejects an embedded slash in any decoded path segment", async () => {
+  const { notra, urls } = client();
+  expect(await notra.entryAt("blog", "2026%2Flaunch")).toBeNull();
+  expect(await notra.entryAt("blog", ["2026%2Flaunch"])).toBeNull();
+  expect(await notra.entryAt("blog", ["2026/launch"])).toBeNull();
+  expect(await notra.entryAt("blog", ["2026", "launch%2Fextra"])).toBeNull();
+  expect(await notra.entryAt("blog", ["de-x-lab/2026", "launch"])).toBeNull();
+  expect(urls).toEqual([]);
+});
+
+test("entryAt keeps valid nested segments and malformed paths null", async () => {
+  const { notra, urls } = client();
+  expect(await notra.entryAt("blog", "2026/launch")).toMatchObject({ slug: "/_notra/api/v1/blog/entries/2026/launch" });
+  expect(await notra.entryAt("blog", ["2026", "", "launch"])).toBeNull();
+  expect(await notra.entryAt("blog", ["2026%", "launch"])).toBeNull();
+  expect(urls).toEqual(["/_notra/api/v1/blog/entries/2026/launch"]);
 });
 
 test("a key from an unset environment variable says what's missing", () => {
