@@ -124,6 +124,9 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.autopilot.listAutopilotFindings()` | `GET /v1/autopilot/findings` | List Autopilot findings |
 | `notra.autopilot.getAutopilotFinding()` | `GET /v1/autopilot/findings/{findingId}` | Get an Autopilot finding |
 | `notra.autopilot.writeAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/write` | Write a suggested idea now |
+| `notra.autopilot.claimAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/claim` | Claim a finding for your own agent |
+| `notra.autopilot.releaseAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/release` | Give up a claim on a finding |
+| `notra.autopilot.reportAutopilotFindingShipped()` | `POST /v1/autopilot/findings/{findingId}/shipped` | Report a finding as live |
 | `notra.autopilot.dismissAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/dismiss` | Dismiss a finding |
 | `notra.autopilot.mergeAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/merge` | Merge a finding's pull request |
 | `notra.autopilot.holdAutopilotFinding()` | `POST /v1/autopilot/findings/{findingId}/hold` | Hold an automatic publish |
@@ -209,6 +212,12 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.sites.publishPostToSite()` | `POST /v1/sites/{siteId}/publications` | Publish a post to a Site |
 | `notra.sites.getSitePublication()` | `GET /v1/sites/{siteId}/publications/{postId}` | Get a post's publication |
 | `notra.sites.updateSiteSettings()` | `PATCH /v1/sites/{siteId}/settings` | Change a Site's settings |
+| `notra.sites.getSiteNewsletter()` | `GET /v1/sites/{siteId}/newsletter` | Get a Site's newsletter |
+| `notra.sites.updateSiteNewsletter()` | `PATCH /v1/sites/{siteId}/newsletter` | Choose which posts a Site emails |
+| `notra.sites.listSiteNewsletterEmails()` | `GET /v1/sites/{siteId}/newsletter/emails` | List a Site's newsletter emails |
+| `notra.sites.getSiteNewsletterEmail()` | `GET /v1/sites/{siteId}/newsletter/emails/{emailId}` | Get a newsletter email |
+| `notra.sites.cancelSiteNewsletterEmail()` | `POST /v1/sites/{siteId}/newsletter/emails/{emailId}/cancel` | Cancel a newsletter email |
+| `notra.sites.sendSiteNewsletterEmail()` | `POST /v1/sites/{siteId}/newsletter/emails/{emailId}/send` | Approve a newsletter digest |
 
 ## Members
 
@@ -244,8 +253,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.listProjects()` | `GET /v1/projects` | List GEO projects |
 | `notra.geo.createProject()` | `POST /v1/projects` | Create a GEO project |
 | `notra.geo.getProject()` | `GET /v1/projects/{projectId}` | Get a single GEO project |
-| `notra.geo.updateProject()` | `PATCH /v1/projects/{projectId}` | Rename a GEO project or relink its brand identity |
-| `notra.geo.deleteProject()` | `DELETE /v1/projects/{projectId}` | Delete a GEO project and all of its GEO data |
+| `notra.geo.updateProject()` | `PATCH /v1/projects/{projectId}` | Update a GEO project’s name, type or brand identity |
+| `notra.geo.deleteProject()` | `DELETE /v1/projects/{projectId}` | Delete a project and everything in it |
 | `notra.geo.getGeoSettings()` | `GET /v1/projects/{projectId}/geo/settings` | Get a project's GEO settings |
 | `notra.geo.updateGeoSettings()` | `PATCH /v1/projects/{projectId}/geo/settings` | Replace a project's GEO settings |
 | `notra.geo.listGeoEngines()` | `GET /v1/projects/{projectId}/geo/engines` | List the answer engines a project can track |
@@ -305,6 +314,8 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoVisibilityPromptResults()` | `GET /v1/projects/{projectId}/geo/visibility/prompt-results` | Get the latest answer per prompt and engine |
 | `notra.geo.listGeoPromptResultSummaries()` | `GET /v1/projects/{projectId}/geo/visibility/prompt-results/summaries` | List compact prompt result summaries |
 | `notra.geo.getGeoPromptResultDetail()` | `GET /v1/projects/{projectId}/geo/visibility/prompt-results/{checkId}` | Get one full prompt result |
+| `notra.geo.listGeoFanouts()` | `GET /v1/projects/{projectId}/geo/visibility/fan-outs` | List the searches AI engines ran |
+| `notra.geo.getGeoPromptFanouts()` | `GET /v1/projects/{projectId}/geo/visibility/fan-outs/{promptId}` | Get the searches engines ran for one prompt |
 | `notra.geo.getGeoVisibilityCompetitorShare()` | `GET /v1/projects/{projectId}/geo/visibility/competitor-share` | Get share of voice across tracked brands |
 | `notra.geo.getGeoVisibilityLanguageShare()` | `GET /v1/projects/{projectId}/geo/visibility/language-share` | Get mention rates per tracked language |
 | `notra.geo.getGeoVisibilityCompetitorDetail()` | `GET /v1/projects/{projectId}/geo/visibility/competitors/{brand}` | Get one competitor's mention history |
@@ -340,6 +351,10 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoAgentReadiness()` | `GET /v1/projects/{projectId}/geo/agent-readiness` | Get the latest agent readiness report |
 | `notra.geo.startGeoAgentReadinessScan()` | `POST /v1/projects/{projectId}/geo/agent-readiness/scan` | Start an agent readiness scan |
 | `notra.geo.listGeoWhatsNext()` | `GET /v1/projects/{projectId}/geo/whats-next` | List what to do next |
+| `notra.geo.getGeoWhatsNextItem()` | `GET /v1/projects/{projectId}/geo/whats-next/item` | Read one What's next item and its recheck |
+| `notra.geo.markGeoWhatsNextDone()` | `POST /v1/projects/{projectId}/geo/whats-next/done` | Mark a What's next item done |
+| `notra.geo.dismissGeoWhatsNextItem()` | `POST /v1/projects/{projectId}/geo/whats-next/dismiss` | Dismiss a What's next item |
+| `notra.geo.reopenGeoWhatsNextItem()` | `POST /v1/projects/{projectId}/geo/whats-next/reopen` | Put a What's next item back |
 | `notra.geo.getGeoTrafficOverview()` | `GET /v1/projects/{projectId}/geo/traffic/overview` | Get AI traffic totals and sources |
 | `notra.geo.getGeoTrafficLog()` | `GET /v1/projects/{projectId}/geo/traffic/log` | Get recent AI traffic events |
 | `notra.geo.listGeoTrafficJourneys()` | `GET /v1/projects/{projectId}/geo/traffic/journeys` | List AI traffic journeys |
