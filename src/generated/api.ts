@@ -141,6 +141,41 @@ export type GetPostAgentReachParams = Prettify<operations["getPostAgentReach"]["
 /** What `content.getPostAgentReach()` resolves to. */
 export type GetPostAgentReachResult = operations["getPostAgentReach"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `content.listPostVersions()`. */
+export type ListPostVersionsParams = Prettify<operations["listPostVersions"]["parameters"]["path"] & NonNullable<operations["listPostVersions"]["parameters"]["query"]>>;
+/** What `content.listPostVersions()` resolves to. */
+export type ListPostVersionsResult = operations["listPostVersions"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.getPostVersion()`. */
+export type GetPostVersionParams = Prettify<operations["getPostVersion"]["parameters"]["path"]>;
+/** What `content.getPostVersion()` resolves to. */
+export type GetPostVersionResult = operations["getPostVersion"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.restorePostVersion()`. */
+export type RestorePostVersionParams = Prettify<operations["restorePostVersion"]["parameters"]["path"] & { body: operations["restorePostVersion"]["requestBody"]["content"]["application/json"] }>;
+/** What `content.restorePostVersion()` resolves to. */
+export type RestorePostVersionResult = operations["restorePostVersion"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.listPostCollections()`. */
+export type ListPostCollectionsParams = Prettify<NonNullable<operations["listPostCollections"]["parameters"]["query"]>>;
+/** What `content.listPostCollections()` resolves to. */
+export type ListPostCollectionsResult = operations["listPostCollections"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.getPostCollection()`. */
+export type GetPostCollectionParams = Prettify<operations["getPostCollection"]["parameters"]["path"]>;
+/** What `content.getPostCollection()` resolves to. */
+export type GetPostCollectionResult = operations["getPostCollection"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.renamePostCollection()`. */
+export type RenamePostCollectionParams = Prettify<operations["renamePostCollection"]["parameters"]["path"] & { body: operations["renamePostCollection"]["requestBody"]["content"]["application/json"] }>;
+/** What `content.renamePostCollection()` resolves to. */
+export type RenamePostCollectionResult = operations["renamePostCollection"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `content.deletePostCollections()`. */
+export type DeletePostCollectionsParams = Prettify<{ body: operations["deletePostCollections"]["requestBody"]["content"]["application/json"] }>;
+/** What `content.deletePostCollections()` resolves to. */
+export type DeletePostCollectionsResult = operations["deletePostCollections"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `content.listCommentedPosts()`. */
 export type ListCommentedPostsParams = Prettify<NonNullable<operations["listCommentedPosts"]["parameters"]["query"]>>;
 /** What `content.listCommentedPosts()` resolves to. */
@@ -311,6 +346,21 @@ export type GetAutopilotFindingResult = operations["getAutopilotFinding"]["respo
 export type WriteAutopilotFindingParams = Prettify<operations["writeAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["writeAutopilotFinding"]["parameters"]["query"]> & { body?: NonNullable<operations["writeAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
 /** What `autopilot.writeAutopilotFinding()` resolves to. */
 export type WriteAutopilotFindingResult = operations["writeAutopilotFinding"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.claimAutopilotFinding()`. */
+export type ClaimAutopilotFindingParams = Prettify<operations["claimAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["claimAutopilotFinding"]["parameters"]["query"]> & { body: operations["claimAutopilotFinding"]["requestBody"]["content"]["application/json"] }>;
+/** What `autopilot.claimAutopilotFinding()` resolves to. */
+export type ClaimAutopilotFindingResult = operations["claimAutopilotFinding"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.releaseAutopilotFinding()`. */
+export type ReleaseAutopilotFindingParams = Prettify<operations["releaseAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["releaseAutopilotFinding"]["parameters"]["query"]>>;
+/** What `autopilot.releaseAutopilotFinding()` resolves to. */
+export type ReleaseAutopilotFindingResult = operations["releaseAutopilotFinding"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `autopilot.reportAutopilotFindingShipped()`. */
+export type ReportAutopilotFindingShippedParams = Prettify<operations["reportAutopilotFindingShipped"]["parameters"]["path"] & NonNullable<operations["reportAutopilotFindingShipped"]["parameters"]["query"]> & { body?: NonNullable<operations["reportAutopilotFindingShipped"]["requestBody"]>["content"]["application/json"] }>;
+/** What `autopilot.reportAutopilotFindingShipped()` resolves to. */
+export type ReportAutopilotFindingShippedResult = operations["reportAutopilotFindingShipped"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `autopilot.dismissAutopilotFinding()`. */
 export type DismissAutopilotFindingParams = Prettify<operations["dismissAutopilotFinding"]["parameters"]["path"] & NonNullable<operations["dismissAutopilotFinding"]["parameters"]["query"]> & { body?: NonNullable<operations["dismissAutopilotFinding"]["requestBody"]>["content"]["application/json"] }>;
@@ -602,16 +652,89 @@ export type UpdateSiteSettingsParams = Prettify<operations["updateSiteSettings"]
 /** What `sites.updateSiteSettings()` resolves to. */
 export type UpdateSiteSettingsResult = operations["updateSiteSettings"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `sites.getSiteNewsletter()`. */
+export type GetSiteNewsletterParams = Prettify<operations["getSiteNewsletter"]["parameters"]["path"]>;
+/** What `sites.getSiteNewsletter()` resolves to. */
+export type GetSiteNewsletterResult = operations["getSiteNewsletter"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `sites.updateSiteNewsletter()`. */
+export type UpdateSiteNewsletterParams = Prettify<operations["updateSiteNewsletter"]["parameters"]["path"] & { body: operations["updateSiteNewsletter"]["requestBody"]["content"]["application/json"] }>;
+/** What `sites.updateSiteNewsletter()` resolves to. */
+export type UpdateSiteNewsletterResult = operations["updateSiteNewsletter"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `sites.listSiteNewsletterEmails()`. */
+export type ListSiteNewsletterEmailsParams = Prettify<operations["listSiteNewsletterEmails"]["parameters"]["path"]>;
+/** What `sites.listSiteNewsletterEmails()` resolves to. */
+export type ListSiteNewsletterEmailsResult = operations["listSiteNewsletterEmails"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `sites.getSiteNewsletterEmail()`. */
+export type GetSiteNewsletterEmailParams = Prettify<operations["getSiteNewsletterEmail"]["parameters"]["path"]>;
+/** What `sites.getSiteNewsletterEmail()` resolves to. */
+export type GetSiteNewsletterEmailResult = operations["getSiteNewsletterEmail"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `sites.cancelSiteNewsletterEmail()`. */
+export type CancelSiteNewsletterEmailParams = Prettify<operations["cancelSiteNewsletterEmail"]["parameters"]["path"]>;
+/** What `sites.cancelSiteNewsletterEmail()` resolves to. */
+export type CancelSiteNewsletterEmailResult = operations["cancelSiteNewsletterEmail"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `sites.sendSiteNewsletterEmail()`. */
+export type SendSiteNewsletterEmailParams = Prettify<operations["sendSiteNewsletterEmail"]["parameters"]["path"] & { body: operations["sendSiteNewsletterEmail"]["requestBody"]["content"]["application/json"] }>;
+/** What `sites.sendSiteNewsletterEmail()` resolves to. */
+export type SendSiteNewsletterEmailResult = operations["sendSiteNewsletterEmail"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `discovery.getWorkspaces()`. */
 export type GetWorkspacesParams = Prettify<NonNullable<operations["getWorkspaces"]["parameters"]["query"]>>;
 /** What `discovery.getWorkspaces()` resolves to. */
 export type GetWorkspacesResult = operations["getWorkspaces"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `discovery.updateWorkspace()`. */
+export type UpdateWorkspaceParams = Prettify<{ body: operations["updateWorkspace"]["requestBody"]["content"]["application/json"] }>;
+/** What `discovery.updateWorkspace()` resolves to. */
+export type UpdateWorkspaceResult = operations["updateWorkspace"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `discovery.uploadWorkspaceLogo()`. */
+export type UploadWorkspaceLogoParams = Prettify<{ body: operations["uploadWorkspaceLogo"]["requestBody"]["content"]["application/json"] }>;
+/** What `discovery.uploadWorkspaceLogo()` resolves to. */
+export type UploadWorkspaceLogoResult = operations["uploadWorkspaceLogo"]["responses"][200]["content"]["application/json"];
 
 /** What `members.listMembers()` resolves to. */
 export type ListMembersResult = operations["listMembers"]["responses"][200]["content"]["application/json"];
 
 /** What `members.listInvitations()` resolves to. */
 export type ListInvitationsResult = operations["listInvitations"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `members.createInvitation()`. */
+export type CreateInvitationParams = Prettify<{ body: operations["createInvitation"]["requestBody"]["content"]["application/json"] }>;
+/** What `members.createInvitation()` resolves to. */
+export type CreateInvitationResult = operations["createInvitation"]["responses"][201]["content"]["application/json"];
+
+/** Parameters of `members.resendInvitation()`. */
+export type ResendInvitationParams = Prettify<operations["resendInvitation"]["parameters"]["path"]>;
+/** What `members.resendInvitation()` resolves to. */
+export type ResendInvitationResult = operations["resendInvitation"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `members.deleteInvitation()`. */
+export type DeleteInvitationParams = Prettify<operations["deleteInvitation"]["parameters"]["path"]>;
+/** What `members.deleteInvitation()` resolves to. */
+export type DeleteInvitationResult = operations["deleteInvitation"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `members.updateMember()`. */
+export type UpdateMemberParams = Prettify<operations["updateMember"]["parameters"]["path"] & { body: operations["updateMember"]["requestBody"]["content"]["application/json"] }>;
+/** What `members.updateMember()` resolves to. */
+export type UpdateMemberResult = operations["updateMember"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `members.deleteMember()`. */
+export type DeleteMemberParams = Prettify<operations["deleteMember"]["parameters"]["path"]>;
+/** What `members.deleteMember()` resolves to. */
+export type DeleteMemberResult = operations["deleteMember"]["responses"][200]["content"]["application/json"];
+
+/** What `discovery.listApiKeys()` resolves to. */
+export type ListApiKeysResult = operations["listApiKeys"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `discovery.renameApiKey()`. */
+export type RenameApiKeyParams = Prettify<operations["renameApiKey"]["parameters"]["path"] & { body: operations["renameApiKey"]["requestBody"]["content"]["application/json"] }>;
+/** What `discovery.renameApiKey()` resolves to. */
+export type RenameApiKeyResult = operations["renameApiKey"]["responses"][200]["content"]["application/json"];
 
 /** What `alerts.listAlerts()` resolves to. */
 export type ListAlertsResult = operations["listAlerts"]["responses"][200]["content"]["application/json"];
@@ -988,6 +1111,16 @@ export type GetGeoPromptResultDetailParams = Prettify<operations["getGeoPromptRe
 /** What `geo.getGeoPromptResultDetail()` resolves to. */
 export type GetGeoPromptResultDetailResult = operations["getGeoPromptResultDetail"]["responses"][200]["content"]["application/json"];
 
+/** Parameters of `geo.listGeoFanouts()`. */
+export type ListGeoFanoutsParams = Prettify<operations["listGeoFanouts"]["parameters"]["path"] & NonNullable<operations["listGeoFanouts"]["parameters"]["query"]>>;
+/** What `geo.listGeoFanouts()` resolves to. */
+export type ListGeoFanoutsResult = operations["listGeoFanouts"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.getGeoPromptFanouts()`. */
+export type GetGeoPromptFanoutsParams = Prettify<operations["getGeoPromptFanouts"]["parameters"]["path"] & NonNullable<operations["getGeoPromptFanouts"]["parameters"]["query"]>>;
+/** What `geo.getGeoPromptFanouts()` resolves to. */
+export type GetGeoPromptFanoutsResult = operations["getGeoPromptFanouts"]["responses"][200]["content"]["application/json"];
+
 /** Parameters of `geo.getGeoVisibilityCompetitorShare()`. */
 export type GetGeoVisibilityCompetitorShareParams = Prettify<operations["getGeoVisibilityCompetitorShare"]["parameters"]["path"] & NonNullable<operations["getGeoVisibilityCompetitorShare"]["parameters"]["query"]>>;
 /** What `geo.getGeoVisibilityCompetitorShare()` resolves to. */
@@ -1162,6 +1295,26 @@ export type StartGeoAgentReadinessScanResult = operations["startGeoAgentReadines
 export type ListGeoWhatsNextParams = Prettify<operations["listGeoWhatsNext"]["parameters"]["path"]>;
 /** What `geo.listGeoWhatsNext()` resolves to. */
 export type ListGeoWhatsNextResult = operations["listGeoWhatsNext"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.getGeoWhatsNextItem()`. */
+export type GetGeoWhatsNextItemParams = Prettify<operations["getGeoWhatsNextItem"]["parameters"]["path"] & operations["getGeoWhatsNextItem"]["parameters"]["query"]>;
+/** What `geo.getGeoWhatsNextItem()` resolves to. */
+export type GetGeoWhatsNextItemResult = operations["getGeoWhatsNextItem"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.markGeoWhatsNextDone()`. */
+export type MarkGeoWhatsNextDoneParams = Prettify<operations["markGeoWhatsNextDone"]["parameters"]["path"] & { body: operations["markGeoWhatsNextDone"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.markGeoWhatsNextDone()` resolves to. */
+export type MarkGeoWhatsNextDoneResult = operations["markGeoWhatsNextDone"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.dismissGeoWhatsNextItem()`. */
+export type DismissGeoWhatsNextItemParams = Prettify<operations["dismissGeoWhatsNextItem"]["parameters"]["path"] & { body: operations["dismissGeoWhatsNextItem"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.dismissGeoWhatsNextItem()` resolves to. */
+export type DismissGeoWhatsNextItemResult = operations["dismissGeoWhatsNextItem"]["responses"][200]["content"]["application/json"];
+
+/** Parameters of `geo.reopenGeoWhatsNextItem()`. */
+export type ReopenGeoWhatsNextItemParams = Prettify<operations["reopenGeoWhatsNextItem"]["parameters"]["path"] & { body: operations["reopenGeoWhatsNextItem"]["requestBody"]["content"]["application/json"] }>;
+/** What `geo.reopenGeoWhatsNextItem()` resolves to. */
+export type ReopenGeoWhatsNextItemResult = operations["reopenGeoWhatsNextItem"]["responses"][200]["content"]["application/json"];
 
 /** Parameters of `geo.getGeoTrafficOverview()`. */
 export type GetGeoTrafficOverviewParams = Prettify<operations["getGeoTrafficOverview"]["parameters"]["path"] & NonNullable<operations["getGeoTrafficOverview"]["parameters"]["query"]>>;
@@ -1360,7 +1513,7 @@ const OPERATIONS = {
   getGeoHandoff: {"method":"GET","path":"/v1/geo/handoffs/{handoffId}","pathParams":["handoffId"],"queryParams":[],"body":false,"response":"json"},
   replaceGeoHandoffClaim: {"method":"POST","path":"/v1/geo/handoffs/{handoffId}/claim","pathParams":["handoffId"],"queryParams":[],"body":true,"response":"json"},
   uploadPostImage: {"method":"POST","path":"/v1/posts/images","pathParams":[],"queryParams":[],"body":true,"response":"json"},
-  listPosts: {"method":"GET","path":"/v1/posts","pathParams":[],"queryParams":["sort","limit","page","status","contentType","brandIdentityId"],"body":false,"response":"json"},
+  listPosts: {"method":"GET","path":"/v1/posts","pathParams":[],"queryParams":["sort","limit","page","status","contentType","brandIdentityId","projectId"],"body":false,"response":"json"},
   createPost: {"method":"POST","path":"/v1/posts","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listPostAuthors: {"method":"GET","path":"/v1/posts/authors","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   getPost: {"method":"GET","path":"/v1/posts/{postId}","pathParams":["postId"],"queryParams":[],"body":false,"response":"json"},
@@ -1383,6 +1536,13 @@ const OPERATIONS = {
   schedulePost: {"method":"POST","path":"/v1/posts/{postId}/schedule","pathParams":["postId"],"queryParams":[],"body":true,"response":"json"},
   cancelPostSchedule: {"method":"DELETE","path":"/v1/posts/{postId}/schedule","pathParams":["postId"],"queryParams":["withdraw"],"body":false,"response":"json"},
   getPostAgentReach: {"method":"GET","path":"/v1/posts/{postId}/agent-reach","pathParams":["postId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
+  listPostVersions: {"method":"GET","path":"/v1/posts/{postId}/versions","pathParams":["postId"],"queryParams":["cursor","limit"],"body":false,"response":"json"},
+  getPostVersion: {"method":"GET","path":"/v1/posts/{postId}/versions/{versionId}","pathParams":["postId","versionId"],"queryParams":[],"body":false,"response":"json"},
+  restorePostVersion: {"method":"POST","path":"/v1/posts/{postId}/versions/{versionId}/restore","pathParams":["postId","versionId"],"queryParams":[],"body":true,"response":"json"},
+  listPostCollections: {"method":"GET","path":"/v1/post-collections","pathParams":[],"queryParams":["projectId","status","page","limit"],"body":false,"response":"json"},
+  getPostCollection: {"method":"GET","path":"/v1/post-collections/{collectionId}","pathParams":["collectionId"],"queryParams":[],"body":false,"response":"json"},
+  renamePostCollection: {"method":"PATCH","path":"/v1/post-collections/{collectionId}","pathParams":["collectionId"],"queryParams":[],"body":true,"response":"json"},
+  deletePostCollections: {"method":"POST","path":"/v1/post-collections/delete","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listCommentedPosts: {"method":"GET","path":"/v1/post-comments","pathParams":[],"queryParams":["link","limit","page"],"body":false,"response":"json"},
   listPostComments: {"method":"GET","path":"/v1/posts/{postId}/comments","pathParams":["postId"],"queryParams":["status"],"body":false,"response":"json"},
   resolvePostComments: {"method":"POST","path":"/v1/posts/{postId}/comments/resolve","pathParams":["postId"],"queryParams":[],"body":true,"response":"json"},
@@ -1415,9 +1575,12 @@ const OPERATIONS = {
   getAutopilotSettings: {"method":"GET","path":"/v1/autopilot/settings","pathParams":[],"queryParams":["projectId","options","integrationId","channelId"],"body":false,"response":"json"},
   updateAutopilotSettings: {"method":"PATCH","path":"/v1/autopilot/settings","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
   setupAutopilot: {"method":"POST","path":"/v1/autopilot/setup","pathParams":[],"queryParams":["projectId"],"body":true,"response":"json"},
-  listAutopilotFindings: {"method":"GET","path":"/v1/autopilot/findings","pathParams":[],"queryParams":["status","kind","limit","projectId"],"body":false,"response":"json"},
+  listAutopilotFindings: {"method":"GET","path":"/v1/autopilot/findings","pathParams":[],"queryParams":["status","kind","ready","limit","projectId"],"body":false,"response":"json"},
   getAutopilotFinding: {"method":"GET","path":"/v1/autopilot/findings/{findingId}","pathParams":["findingId"],"queryParams":["projectId"],"body":false,"response":"json"},
   writeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/write","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  claimAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/claim","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
+  releaseAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/release","pathParams":["findingId"],"queryParams":["projectId"],"body":false,"response":"json"},
+  reportAutopilotFindingShipped: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/shipped","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
   dismissAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/dismiss","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
   mergeAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/merge","pathParams":["findingId"],"queryParams":["projectId"],"body":true,"response":"json"},
   holdAutopilotFinding: {"method":"POST","path":"/v1/autopilot/findings/{findingId}/hold","pathParams":["findingId"],"queryParams":["projectId"],"body":false,"response":"json"},
@@ -1478,9 +1641,24 @@ const OPERATIONS = {
   publishPostToSite: {"method":"POST","path":"/v1/sites/{siteId}/publications","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
   getSitePublication: {"method":"GET","path":"/v1/sites/{siteId}/publications/{postId}","pathParams":["siteId","postId"],"queryParams":[],"body":false,"response":"json"},
   updateSiteSettings: {"method":"PATCH","path":"/v1/sites/{siteId}/settings","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
+  getSiteNewsletter: {"method":"GET","path":"/v1/sites/{siteId}/newsletter","pathParams":["siteId"],"queryParams":[],"body":false,"response":"json"},
+  updateSiteNewsletter: {"method":"PATCH","path":"/v1/sites/{siteId}/newsletter","pathParams":["siteId"],"queryParams":[],"body":true,"response":"json"},
+  listSiteNewsletterEmails: {"method":"GET","path":"/v1/sites/{siteId}/newsletter/emails","pathParams":["siteId"],"queryParams":[],"body":false,"response":"json"},
+  getSiteNewsletterEmail: {"method":"GET","path":"/v1/sites/{siteId}/newsletter/emails/{emailId}","pathParams":["siteId","emailId"],"queryParams":[],"body":false,"response":"json"},
+  cancelSiteNewsletterEmail: {"method":"POST","path":"/v1/sites/{siteId}/newsletter/emails/{emailId}/cancel","pathParams":["siteId","emailId"],"queryParams":[],"body":false,"response":"json"},
+  sendSiteNewsletterEmail: {"method":"POST","path":"/v1/sites/{siteId}/newsletter/emails/{emailId}/send","pathParams":["siteId","emailId"],"queryParams":[],"body":true,"response":"json"},
   getWorkspaces: {"method":"GET","path":"/v1/me/workspaces","pathParams":[],"queryParams":["includePending"],"body":false,"response":"json"},
+  updateWorkspace: {"method":"PATCH","path":"/v1/settings/workspace","pathParams":[],"queryParams":[],"body":true,"response":"json"},
+  uploadWorkspaceLogo: {"method":"POST","path":"/v1/settings/workspace/logo","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listMembers: {"method":"GET","path":"/v1/members","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   listInvitations: {"method":"GET","path":"/v1/invitations","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  createInvitation: {"method":"POST","path":"/v1/invitations","pathParams":[],"queryParams":[],"body":true,"response":"json"},
+  resendInvitation: {"method":"POST","path":"/v1/invitations/{invitationId}/resend","pathParams":["invitationId"],"queryParams":[],"body":false,"response":"json"},
+  deleteInvitation: {"method":"DELETE","path":"/v1/invitations/{invitationId}","pathParams":["invitationId"],"queryParams":[],"body":false,"response":"json"},
+  updateMember: {"method":"PATCH","path":"/v1/members/{memberId}","pathParams":["memberId"],"queryParams":[],"body":true,"response":"json"},
+  deleteMember: {"method":"DELETE","path":"/v1/members/{memberId}","pathParams":["memberId"],"queryParams":[],"body":false,"response":"json"},
+  listApiKeys: {"method":"GET","path":"/v1/api-keys","pathParams":[],"queryParams":[],"body":false,"response":"json"},
+  renameApiKey: {"method":"PATCH","path":"/v1/api-keys/{keyId}","pathParams":["keyId"],"queryParams":[],"body":true,"response":"json"},
   listAlerts: {"method":"GET","path":"/v1/alerts","pathParams":[],"queryParams":[],"body":false,"response":"json"},
   createAlert: {"method":"POST","path":"/v1/alerts","pathParams":[],"queryParams":[],"body":true,"response":"json"},
   listAlertDestinations: {"method":"GET","path":"/v1/alerts/destinations","pathParams":[],"queryParams":[],"body":false,"response":"json"},
@@ -1558,6 +1736,8 @@ const OPERATIONS = {
   getGeoVisibilityPromptResults: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/prompt-results","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   listGeoPromptResultSummaries: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/prompt-results/summaries","pathParams":["projectId"],"queryParams":["days","from","to","scanId","cursor","limit","engine","mentioned","query"],"body":false,"response":"json"},
   getGeoPromptResultDetail: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/prompt-results/{checkId}","pathParams":["projectId","checkId"],"queryParams":[],"body":false,"response":"json"},
+  listGeoFanouts: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/fan-outs","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
+  getGeoPromptFanouts: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/fan-outs/{promptId}","pathParams":["projectId","promptId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoVisibilityCompetitorShare: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/competitor-share","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoVisibilityLanguageShare: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/language-share","pathParams":["projectId"],"queryParams":["days","from","to"],"body":false,"response":"json"},
   getGeoVisibilityCompetitorDetail: {"method":"GET","path":"/v1/projects/{projectId}/geo/visibility/competitors/{brand}","pathParams":["projectId","brand"],"queryParams":["days","from","to"],"body":false,"response":"json"},
@@ -1593,6 +1773,10 @@ const OPERATIONS = {
   getGeoAgentReadiness: {"method":"GET","path":"/v1/projects/{projectId}/geo/agent-readiness","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   startGeoAgentReadinessScan: {"method":"POST","path":"/v1/projects/{projectId}/geo/agent-readiness/scan","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
   listGeoWhatsNext: {"method":"GET","path":"/v1/projects/{projectId}/geo/whats-next","pathParams":["projectId"],"queryParams":[],"body":false,"response":"json"},
+  getGeoWhatsNextItem: {"method":"GET","path":"/v1/projects/{projectId}/geo/whats-next/item","pathParams":["projectId"],"queryParams":["key"],"body":false,"response":"json"},
+  markGeoWhatsNextDone: {"method":"POST","path":"/v1/projects/{projectId}/geo/whats-next/done","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  dismissGeoWhatsNextItem: {"method":"POST","path":"/v1/projects/{projectId}/geo/whats-next/dismiss","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
+  reopenGeoWhatsNextItem: {"method":"POST","path":"/v1/projects/{projectId}/geo/whats-next/reopen","pathParams":["projectId"],"queryParams":[],"body":true,"response":"json"},
   getGeoTrafficOverview: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/overview","pathParams":["projectId"],"queryParams":["days","from","to","host","path","sites"],"body":false,"response":"json"},
   getGeoTrafficLog: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/log","pathParams":["projectId"],"queryParams":["limit","visitorTypes","categories","host"],"body":false,"response":"json"},
   listGeoTrafficJourneys: {"method":"GET","path":"/v1/projects/{projectId}/geo/traffic/journeys","pathParams":["projectId"],"queryParams":["days","from","to","limit"],"body":false,"response":"json"},
@@ -1672,6 +1856,50 @@ export class DiscoveryResource {
    */
   getWorkspaces(params?: GetWorkspacesParams, options?: RequestOptions): Promise<GetWorkspacesResult> {
     return this.#transport.call(OPERATIONS.getWorkspaces, params, options) as Promise<GetWorkspacesResult>;
+  }
+
+  /**
+   * Update the workspace's name or logo
+   *
+   * Changes the workspace the request runs in; account API keys choose it with X-Notra-Organization-Id. Changing the slug stays in the dashboard, because it changes every workspace URL. Requires workspace.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `PATCH /v1/settings/workspace`
+   */
+  updateWorkspace(params: UpdateWorkspaceParams, options?: RequestOptions): Promise<UpdateWorkspaceResult> {
+    return this.#transport.call(OPERATIONS.updateWorkspace, params, options) as Promise<UpdateWorkspaceResult>;
+  }
+
+  /**
+   * Upload a workspace logo
+   *
+   * Stores an image and sets it as the workspace's logo. Send JSON with exactly one of url (a public https image Notra downloads) or base64, or multipart/form-data with a file field. JPEG, PNG, GIF, WebP, AVIF and HEIC images up to 20 MB are accepted; SVG is not. The image is public. Requires workspace.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `POST /v1/settings/workspace/logo`
+   */
+  uploadWorkspaceLogo(params: UploadWorkspaceLogoParams, options?: RequestOptions): Promise<UploadWorkspaceLogoResult> {
+    return this.#transport.call(OPERATIONS.uploadWorkspaceLogo, params, options) as Promise<UploadWorkspaceLogoResult>;
+  }
+
+  /**
+   * List the workspace's API keys
+   *
+   * Lists the workspace's API keys with their name, access, creator and expiry, newest first, and never the keys themselves. Create keys and change their scopes in the dashboard. Requires api-keys.read and OAuth or an account API key; organization API keys get a 403.
+   *
+   * `GET /v1/api-keys`
+   */
+  listApiKeys(options?: RequestOptions): Promise<ListApiKeysResult> {
+    return this.#transport.call(OPERATIONS.listApiKeys, undefined, options) as Promise<ListApiKeysResult>;
+  }
+
+  /**
+   * Rename an API key
+   *
+   * Changes an API key's name and nothing else: its scopes and expiry can only be changed in the dashboard. Requires api-keys.write and OAuth or an account API key; organization API keys get a 403.
+   *
+   * `PATCH /v1/api-keys/{keyId}`
+   */
+  renameApiKey(params: RenameApiKeyParams, options?: RequestOptions): Promise<RenameApiKeyResult> {
+    return this.#transport.call(OPERATIONS.renameApiKey, params, options) as Promise<RenameApiKeyResult>;
   }
 
   /**
@@ -1772,7 +2000,7 @@ export class ContentResource {
   /**
    * List posts
    *
-   * Returns posts for the organization the API key belongs to, newest first by default. Only published posts are included unless you pass status=draft,published. Blog posts and changelogs include a metadata object with cover image, tags, excerpt, authors, featured, noindex, hidden and displayDate; it is null for other content types.
+   * Returns posts for the organization the API key belongs to, newest first by default. Only published posts are included unless you pass status=draft,published. Blog posts and changelogs include a metadata object with cover image, tags, excerpt, authors, featured, noindex, hidden, newsletter and displayDate; it is null for other content types.
    *
    * `GET /v1/posts`
    */
@@ -1805,7 +2033,7 @@ export class ContentResource {
   /**
    * Get a single post
    *
-   * Returns the post and the latest sync of its edits to GitHub (githubSync: status, error, pull request). When no post with this ID exists in your organization, the response is still 200 with post set to null. Blog posts and changelogs include a metadata object with cover image, tags, excerpt, authors, featured, noindex, hidden and displayDate; it is null for other content types.
+   * Returns the post and the latest sync of its edits to GitHub (githubSync: status, error, pull request). When no post with this ID exists in your organization, the response is still 200 with post set to null. Blog posts and changelogs include a metadata object with cover image, tags, excerpt, authors, featured, noindex, hidden, newsletter and displayDate; it is null for other content types.
    *
    * `GET /v1/posts/{postId}`
    */
@@ -1816,7 +2044,7 @@ export class ContentResource {
   /**
    * Update a single post
    *
-   * Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent). Setting status to draft on a published post that is on a Notra Site or linked to GitHub takes its page off first, like deleting it with removal: its entry, translations and images are removed directly when the branch allows it, otherwise through a removal pull request (the page stays until that is merged), and the post is unlinked so later updates never publish it again. This needs the sites.write scope, and siteRemoval in the response links the removal pull request. When that fails, nothing is saved and the post stays published.
+   * Updates any combination of title, slug, markdown, status, and metadata. Sending markdown re-renders the stored HTML, and when title is omitted it is taken from the first heading in the markdown, keeping the existing title when the markdown has no heading. Slugs and metadata are only accepted for blog posts and changelogs. Inside metadata, send only the fields you want to change; tags and authorIds replace the stored list, and authorIds must come from GET /v1/posts/authors. A blog post that publishes to a Notra Sites site can also credit that site's authors as site:<id>, the ref from GET /v1/sites/{siteId}/authors. Title, slug, markdown, or metadata updates also sync a post linked to GitHub: an open pull request gets a new commit, and a repository set to publish directly gets a direct commit when its live branch allows one (unprotected, file unchanged on GitHub). Otherwise, including closed or merged pull requests, GitHub is left as is and no new pull request is opened. The sync runs in the background after the post is saved: the response returns githubSync with its job and status (queued or running), and GET /v1/posts/{postId} shows how it ended, with the error when it failed. Updates sent while a sync runs are synced right after it, and a sync over the GitHub publish rate limit waits for the limit to reset. An update saved while POST /v1/sites/{siteId}/publications is still opening the post's first pull request makes that publication run again, so the pull request gets it. Sending markdown for a GEO brief's draft post releases your claim on that brief (see claimGeoContent). Posts attached to a blog managed in Notra can only be edited in the Notra editor. Setting status to draft on a published post that is on a GitHub-backed Site or linked to GitHub takes its page off first, like deleting it with removal: its entry, translations and images are removed directly when the branch allows it, otherwise through a removal pull request (the page stays until that is merged), and the post is unlinked so later updates never publish it again. This needs the sites.write scope, and siteRemoval in the response links the removal pull request. When that fails, nothing is saved and the post stays published.
    *
    * `PATCH /v1/posts/{postId}`
    */
@@ -1826,6 +2054,8 @@ export class ContentResource {
 
   /**
    * Delete a single post
+   *
+   * To delete a post attached to a managed blog, move it to draft in the Notra editor first and wait for the build to finish.
    *
    * `DELETE /v1/posts/{postId}`
    */
@@ -1908,6 +2138,83 @@ export class ContentResource {
    */
   getPostAgentReach(params: GetPostAgentReachParams, options?: RequestOptions): Promise<GetPostAgentReachResult> {
     return this.#transport.call(OPERATIONS.getPostAgentReach, params, options) as Promise<GetPostAgentReachResult>;
+  }
+
+  /**
+   * List a post's versions
+   *
+   * Lists the saved versions of a blog post or changelog, newest first. Pass nextCursor as cursor for older ones. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `GET /v1/posts/{postId}/versions`
+   */
+  listPostVersions(params: ListPostVersionsParams, options?: RequestOptions): Promise<ListPostVersionsResult> {
+    return this.#transport.call(OPERATIONS.listPostVersions, params, options) as Promise<ListPostVersionsResult>;
+  }
+
+  /**
+   * Get a post version
+   *
+   * Returns one saved version of a blog post or changelog with its Markdown. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `GET /v1/posts/{postId}/versions/{versionId}`
+   */
+  getPostVersion(params: GetPostVersionParams, options?: RequestOptions): Promise<GetPostVersionResult> {
+    return this.#transport.call(OPERATIONS.getPostVersion, params, options) as Promise<GetPostVersionResult>;
+  }
+
+  /**
+   * Restore a post version
+   *
+   * Puts a saved version back into the post in Notra. It saves a new version, so you can go back again, and keeps the post's visibility. It doesn't publish anything. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `POST /v1/posts/{postId}/versions/{versionId}/restore`
+   */
+  restorePostVersion(params: RestorePostVersionParams, options?: RequestOptions): Promise<RestorePostVersionResult> {
+    return this.#transport.call(OPERATIONS.restorePostVersion, params, options) as Promise<RestorePostVersionResult>;
+  }
+
+  /**
+   * List post collections
+   *
+   * Lists collections, which group the posts written together, newest first. Pages that only live in a site's repository are listed too, but can't be opened as a collection. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `GET /v1/post-collections`
+   */
+  listPostCollections(params?: ListPostCollectionsParams, options?: RequestOptions): Promise<ListPostCollectionsResult> {
+    return this.#transport.call(OPERATIONS.listPostCollections, params, options) as Promise<ListPostCollectionsResult>;
+  }
+
+  /**
+   * Get a post collection
+   *
+   * Returns a collection with its posts, oldest first. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `GET /v1/post-collections/{collectionId}`
+   */
+  getPostCollection(params: GetPostCollectionParams, options?: RequestOptions): Promise<GetPostCollectionResult> {
+    return this.#transport.call(OPERATIONS.getPostCollection, params, options) as Promise<GetPostCollectionResult>;
+  }
+
+  /**
+   * Rename a post collection
+   *
+   * Changes a collection's name. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `PATCH /v1/post-collections/{collectionId}`
+   */
+  renamePostCollection(params: RenamePostCollectionParams, options?: RequestOptions): Promise<RenamePostCollectionResult> {
+    return this.#transport.call(OPERATIONS.renamePostCollection, params, options) as Promise<RenamePostCollectionResult>;
+  }
+
+  /**
+   * Delete post collections
+   *
+   * Permanently deletes up to 100 collections and every post in them, or none if one can't be deleted. Collections with a post on a Notra Site or still being written return a 409. Needs OAuth or an account API key; organization API keys get a 403.
+   *
+   * `POST /v1/post-collections/delete`
+   */
+  deletePostCollections(params: DeletePostCollectionsParams, options?: RequestOptions): Promise<DeletePostCollectionsResult> {
+    return this.#transport.call(OPERATIONS.deletePostCollections, params, options) as Promise<DeletePostCollectionsResult>;
   }
 
   /**
@@ -2198,7 +2505,7 @@ export class EventsResource {
   /**
    * List event types for MCP subscriptions
    *
-   * The events/list result for the MCP Events extension: every event type, the delivery modes it offers (poll from GET /v1/events, and webhook for Autopilot and GEO alert types), and JSON Schemas for its arguments and data. Requires events.read.
+   * The events/list result for the MCP Events extension: every event type, the delivery modes it offers (poll from GET /v1/events, and webhook for Autopilot, GEO alert and GEO change types), and JSON Schemas for its arguments and data. Requires events.read.
    *
    * `GET /v1/events/catalog`
    */
@@ -2341,7 +2648,7 @@ export class AutopilotResource {
   /**
    * Start an Autopilot run
    *
-   * Run Autopilot now or select one enabled built-in automation with kind. Uses AI credits and can open pull requests under the workspace's existing approval settings. If already running, returns the existing run. Requires autopilot.write: an OAuth session or account API key of a workspace owner or admin, or an organization API key an owner or admin granted it.
+   * Run Autopilot now or select one enabled built-in automation with kind. Uses AI credits and can open pull requests under the workspace's existing approval settings. If already running, returns the existing run. Works while the schedule is paused (schedulesPaused); refused with 400 while Autopilot is off. Requires autopilot.write: an OAuth session or account API key of a workspace owner or admin, or an organization API key an owner or admin granted it.
    *
    * `POST /v1/autopilot/runs`
    */
@@ -2385,7 +2692,7 @@ export class AutopilotResource {
   /**
    * Update Autopilot settings
    *
-   * Change only the settings named; the rest stay as saved. If GET /v1/autopilot/settings returns null settings, call POST /v1/autopilot/setup first. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   * Change only the settings named; the rest stay as saved. enabled=false turns Autopilot off; enabled=true with schedulesPaused=false turns it on; enabled=true with schedulesPaused=true keeps it on with the daily schedule paused. Send both fields together to change both at once. If GET /v1/autopilot/settings returns null settings, call POST /v1/autopilot/setup first. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
    *
    * `PATCH /v1/autopilot/settings`
    */
@@ -2396,7 +2703,7 @@ export class AutopilotResource {
   /**
    * Set up Autopilot for a project
    *
-   * Create settings and complete onboarding without starting a run or spending credits. Defaults to enabled with the dashboard's initial automations and manual approvals. Send {} for defaults or enabled=false to start paused. Existing settings are returned unchanged with created=false. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
+   * Create settings and complete onboarding without starting a run or spending credits. Defaults to enabled with the dashboard's initial automations and manual approvals. Send {} for defaults, enabled=false to start off, or schedulesPaused=true to start with the daily schedule paused (schedulesPaused defaults to false). Existing settings are returned unchanged with created=false. Requires autopilot.write and workspace owner or admin access through an OAuth session or account API key.
    *
    * `POST /v1/autopilot/setup`
    */
@@ -2418,7 +2725,7 @@ export class AutopilotResource {
   /**
    * Get an Autopilot finding
    *
-   * Why Autopilot picked it, its pull request and whether it will publish on its own. Requires autopilot.read. Works with organization API keys too.
+   * Why Autopilot picked it, its pull request and whether it will publish on its own. Without a pull request, change holds the file or the coding prompt for your own agent; live and result show what Notra saw after it shipped. Requires autopilot.read. Works with organization API keys too.
    *
    * `GET /v1/autopilot/findings/{findingId}`
    */
@@ -2435,6 +2742,39 @@ export class AutopilotResource {
    */
   writeAutopilotFinding(params: WriteAutopilotFindingParams, options?: RequestOptions): Promise<WriteAutopilotFindingResult> {
     return this.#transport.call(OPERATIONS.writeAutopilotFinding, params, options) as Promise<WriteAutopilotFindingResult>;
+  }
+
+  /**
+   * Claim a finding for your own agent
+   *
+   * Call this before your agent puts a finding's change into your repository, so no other agent takes it. Claiming again with the same credentials renews it; agents sharing a key or login count as one. Requires autopilot.write. Works with organization API keys; with an OAuth session or account API key it needs workspace owner or admin access.
+   *
+   * `POST /v1/autopilot/findings/{findingId}/claim`
+   */
+  claimAutopilotFinding(params: ClaimAutopilotFindingParams, options?: RequestOptions): Promise<ClaimAutopilotFindingResult> {
+    return this.#transport.call(OPERATIONS.claimAutopilotFinding, params, options) as Promise<ClaimAutopilotFindingResult>;
+  }
+
+  /**
+   * Give up a claim on a finding
+   *
+   * Lets another agent take the finding before your claim lapses. Requires autopilot.write. Works with organization API keys; with an OAuth session or account API key it needs workspace owner or admin access.
+   *
+   * `POST /v1/autopilot/findings/{findingId}/release`
+   */
+  releaseAutopilotFinding(params: ReleaseAutopilotFindingParams, options?: RequestOptions): Promise<ReleaseAutopilotFindingResult> {
+    return this.#transport.call(OPERATIONS.releaseAutopilotFinding, params, options) as Promise<ReleaseAutopilotFindingResult>;
+  }
+
+  /**
+   * Report a finding as live
+   *
+   * Call this once the change is deployed, not when it is merged. The URL has to be on the project's own domain; for a post send its canonical address, without a redirect. Notra then checks for itself: it loads the post's page, or rescans the site for a site fix, and only that counts as a result. Read the finding later for `live` and `result`. Reporting again is safe, and a post Notra couldn't find yet can be reported with another URL. A post's draft is marked published in Notra. Requires autopilot.write. Works with organization API keys; with an OAuth session or account API key it needs workspace owner or admin access.
+   *
+   * `POST /v1/autopilot/findings/{findingId}/shipped`
+   */
+  reportAutopilotFindingShipped(params: ReportAutopilotFindingShippedParams, options?: RequestOptions): Promise<ReportAutopilotFindingShippedResult> {
+    return this.#transport.call(OPERATIONS.reportAutopilotFindingShipped, params, options) as Promise<ReportAutopilotFindingShippedResult>;
   }
 
   /**
@@ -3139,6 +3479,72 @@ export class SitesResource {
   updateSiteSettings(params: UpdateSiteSettingsParams, options?: RequestOptions): Promise<UpdateSiteSettingsResult> {
     return this.#transport.call(OPERATIONS.updateSiteSettings, params, options) as Promise<UpdateSiteSettingsResult>;
   }
+
+  /**
+   * Get a Site's newsletter
+   *
+   * Returns whether a newsletter is connected, its sender, which sections are emailed and how many people subscribed. When nothing is connected, give the user dashboardUrl: connecting needs their Brew or Resend API key, which the API doesn't accept.
+   *
+   * `GET /v1/sites/{siteId}/newsletter`
+   */
+  getSiteNewsletter(params: GetSiteNewsletterParams, options?: RequestOptions): Promise<GetSiteNewsletterResult> {
+    return this.#transport.call(OPERATIONS.getSiteNewsletter, params, options) as Promise<GetSiteNewsletterResult>;
+  }
+
+  /**
+   * Choose which posts a Site emails
+   *
+   * Turns emails for new blog posts or changelog entries on or off. Off also stops emails of that section that haven't gone out yet, and posts published meanwhile aren't sent later. To leave out a single post, set metadata.newsletter to false with PATCH /v1/posts/{postId} before publishing it. Needs a workspace owner or admin through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `PATCH /v1/sites/{siteId}/newsletter`
+   */
+  updateSiteNewsletter(params: UpdateSiteNewsletterParams, options?: RequestOptions): Promise<UpdateSiteNewsletterResult> {
+    return this.#transport.call(OPERATIONS.updateSiteNewsletter, params, options) as Promise<UpdateSiteNewsletterResult>;
+  }
+
+  /**
+   * List a Site's newsletter emails
+   *
+   * Returns the 20 newest emails with their status. Notra creates an email when a new post goes live, holds it for 10 minutes and sends it once. A build that adds more than five posts creates one digest, which waits for approval.
+   *
+   * `GET /v1/sites/{siteId}/newsletter/emails`
+   */
+  listSiteNewsletterEmails(params: ListSiteNewsletterEmailsParams, options?: RequestOptions): Promise<ListSiteNewsletterEmailsResult> {
+    return this.#transport.call(OPERATIONS.listSiteNewsletterEmails, params, options) as Promise<ListSiteNewsletterEmailsResult>;
+  }
+
+  /**
+   * Get a newsletter email
+   *
+   * Returns the email with its subject, HTML and plain text, so you can show the user what goes out before they approve it.
+   *
+   * `GET /v1/sites/{siteId}/newsletter/emails/{emailId}`
+   */
+  getSiteNewsletterEmail(params: GetSiteNewsletterEmailParams, options?: RequestOptions): Promise<GetSiteNewsletterEmailResult> {
+    return this.#transport.call(OPERATIONS.getSiteNewsletterEmail, params, options) as Promise<GetSiteNewsletterEmailResult>;
+  }
+
+  /**
+   * Cancel a newsletter email
+   *
+   * Keeps a scheduled email or a digest waiting for approval from going out. This is final: the posts stay live but are never emailed later. Returns 409 when the email is already on its way or finished. Needs a workspace owner or admin through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `POST /v1/sites/{siteId}/newsletter/emails/{emailId}/cancel`
+   */
+  cancelSiteNewsletterEmail(params: CancelSiteNewsletterEmailParams, options?: RequestOptions): Promise<CancelSiteNewsletterEmailResult> {
+    return this.#transport.call(OPERATIONS.cancelSiteNewsletterEmail, params, options) as Promise<CancelSiteNewsletterEmailResult>;
+  }
+
+  /**
+   * Approve a newsletter digest
+   *
+   * Approves a digest with status needs_approval, which then goes out to every subscriber within about a minute. Needs confirm: true. Repeating the call never sends it twice: once approved or canceled it returns 409. Single posts go out on their own and can't be sent early. Needs a workspace owner or admin through OAuth or an account API key; organization API keys get a 403.
+   *
+   * `POST /v1/sites/{siteId}/newsletter/emails/{emailId}/send`
+   */
+  sendSiteNewsletterEmail(params: SendSiteNewsletterEmailParams, options?: RequestOptions): Promise<SendSiteNewsletterEmailResult> {
+    return this.#transport.call(OPERATIONS.sendSiteNewsletterEmail, params, options) as Promise<SendSiteNewsletterEmailResult>;
+  }
 }
 
 /**
@@ -3154,7 +3560,7 @@ export class MembersResource {
   /**
    * List workspace members
    *
-   * The workspace's members, newest first, with their user ID, role and project access. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Use a userId to assign Shelf Space pages or to email an alert to someone. Inviting, changing roles and removing members stay in the dashboard.
+   * The workspace's members, newest first, with their user ID, role and project access. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Use a userId to assign Shelf Space pages or to email an alert to someone.
    *
    * `GET /v1/members`
    */
@@ -3165,12 +3571,67 @@ export class MembersResource {
   /**
    * List pending invitations
    *
-   * Invitations to the workspace that nobody accepted yet, newest first, with the email address and role. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null. Sending, resending and revoking invitations stay in the dashboard.
+   * Invitations to the workspace that nobody accepted yet, newest first, with the email address and role. Emails are only shown to a member's credential (OAuth or an account API key); organization API keys get null.
    *
    * `GET /v1/invitations`
    */
   listInvitations(options?: RequestOptions): Promise<ListInvitationsResult> {
     return this.#transport.call(OPERATIONS.listInvitations, undefined, options) as Promise<ListInvitationsResult>;
+  }
+
+  /**
+   * Invite someone to the workspace
+   *
+   * Emails the person an invitation to join the workspace as an admin or member. projectGrants limits a member to certain projects, as a client or a teammate. Owners are only made in the dashboard. Requires members.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `POST /v1/invitations`
+   */
+  createInvitation(params: CreateInvitationParams, options?: RequestOptions): Promise<CreateInvitationResult> {
+    return this.#transport.call(OPERATIONS.createInvitation, params, options) as Promise<CreateInvitationResult>;
+  }
+
+  /**
+   * Send an invitation again
+   *
+   * Emails a pending invitation again. Requires members.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `POST /v1/invitations/{invitationId}/resend`
+   */
+  resendInvitation(params: ResendInvitationParams, options?: RequestOptions): Promise<ResendInvitationResult> {
+    return this.#transport.call(OPERATIONS.resendInvitation, params, options) as Promise<ResendInvitationResult>;
+  }
+
+  /**
+   * Cancel an invitation
+   *
+   * Cancels a pending invitation, so its link stops working. Requires members.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `DELETE /v1/invitations/{invitationId}`
+   */
+  deleteInvitation(params: DeleteInvitationParams, options?: RequestOptions): Promise<DeleteInvitationResult> {
+    return this.#transport.call(OPERATIONS.deleteInvitation, params, options) as Promise<DeleteInvitationResult>;
+  }
+
+  /**
+   * Change a member's role or projects
+   *
+   * Makes a member an admin or back, or limits a member to certain projects. Send exactly one of role or projectGrants. An owner's role can't be changed, and only the member role can be limited to projects. Requires members.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `PATCH /v1/members/{memberId}`
+   */
+  updateMember(params: UpdateMemberParams, options?: RequestOptions): Promise<UpdateMemberResult> {
+    return this.#transport.call(OPERATIONS.updateMember, params, options) as Promise<UpdateMemberResult>;
+  }
+
+  /**
+   * Remove a member
+   *
+   * Removes someone from the workspace right away, along with the organization API keys they created. Their account and what they made stay. Owners can't be removed. Requires members.write and an owner or admin who sees every project, through OAuth or an account API key; organization API keys get a 403. Works on every plan.
+   *
+   * `DELETE /v1/members/{memberId}`
+   */
+  deleteMember(params: DeleteMemberParams, options?: RequestOptions): Promise<DeleteMemberResult> {
+    return this.#transport.call(OPERATIONS.deleteMember, params, options) as Promise<DeleteMemberResult>;
   }
 }
 
@@ -3340,7 +3801,7 @@ export class GeoResource {
   }
 
   /**
-   * Rename a GEO project or relink its brand identity
+   * Update a GEO project’s name, type or brand identity
    *
    * `PATCH /v1/projects/{projectId}`
    */
@@ -3349,9 +3810,9 @@ export class GeoResource {
   }
 
   /**
-   * Delete a GEO project and all of its GEO data
+   * Delete a project and everything in it
    *
-   * Cascades to the project's GEO settings, prompts, sequences, competitors, scans, checks and reports, and cancels any pending scheduled scan. Agent feedback is kept but detached. The organization's last project cannot be deleted. Projects with hosted Sites cannot be deleted; delete their Sites first.
+   * Only organization owners and admins can delete a project: OAuth sessions and account API keys act with your role, organization API keys with the role of the member who created them. Deletes the project's GEO settings, prompts, sequences, competitors, scans, checks and reports, cancels any pending scheduled scan, and deletes the project's posts, chats, schedules, event triggers and alerts. Posts, chats and automations without a project stay. Posts already published to a repository keep their files there. When the project has any of them, the credential also needs `posts.write`, `chats.write`, `schedules.write`, `event-triggers.write` or `alerts.write` for each kind. Agent feedback is kept but detached. The organization's last project cannot be deleted. Projects with hosted Sites cannot be deleted; delete their Sites first.
    *
    * `DELETE /v1/projects/{projectId}`
    */
@@ -3513,7 +3974,7 @@ export class GeoResource {
   /**
    * Run a GEO prompt sequence now
    *
-   * Runs the sequence now. API-based answer engines run synchronously: the request stays open while every turn plays against each of them, which can take several minutes, and `checks`, `mentions` and `engines` report their result. Tracked consumer apps (ChatGPT, Perplexity, Gemini, AI Mode, Copilot) answer far more slowly, so they are queued as a background scan instead: `queuedScanId` names it and `queuedEngines` lists the apps it covers. Poll `GET /v1/projects/{projectId}/geo/scans/{scanId}` for that part. A run with only consumer apps answers right away with `checks: 0`. Runs also work while automatic scans are paused. Use a client timeout of at least five minutes; after four minutes the API stops waiting and answers 409 while the run finishes on its own. Do not retry; read the result from the project's GEO checks. The work happens inside the Notra dashboard, which owns the model credentials and billing gates; the public API never calls an answer engine itself. Results also land in the project's GEO checks.
+   * Runs the sequence now on the project's tracked consumer apps (ChatGPT, Perplexity, Gemini, AI Mode, Copilot). Conversations don't run on API models such as Sonar, Claude, Kimi, GLM, DeepSeek or Grok; a project that tracks none of the consumer apps gets a 400. The apps answer slowly, so they are queued as a background scan: `queuedScanId` names it and `queuedEngines` lists the apps it covers, and the request answers right away with `checks: 0`. Poll `GET /v1/projects/{projectId}/geo/scans/{scanId}` for the results. Runs also work while automatic scans are paused. The work happens inside the Notra dashboard, which owns the model credentials and billing gates; the public API never calls an answer engine itself. Results also land in the project's GEO checks.
    *
    * `POST /v1/projects/{projectId}/geo/sequences/{sequenceId}/run`
    */
@@ -3645,7 +4106,7 @@ export class GeoResource {
   /**
    * Add a product
    *
-   * Adds a product after the others and files prompts without a product under it when they fit. Names are unique per project, ignoring case (409); a project has at most 10 products.
+   * Adds a product after the others and files prompts without a product under it when they fit. Filing prompts needs a plan that includes GEO. Names are unique per project, ignoring case (409); a project has at most 10 products.
    *
    * `POST /v1/projects/{projectId}/geo/products`
    */
@@ -3667,7 +4128,7 @@ export class GeoResource {
   /**
    * Delete a product
    *
-   * Deletes the product. Its prompts stay tracked and are filed under another product when one fits; its pending suggestions go with it. The weekly site check won't add it back.
+   * Deletes the product. Its prompts stay tracked and are filed under another product when one fits and the plan includes GEO; its pending suggestions go with it. The weekly site check won't add it back.
    *
    * `DELETE /v1/projects/{projectId}/geo/products/{productId}`
    */
@@ -3991,6 +4452,28 @@ export class GeoResource {
   }
 
   /**
+   * List the searches AI engines ran
+   *
+   * The web searches engines ran behind the scenes while answering tracked prompts, most frequent first, with the prompts that triggered each one, how many of those answers cited you and where you rank for it in Search Console or Bing Webmaster Tools. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+   *
+   * `GET /v1/projects/{projectId}/geo/visibility/fan-outs`
+   */
+  listGeoFanouts(params: ListGeoFanoutsParams, options?: RequestOptions): Promise<ListGeoFanoutsResult> {
+    return this.#transport.call(OPERATIONS.listGeoFanouts, params, options) as Promise<ListGeoFanoutsResult>;
+  }
+
+  /**
+   * Get the searches engines ran for one prompt
+   *
+   * Each engine's searches for one tracked prompt and how often each one appeared across scans. Engines that do not report their searches are marked `unavailable`. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
+   *
+   * `GET /v1/projects/{projectId}/geo/visibility/fan-outs/{promptId}`
+   */
+  getGeoPromptFanouts(params: GetGeoPromptFanoutsParams, options?: RequestOptions): Promise<GetGeoPromptFanoutsResult> {
+    return this.#transport.call(OPERATIONS.getGeoPromptFanouts, params, options) as Promise<GetGeoPromptFanoutsResult>;
+  }
+
+  /**
    * Get share of voice across tracked brands
    *
    * Mention counts per brand with a per-brand trend, plus the daily timeseries behind it. Pass `days` for a rolling window, or `from`/`to` for an explicit one.
@@ -4165,7 +4648,7 @@ export class GeoResource {
   /**
    * Get a Shelf Space page
    *
-   * Shelf Space lists the pages AI answers cite for your prompts (listicles, review sites, community threads, competitors' pages) and whether your brand is on each. Every entry leads with its next step, why, and what to do first. Outreach to an editor happens outside Notra or through the Autopilot outreach tools; nothing here sends email. One page with everything the list leaves out: the tracked prompts whose answers cite it without naming you, contact routes found on the page itself, and Autopilot's outreach pitch for it.
+   * Shelf Space lists the pages AI answers cite for your prompts (listicles, review sites, community threads, competitors' pages) and whether your brand is on each. Every entry leads with its next step, why, and what to do first. Outreach to an editor happens outside Notra or through the Autopilot outreach tools; nothing here sends email. One page with everything the list leaves out: the tracked prompts whose answers cite it without naming you, contact routes found on the page itself, and Autopilot's outreach pitch for it. The pitch and its contacts need autopilot.read and a member's OAuth session or account API key.
    *
    * `GET /v1/projects/{projectId}/geo/shelf/{entryId}`
    */
@@ -4315,7 +4798,7 @@ export class GeoResource {
   /**
    * Update a content brief
    *
-   * Edits the brief's outline and planning fields. Omitted fields keep their current value; list fields replace the whole list. Only briefs in `draft` or `failed` can be edited, and the draft post's plan is updated with them. Anything else returns 409. Editing drops research notes such as the baseline and recommended angle, as the dashboard editor does.
+   * Edits the brief's outline and planning fields. Omitted fields keep their current value; list fields replace the whole list. Only briefs in `draft` or `failed` can be edited, and the draft post's plan is updated with them. Anything else returns 409. Research notes such as the baseline and recommended angle are kept.
    *
    * `PATCH /v1/projects/{projectId}/geo/briefs/{briefId}`
    */
@@ -4359,12 +4842,56 @@ export class GeoResource {
   /**
    * List what to do next
    *
-   * Everything waiting on a person in the project, ranked by what it returns for the time it takes: blockers first, then settings that clear a queue, Autopilot site fixes and posts to review, failing readiness checks, other to-dos, content gaps, and checks that only matter to agents using an API. `featured` marks the few the dashboard's What's next card shows. Items people dismissed in the dashboard are left out.
+   * Everything waiting on a person in the project, ranked by what it returns for the time it takes: blockers first, then settings that clear a queue, Autopilot site fixes and posts to review, failing readiness checks, other to-dos, content gaps, and checks that only matter to agents using an API. `featured` marks the few the dashboard's What's next card shows. Items marked done or dismissed are left out. When you finish one, report it with markGeoWhatsNextDone.
    *
    * `GET /v1/projects/{projectId}/geo/whats-next`
    */
   listGeoWhatsNext(params: ListGeoWhatsNextParams, options?: RequestOptions): Promise<ListGeoWhatsNextResult> {
     return this.#transport.call(OPERATIONS.listGeoWhatsNext, params, options) as Promise<ListGeoWhatsNextResult>;
+  }
+
+  /**
+   * Read one What's next item and its recheck
+   *
+   * Whether an item is open, done, dismissed or gone, who marked it done and when, and what Notra found when it checked the change. Works for items that already left the list.
+   *
+   * `GET /v1/projects/{projectId}/geo/whats-next/item`
+   */
+  getGeoWhatsNextItem(params: GetGeoWhatsNextItemParams, options?: RequestOptions): Promise<GetGeoWhatsNextItemResult> {
+    return this.#transport.call(OPERATIONS.getGeoWhatsNextItem, params, options) as Promise<GetGeoWhatsNextItemResult>;
+  }
+
+  /**
+   * Mark a What's next item done
+   *
+   * Report that you finished an item, with the page you changed. Nothing is checked unless `recheck` is true. For a content gap Notra then checks the page after a day and daily for up to 7 days until it is confirmed, and rescans the gap's 1 to 3 prompts each time, which uses AI answers from your plan. Search Console gaps only get the page check. For a readiness check it starts a free readiness scan. Repeating a report while its recheck is pending starts nothing new. A gap comes back to the list when the checks end without confirming it, or after 30 days if it is still a gap; a readiness check comes back when a newer scan still fails it. `recheck` also needs the `scans.write` scope for gaps and `agent-readiness.write` for readiness checks. Returns 409 for Autopilot drafts, which have their own shipped endpoint, and for gaps another agent has claimed. Your own claim on the gap is released.
+   *
+   * `POST /v1/projects/{projectId}/geo/whats-next/done`
+   */
+  markGeoWhatsNextDone(params: MarkGeoWhatsNextDoneParams, options?: RequestOptions): Promise<MarkGeoWhatsNextDoneResult> {
+    return this.#transport.call(OPERATIONS.markGeoWhatsNextDone, params, options) as Promise<MarkGeoWhatsNextDoneResult>;
+  }
+
+  /**
+   * Dismiss a What's next item
+   *
+   * Takes an item off the list for the whole workspace because nobody should do it. It stays off until reopenGeoWhatsNextItem puts it back. Returns 409 for Autopilot drafts, which have their own dismiss endpoint, and for gaps another agent has claimed.
+   *
+   * `POST /v1/projects/{projectId}/geo/whats-next/dismiss`
+   */
+  dismissGeoWhatsNextItem(params: DismissGeoWhatsNextItemParams, options?: RequestOptions): Promise<DismissGeoWhatsNextItemResult> {
+    return this.#transport.call(OPERATIONS.dismissGeoWhatsNextItem, params, options) as Promise<DismissGeoWhatsNextItemResult>;
+  }
+
+  /**
+   * Put a What's next item back
+   *
+   * Undoes done or dismissed. For a content gap it also cancels the checks still planned; one already running finishes. Returns 409 for a to-do or gap Notra already confirmed fixed.
+   *
+   * `POST /v1/projects/{projectId}/geo/whats-next/reopen`
+   */
+  reopenGeoWhatsNextItem(params: ReopenGeoWhatsNextItemParams, options?: RequestOptions): Promise<ReopenGeoWhatsNextItemResult> {
+    return this.#transport.call(OPERATIONS.reopenGeoWhatsNextItem, params, options) as Promise<ReopenGeoWhatsNextItemResult>;
   }
 
   /**
