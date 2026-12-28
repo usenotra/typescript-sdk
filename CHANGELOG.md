@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0
+
+- Synced with the latest Notra API spec.
+- Pins the latest notra.js builds, with their integrity hashes.
+
 ## Unreleased
 
 - **`notra.exportGeoChecks()` and `notra.exportGeoCitations()`** yield every stored GEO answer, or every URL those answers cited, following `nextCursor` page by page, with the `since`, `until`, `updatedSince`, `engine` and `promptId` filters. `geo.listGeoChecks()` and `geo.listGeoCitations()` read one page.
