@@ -17,7 +17,6 @@ if (spec || pins) {
   const notes = [spec ? "- Synced with the latest Notra API spec." : "", pins ? "- Pins the latest notra.js builds, with their integrity hashes." : ""].filter(Boolean).join("\n");
   const changelogFile = new URL("../CHANGELOG.md", import.meta.url);
   const changelog = await Bun.file(changelogFile).text();
-  // Notes waiting under "Unreleased" ship with this version, so its heading replaces theirs.
   const unreleased = "# Changelog\n\n## Unreleased\n\n";
   const top = changelog.startsWith(unreleased) ? unreleased : "# Changelog\n";
   await Bun.write(changelogFile, changelog.replace(top, `# Changelog\n\n## ${version}\n\n${notes}\n`));
