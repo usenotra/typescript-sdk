@@ -83,7 +83,9 @@ try {
 Requests are retried twice by default, with exponential backoff that honours `Retry-After` and the rate limit window:
 
 - 429 is retried for every method, because a rate-limited request wasn't processed.
-- Network failures and 408, 500, 502, 503 and 504 are retried only for `GET`, `PUT` and `DELETE`. A `POST` or `PATCH` is retried only after a 429, which the API rejected without running it.
+- Network failures and timeouts are retried for every method. Each write sends a generated `Idempotency-Key` that its retries reuse, so a write whose answer got lost doesn't run twice. If the first attempt is still running, the client waits up to `timeoutMs` for its answer.
+- 408, 500, 502, 503 and 504 are retried only for `GET`, `PUT` and `DELETE`. The API doesn't store failed answers, so repeating a `POST` or `PATCH` could run part of it twice.
+- A `POST` that streams its answer and `feedback.submitOrganizationFeedback()` send no key, and are retried only after a 429.
 
 ```ts
 const notra = new Notra({ maxRetries: 4, timeoutMs: 30_000 });
@@ -91,6 +93,12 @@ const notra = new Notra({ maxRetries: 4, timeoutMs: 30_000 });
 // Per request
 await notra.geo.listProjects({ maxRetries: 0, signal: AbortSignal.timeout(5000) });
 await notra.content.getPost({ postId: "post_123" }, { headers: { "X-Trace": "abc" } });
+```
+
+Two calls get two keys, so creating the same post twice on purpose still works. To repeat a write safely after your own process restarts, for example in a queue job, pass a key you can derive again:
+
+```ts
+await notra.content.createPost({ body }, { headers: { "Idempotency-Key": `import-${row.id}` } });
 ```
 
 ### Streaming

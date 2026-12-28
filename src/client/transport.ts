@@ -14,6 +14,9 @@ const RETRY_ALWAYS = new Set([429]);
 /** Also retried for methods that are safe to repeat. */
 const RETRY_IDEMPOTENT = new Set([408, 500, 502, 503, 504]);
 const IDEMPOTENT_METHODS = new Set<HttpMethod>(["GET", "PUT", "DELETE"]);
+const IDEMPOTENCY_KEY = "Idempotency-Key";
+/** The API ignores idempotency keys on the feedback URL that needs no API key. */
+const PUBLIC_FEEDBACK_PATH = /^\/v1\/feedback\/[^/]+$/;
 
 export interface RawRequest {
   method: HttpMethod;
@@ -73,15 +76,27 @@ export class Transport {
     return parseBody(response);
   }
 
-  /** Sends a request with auth, timeout and retries. Throws for non-2xx answers. */
+  /**
+   * Sends a request with auth, timeout and retries. Throws for non-2xx answers.
+   * Every attempt of a write carries the same idempotency key, so one whose
+   * answer got lost can be repeated without running twice. A server error is
+   * no such case: the API stores only 2xx answers and would run it again.
+   */
   async send(request: RawRequest, options: RequestOptions = {}): Promise<Response> {
     const url = this.#url(request.path, request.query);
     const maxRetries = options.maxRetries ?? this.#maxRetries;
     const timeoutMs = options.timeoutMs ?? this.#timeoutMs;
     const body = request.body === undefined ? null : JSON.stringify(request.body);
+    const generatedKey = idempotencyKeyFor(request);
+    let attempt = 0;
+    let waits = 0;
+    let waitUntil: number | undefined;
 
-    for (let attempt = 0; ; attempt += 1) {
+    for (;;) {
       const headers = await this.#requestHeaders(request, options);
+      if (generatedKey && !headers.has(IDEMPOTENCY_KEY)) {
+        headers.set(IDEMPOTENCY_KEY, generatedKey);
+      }
       let response: Response;
       try {
         response = await this.#fetchWithTimeout(url, { method: request.method, headers, body }, timeoutMs, options.signal);
@@ -89,8 +104,9 @@ export class Transport {
         if (options.signal?.aborted) {
           throw new NotraConnectionError("Request aborted", { cause: error });
         }
-        if (attempt < maxRetries && IDEMPOTENT_METHODS.has(request.method)) {
+        if (attempt < maxRetries && (generatedKey || IDEMPOTENT_METHODS.has(request.method))) {
           await sleep(backoff(attempt), options.signal);
+          attempt += 1;
           continue;
         }
         throw error instanceof NotraError ? error : new NotraConnectionError(connectionMessage(error), { cause: error });
@@ -102,9 +118,20 @@ export class Transport {
         const delay = retryDelay(response.headers) ?? backoff(attempt);
         await response.body?.cancel();
         await sleep(delay, options.signal);
+        attempt += 1;
         continue;
       }
-      throw apiError(response.status, await parseErrorBody(response), response.headers);
+      const error = apiError(response.status, await parseErrorBody(response), response.headers);
+      if (maxRetries > 0 && error.code === "IDEMPOTENCY_KEY_IN_PROGRESS") {
+        waitUntil ??= Date.now() + timeoutMs;
+        const delay = Math.max(retryDelay(response.headers) ?? 0, backoff(waits));
+        if (Date.now() + delay < waitUntil) {
+          await sleep(delay, options.signal);
+          waits += 1;
+          continue;
+        }
+      }
+      throw error;
     }
   }
 
@@ -165,6 +192,15 @@ export class Transport {
       signal?.removeEventListener("abort", abort);
     }
   }
+}
+
+/** A key for a write whose answer the API can replay. It doesn't store streams. */
+function idempotencyKeyFor({ method, path, accept = "application/json" }: RawRequest): string | undefined {
+  if (method === "GET" || accept !== "application/json" || (method === "POST" && PUBLIC_FEEDBACK_PATH.test(path))) {
+    return undefined;
+  }
+  // Browsers only have randomUUID on secure origins.
+  return (globalThis.crypto as Partial<Crypto> | undefined)?.randomUUID?.();
 }
 
 function shouldRetry(method: HttpMethod, status: number): boolean {

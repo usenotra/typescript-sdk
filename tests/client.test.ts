@@ -81,7 +81,7 @@ test("failures become typed errors", async () => {
   expect(await status()).toBeInstanceOf(NotraTimeoutError);
 });
 
-test("retries 429 for every method, but 5xx and network failures only when repeating is safe", async () => {
+test("retries 429 and lost answers for every method, but 5xx only when repeating is safe", async () => {
   const get = client([new TypeError("fetch failed"), busy(429), busy(503), json({ status: "ok" })], { maxRetries: 3 });
   expect(await get.notra.discovery.getPublicApiStatus()).toEqual({ status: "ok" } as never);
   expect(get.calls).toHaveLength(4);
@@ -90,6 +90,24 @@ test("retries 429 for every method, but 5xx and network failures only when repea
   const body = { title: "Hi", contentType: "changelog" } as const;
   await expect(post.notra.content.createPost({ body })).rejects.toMatchObject({ status: 503 });
   expect(post.calls).toHaveLength(2);
+
+  const running = () => json({ error: "Still running", code: "IDEMPOTENCY_KEY_IN_PROGRESS" }, 409, { "retry-after": "0" });
+  const lost = client([new TypeError("fetch failed"), running(), running(), json({}, 201), json({}, 201), json({}, 201)], { maxRetries: 1 });
+  await lost.notra.content.createPost({ body });
+  await lost.notra.content.createPost({ body });
+  await lost.notra.content.createPost({ body }, { headers: { "idempotency-key": "mine" } });
+  const keys = lost.calls.map((call) => call.headers.get("idempotency-key"));
+  expect(keys).toEqual([keys[0], keys[0], keys[0], keys[0], keys[4], "mine"] as string[]);
+  expect(new Set(keys).size).toBe(3);
+
+  const stuck = client([running(), running()], { timeoutMs: 1 });
+  await expect(stuck.notra.content.createPost({ body })).rejects.toMatchObject({ status: 409 });
+  expect(stuck.calls).toHaveLength(1);
+
+  const unkeyed = client([new TypeError("fetch failed"), new TypeError("fetch failed")]);
+  await expect(unkeyed.notra.chats.createChat({ body: {} as never })).rejects.toBeInstanceOf(NotraConnectionError);
+  await expect(unkeyed.notra.feedback.submitOrganizationFeedback({ organizationSlug: "acme", body: {} as never })).rejects.toBeInstanceOf(NotraConnectionError);
+  expect(unkeyed.calls.map((call) => call.headers.has("idempotency-key"))).toEqual([false, false]);
 });
 
 test("exportGeoChecks and exportGeoCitations follow nextCursor and read JSON pages", async () => {

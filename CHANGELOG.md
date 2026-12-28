@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Writes send an `Idempotency-Key`** that all attempts of the call share, so `POST` and `PATCH` requests are now also retried after a network failure or timeout without running twice. Such a call can take up to `maxRetries` more attempts before it throws. Server errors are still not retried for them. Your own `Idempotency-Key` header takes precedence. Streamed writes and the public feedback URL send none.
 - **`notra.exportGeoChecks()` and `notra.exportGeoCitations()`** yield every stored GEO answer, or every URL those answers cited, following `nextCursor` page by page, with the `since`, `until`, `updatedSince`, `engine` and `promptId` filters. `geo.listGeoChecks()` and `geo.listGeoCitations()` read one page.
 - The generator calls an operation that can also answer in JSON, like the GEO exports with their CSV and NDJSON variants, as JSON.
 - Synced with the latest Notra API spec: 277 methods, up from 243.
