@@ -8,6 +8,14 @@ import {
 import type { McpAnalyticsOptions, McpEvent } from "./types.js";
 
 const batchers = new Set<McpBatcher>();
+/** Replies `trackMcpHttp` is still reading; their events aren't queued yet. */
+const pendingReplies = new Set<Promise<void>>();
+
+/** Makes `flushMcpEvents` wait for a reply that is still being read. The promise must not reject. */
+export function trackPendingReply(reply: Promise<void>): void {
+  pendingReplies.add(reply);
+  void reply.then(() => pendingReplies.delete(reply));
+}
 
 function shrink(event: McpEvent): McpEvent | undefined {
   const candidates = [
@@ -134,5 +142,6 @@ export class McpBatcher {
 
 /** Sends every queued MCP event now; await it before a serverless function returns. */
 export async function flushMcpEvents(): Promise<void> {
+  await Promise.all(pendingReplies);
   await Promise.all([...batchers].map((batcher) => batcher.flush()));
 }

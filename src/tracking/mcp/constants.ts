@@ -46,6 +46,10 @@ export const MCP_PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVe
 
 export const MCP_SERVER_INFO_META_KEY = "io.modelcontextprotocol/serverInfo";
 
+export const MCP_SSE_DATA_PREFIX = "data:";
+
+export const MCP_SUBSCRIPTION_METHOD = "subscriptions/listen";
+
 /** A server without MCP sessions groups a caller's requests until they pause this long. */
 export const MCP_SESSION_IDLE_MS = 30 * 60 * 1000;
 

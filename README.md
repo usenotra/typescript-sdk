@@ -276,11 +276,11 @@ The tag loads the notra.js build pinned in this SDK version with its `integrity`
 ## MCP analytics and agent feedback
 
 ```ts
-import { trackMcpServer, trackMcpTransport } from "@usenotra/sdk/mcp";
+import { trackMcpHttp, trackMcpServer, trackMcpTransport } from "@usenotra/sdk/mcp";
 import { registerFeedbackTool } from "@usenotra/sdk/feedback";
 ```
 
-`trackMcpTransport` reports the requests your MCP server answers (except `ping`, which you can include with `excludeMethods`), and `trackMcpServer` does the same for every transport a server connects, such as inside `createMcpHandler`. `registerFeedbackTool` adds a `submit_feedback` tool so the agents using your product can report bugs and leave praise in your Notra inbox. `@usenotra/sdk/feedback` needs `zod`, which every MCP server already has through the MCP SDK.
+`trackMcpTransport` reports the requests your MCP server answers (except `ping`, which you can include with `excludeMethods`), and `trackMcpServer` does the same for every transport a server connects, such as inside `createMcpHandler`. If you built your server with [mcp-use](https://github.com/mcp-use/mcp-use), register the `trackMcpHttp` middleware with `server.use(trackMcpHttp({ token }))`. `registerFeedbackTool` adds a `submit_feedback` tool so the agents using your product can report bugs and leave praise in your Notra inbox. `@usenotra/sdk/feedback` needs `zod`, which every MCP server already has through the MCP SDK.
 
 Every option of the tracking side is in the [tracking guide](docs/tracking/README.md).
 

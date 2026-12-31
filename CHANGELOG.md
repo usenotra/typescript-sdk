@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`trackMcpHttp()`** from `@usenotra/sdk/mcp` adds MCP analytics to frameworks that create their own servers and transports, such as mcp-use. Register it with `server.use(trackMcpHttp({ token }))`. It records requests like `trackMcpTransport` and accepts the same options except `contextParameters` and `identify`.
+
 ## 2.6.0
 
 - Pins the latest notra.js builds, with their integrity hashes.

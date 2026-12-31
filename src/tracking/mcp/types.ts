@@ -96,6 +96,23 @@ export interface McpAnalyticsOptions {
   fetch?: FetchLike | undefined;
 }
 
+/** `trackMcpHttp` only observes, so it takes no options that change tools or need the caller's OAuth identity. */
+export type McpHttpAnalyticsOptions = Omit<
+  McpAnalyticsOptions,
+  "contextParameters" | "identify"
+>;
+
+/** The parts of a Hono context the middleware reads. */
+export interface McpHttpContext {
+  req: { raw: Request };
+  res: Response;
+}
+
+export type McpHttpMiddleware = (
+  context: McpHttpContext,
+  next: () => Promise<void>
+) => Promise<void>;
+
 export interface McpPendingRequest {
   sequence: number;
   sessionId?: string | undefined;
