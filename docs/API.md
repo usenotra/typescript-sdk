@@ -52,6 +52,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.content.uploadPostImage()` | `POST /v1/posts/images` | Upload an image for a post |
 | `notra.content.listPosts()` | `GET /v1/posts` | List posts |
 | `notra.content.createPost()` | `POST /v1/posts` | Create a post |
+| `notra.content.listPostSummaries()` | `GET /v1/post-summaries` | List post summaries |
 | `notra.content.listPostAuthors()` | `GET /v1/posts/authors` | List post authors |
 | `notra.content.getPost()` | `GET /v1/posts/{postId}` | Get a single post |
 | `notra.content.updatePost()` | `PATCH /v1/posts/{postId}` | Update a single post |
@@ -144,6 +145,9 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.autopilot.requestAutopilotChanges()` | `POST /v1/autopilot/findings/{findingId}/request-changes` | Ask for changes on a pull request |
 | `notra.autopilot.addAutopilotRule()` | `POST /v1/autopilot/rules` | Add a standing rule |
 | `notra.autopilot.deleteAutopilotRule()` | `DELETE /v1/autopilot/rules/{ruleId}` | Delete a standing rule |
+| `notra.autopilot.createAutopilotWorkflow()` | `POST /v1/autopilot/workflows` | Create a custom workflow for review |
+| `notra.autopilot.getAutopilotWorkflow()` | `GET /v1/autopilot/workflows/{workflowId}` | Read a custom workflow definition |
+| `notra.autopilot.updateAutopilotWorkflow()` | `PUT /v1/autopilot/workflows/{workflowId}` | Replace a custom workflow for review |
 | `notra.autopilot.setAutopilotWorkflowEnabled()` | `PATCH /v1/autopilot/workflows/{workflowId}` | Turn a custom workflow on or off |
 | `notra.autopilot.deleteAutopilotWorkflow()` | `DELETE /v1/autopilot/workflows/{workflowId}` | Delete a custom workflow |
 | `notra.autopilot.getAutopilotRun()` | `GET /v1/autopilot/runs/{runId}` | Get an Autopilot run and its log |
@@ -212,6 +216,9 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.sites.importSiteAuthors()` | `POST /v1/sites/{siteId}/authors/import` | Import Notra authors into a site |
 | `notra.sites.updateSiteAuthorPage()` | `PATCH /v1/sites/{siteId}/author-page` | Set the author page layout |
 | `notra.sites.updateSiteSections()` | `PATCH /v1/sites/{siteId}/sections` | Set the blog and changelog paths |
+| `notra.sites.getSiteBranding()` | `GET /v1/sites/{siteId}/branding` | Read a Site's branding |
+| `notra.sites.updateSiteBranding()` | `PATCH /v1/sites/{siteId}/branding` | Stage a Site's branding |
+| `notra.sites.uploadSiteImage()` | `POST /v1/sites/{siteId}/images` | Stage a Site image |
 | `notra.sites.publishSite()` | `POST /v1/sites/{siteId}/publish` | Publish a site's Design changes |
 | `notra.sites.getSite()` | `GET /v1/sites/{siteId}` | Get a Site |
 | `notra.sites.listSiteDeployments()` | `GET /v1/sites/{siteId}/deployments` | List a Site's deployments |
@@ -274,7 +281,7 @@ Every method of `new Notra()`, generated from the Notra API OpenAPI spec. Each m
 | `notra.geo.getGeoSettings()` | `GET /v1/projects/{projectId}/geo/settings` | Get a project's GEO settings |
 | `notra.geo.updateGeoSettings()` | `PATCH /v1/projects/{projectId}/geo/settings` | Replace a project's GEO settings |
 | `notra.geo.listGeoEngines()` | `GET /v1/projects/{projectId}/geo/engines` | List the answer engines a project can track |
-| `notra.geo.listGeoPrompts()` | `GET /v1/projects/{projectId}/geo/prompts` | List tracked GEO prompts |
+| `notra.geo.listGeoPrompts()` | `GET /v1/projects/{projectId}/geo/prompts` | List GEO prompts and which ones you win or lose |
 | `notra.geo.createGeoPrompt()` | `POST /v1/projects/{projectId}/geo/prompts` | Track a new GEO prompt |
 | `notra.geo.updateGeoPrompt()` | `PATCH /v1/projects/{projectId}/geo/prompts/{promptId}` | Update a tracked GEO prompt |
 | `notra.geo.deleteGeoPrompt()` | `DELETE /v1/projects/{projectId}/geo/prompts/{promptId}` | Stop tracking a GEO prompt |
