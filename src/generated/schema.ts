@@ -6090,6 +6090,8 @@ export interface components {
             isGenerating: boolean;
             /** @description ISO 8601 timestamp. */
             createdAt: string;
+            /** @description Project the collection belongs to, or null for none. */
+            projectId?: string | null;
             postCount: number;
             /** @description The post, when it holds exactly one. */
             singlePost: {
@@ -11785,10 +11787,10 @@ export interface components {
                 /** @description Cited URLs on the domain. */
                 urlCount: number;
                 /**
-                 * @description Set automatically from the page checks. outreach_target: a third-party page that lists a tracked competitor but not your brand, or a page cited often enough (score 60+) that blocks automated reads and needs checking by hand. community: a community scoring 60+. owned: your own site. ignore: everything else. A domain is an outreach target when any of its pages is one, even if another page already lists your brand.
+                 * @description Set automatically from the page checks. outreach_target: a third-party page that lists a tracked competitor but not your brand, or a page cited often enough (score 60+) that blocks automated reads and needs checking by hand. expand: domains only, a blog, review or news site scoring 60+ that already lists your brand, has no outreach target left and is not cited less than before, so another page there is worth pitching. community: a community scoring 60+. owned: your own site. ignore: everything else. A domain is an outreach target when any of its pages is one, even if another page already lists your brand.
                  * @enum {string}
                  */
-                opportunity: "outreach_target" | "community" | "owned" | "ignore";
+                opportunity: "outreach_target" | "expand" | "community" | "owned" | "ignore";
                 /** @description All six signals in one number from 0 to 100: the consistency `score` (engines, prompts, citations, recency and trend), times 0.4 when your brand is on the page, 0.8 when it is not and 0.7 when unknown or blocked, plus 0.2 when a tracked competitor is on it. 0 for your own, competitor and regulator sites. A domain takes the domain score with its best page's brand and competitor state. Sort by `opportunity_score` to rank what to work on first. */
                 opportunityScore: number;
                 /** @description Suggested next step for the opportunity. */
@@ -11834,10 +11836,10 @@ export interface components {
                      */
                     evaluatedAt: string | null;
                     /**
-                     * @description Set automatically from the page checks. outreach_target: a third-party page that lists a tracked competitor but not your brand, or a page cited often enough (score 60+) that blocks automated reads and needs checking by hand. community: a community scoring 60+. owned: your own site. ignore: everything else. A domain is an outreach target when any of its pages is one, even if another page already lists your brand.
+                     * @description Set automatically from the page checks. outreach_target: a third-party page that lists a tracked competitor but not your brand, or a page cited often enough (score 60+) that blocks automated reads and needs checking by hand. expand: domains only, a blog, review or news site scoring 60+ that already lists your brand, has no outreach target left and is not cited less than before, so another page there is worth pitching. community: a community scoring 60+. owned: your own site. ignore: everything else. A domain is an outreach target when any of its pages is one, even if another page already lists your brand.
                      * @enum {string}
                      */
-                    opportunity: "outreach_target" | "community" | "owned" | "ignore";
+                    opportunity: "outreach_target" | "expand" | "community" | "owned" | "ignore";
                     /** @description All six signals in one number from 0 to 100: the consistency `score` (engines, prompts, citations, recency and trend), times 0.4 when your brand is on the page, 0.8 when it is not and 0.7 when unknown or blocked, plus 0.2 when a tracked competitor is on it. 0 for your own, competitor and regulator sites. A domain takes the domain score with its best page's brand and competitor state. Sort by `opportunity_score` to rank what to work on first. */
                     opportunityScore: number;
                 }[];
@@ -14269,6 +14271,8 @@ export interface components {
                     http: string;
                     /** @description stdio servers. */
                     stdio: string;
+                    /** @description Servers built with mcp-use. */
+                    mcpUse: string;
                 };
                 /** @description Prompt that creates a Cloudflare Logpush job for sites proxied through Cloudflare. */
                 cloudflare: string;
@@ -14279,6 +14283,8 @@ export interface components {
                 http: string;
                 /** @description stdio servers. */
                 stdio: string;
+                /** @description Servers built with mcp-use. */
+                mcpUse: string;
             };
             /** @description Install guides for each method. */
             docs: {
@@ -14469,6 +14475,8 @@ export interface components {
                     http: string;
                     /** @description stdio servers. */
                     stdio: string;
+                    /** @description Servers built with mcp-use. */
+                    mcpUse: string;
                 };
                 /** @description Prompt that creates a Cloudflare Logpush job for sites proxied through Cloudflare. */
                 cloudflare: string;
@@ -14479,6 +14487,8 @@ export interface components {
                 http: string;
                 /** @description stdio servers. */
                 stdio: string;
+                /** @description Servers built with mcp-use. */
+                mcpUse: string;
             };
             /** @description Install guides for each method. */
             docs: {
@@ -17100,6 +17110,8 @@ export interface operations {
                         posts: {
                             /** @description ID of the post, used as postId in the /v1/posts endpoints. */
                             id: string;
+                            /** @description Project the post belongs to, or null for none. */
+                            projectId: string | null;
                             /** @description Post title. */
                             title: string;
                             /** @description URL slug. Only blog posts and changelogs have one; null when none is set. Unique inside a project, and among the posts without one, so posts of two projects can share a slug. */
@@ -49273,7 +49285,7 @@ export interface operations {
                 /** @description Only return domains of these source classes, comma-separated. One or more of: owned, competitor, ugc, reference, regulator, marketplace, news, blog_review. For pages you can pitch, use `blog_review,news`. */
                 class?: string;
                 /** @description Only return domains with this opportunity, for example `outreach_target`. */
-                opportunity?: "outreach_target" | "community" | "owned" | "ignore";
+                opportunity?: "outreach_target" | "expand" | "community" | "owned" | "ignore";
                 /** @description Only return domains scoring at least this much (0-100). */
                 minScore?: number | null;
                 /** @description Sort order, highest first. opportunity_score: what to work on first. score: how consistently answers cite it. Defaults to `score`. */
